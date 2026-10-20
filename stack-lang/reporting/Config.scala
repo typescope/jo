@@ -344,6 +344,9 @@ object Config:
   lazy val NativeRuntimePath: String =
     java.nio.file.Paths.get(rootDir, "libs/runtime-native").toString
 
+  lazy val LLVMRuntimePath: String =
+    java.nio.file.Paths.get(rootDir, "libs/runtime-llvm").toString
+
   lazy val PythonRuntimePath: String =
     java.nio.file.Paths.get(rootDir, "libs/runtime-python").toString
 
