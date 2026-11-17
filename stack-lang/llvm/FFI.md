@@ -30,8 +30,9 @@ runtime.
 - `CodeGen.scala` turns a call of any def owned by `LibC` into a call of an
   external C function with the same name, and emits a `declare` for it.
   `snprintf` is the only variadic function, special-cased by name.
-  `Allocations.scala` also tests the owner, to treat a C call as allocating
-  no object.
+  `Allocations.scala` treats a C call as allocating no object, because
+  every `LibC` def is `@intrinsic`. Its owner test after that never decides
+  anything.
 - Inside `jo compile --llvm`, `--use-runtime-api native` is rewritten to
   `--lib libs/runtime-llvm`, so user code can call the public `LibC`
   functions. Everywhere else, for example when the tool builds a library's
@@ -84,16 +85,30 @@ reading the adapter module.
 
 ## Pointers
 
-`c.Ptr` is a 64-bit number, like `Long`, not a GC pointer. It is untagged in
-locals and parameters, and boxed with the `Long` box when it is stored in a
-generic position, such as a `List[c.Ptr]` or a field of type `Any`. A field
-of type `c.Ptr` in a class is a plain number slot: the trace skips it, a
-store into it needs no barrier, and returning it from a function that opens a
-region does not touch the region.
+`c.Ptr` is a 64-bit number, not a GC pointer. It follows the recipe of
+`jo.Bytes`: an extension type over an abstract representation, whose
+operations are its members.
 
-The backend converts with `inttoptr` and `ptrtoint` only at `c.extern` calls
-and in the read and write primitives. So a C pointer can live anywhere a
-`Long` can, and an adapter can keep handles in its objects:
+```jo
+type Ptr = Ptr.Repr :+ [Ptr.==, Ptr.isNull, Ptr.+, Ptr.toLong, Ptr.readInt, ...]
+```
+
+Jo has no opaque aliases, and a plain `type Ptr` would lower to a GC pointer.
+So the backend recognizes the symbol `jo.c.Ptr.Repr` as a primitive, the way
+it recognizes `Addr`:
+
+- it is in the compiler's set of untagged types, and `llvmType` maps it to
+  `i64`
+- it is boxed in a `PtrBox` class with the layout of the `Long` box, so a
+  type test `case x: Long` does not match a boxed pointer
+- `cType` maps it to `ptr`, with `inttoptr` and `ptrtoint` at `c.extern`
+  calls and in the read and write primitives
+
+Because `llvmType` is `i64`, the rest follows without other changes. A field
+of type `c.Ptr` is a plain number slot: the trace skips it, a store into it
+needs no barrier, and returning it from a function that opens a region does
+not touch the region. In a generic position, such as a `List[c.Ptr]`, it is
+boxed like a `Long`. So an adapter can keep handles in its objects:
 
 ```jo
 class Db(handle: c.Ptr)
@@ -129,7 +144,8 @@ def strlen(s: c.Ptr): Long receives none = ...
 - The function must be top-level and declare `receives none`, so that no
   context parameter is appended.
 - Two declarations of the same C symbol must lower to the same LLVM
-  signature, including `noreturn`.
+  signature, including `noreturn`. A mismatch is a compile error. Today the
+  first declaration wins silently.
 
 ### Variadic functions
 
@@ -147,7 +163,8 @@ def snprintfLong(buf: c.Ptr, size: Long, format: c.Ptr, x: Long): Int receives n
 The backend declares the fixed parameters followed by `...`, and passes the
 other parameters as variadic arguments after the C default promotions:
 `Bool` and `Byte` zero-extend to `int`. Declarations of the same variadic
-symbol must agree on the fixed parameters only. This generalizes what
+symbol must agree on the fixed parameters, the result and `noreturn`, and a
+symbol cannot be declared both variadic and not. This generalizes what
 `snprintf` does today.
 
 ### Where `c.extern` is visible
@@ -160,7 +177,9 @@ checker needs no knowledge of the backend.
 
 The runtime API gets its own name, `--use-runtime-api c`, mapped to
 `libs/runtime-llvm` in `Config.runtimeApiPath`. That fixes the clash with
-`native`, which names the 32-bit runtime outside `--llvm`.
+`native`, which names the 32-bit runtime outside `--llvm`. The LLVM
+`Compiler.scala` accepts `c`, which it rejects today like every runtime API
+but `native`, and loads the runtime once, as a library, when `c` is given.
 
 ## Types
 
@@ -180,7 +199,8 @@ only these types:
 
 The rule behind the attributes: the side that produces a narrow value
 extends it. A Jo caller extends `bool` and `uint8_t` arguments, which is
-correct on x86-64 and AArch64 alike. Jo assumes nothing about the upper bits
+correct on x86-64 and redundant but harmless on AArch64 Linux, where the
+callee extends. Jo assumes nothing about the upper bits
 of a narrow result, so a `bool` result is read as `i8` and compared with 0.
 No `signext` is emitted for `int`, as clang does on both targets.
 
@@ -197,30 +217,32 @@ Code that needs the unsigned value converts it explicitly.
 
 The namespace `jo.c` provides what an adapter needs.
 
-Pointers:
+Pointers, with the members of `Ptr` listed in its extension type (see
+[Pointers](#pointers)), so `p.isNull` and `p.readInt(0)` are member calls and
+`p != q` works:
 
 ```jo
-type Ptr                                   // a 64-bit number, see Pointers
+section Ptr
+  type Repr                                    // a 64-bit number
+  def (p: Repr) == (q: Ptr): Bool
+  def (p: Repr) isNull: Bool
+  def (p: Repr) + (offset: Long): Ptr
+  def (p: Repr) toLong: Long
+  // reads and writes at a byte offset
+  def (p: Repr) readByte(offset: Long): Byte
+  def (p: Repr) readInt(offset: Long): Int
+  def (p: Repr) readLong(offset: Long): Long
+  def (p: Repr) readFloat(offset: Long): Float
+  def (p: Repr) readPtr(offset: Long): Ptr
+  // and the matching write* operations
+end
+
 def null: Ptr
-def fromLong(n: Long): Ptr                 // for constants like (void*)-1
-def (p: Ptr) toLong: Long
-def (p: Ptr) isNull: Bool
-def (p: Ptr) + (offset: Long): Ptr
-def (p: Ptr) == (q: Ptr): Bool
+def fromLong(n: Long): Ptr                     // for constants like (void*)-1
 ```
 
-Reads and writes at a byte offset:
-
-```jo
-def (p: Ptr) readByte(offset: Long): Byte
-def (p: Ptr) readInt(offset: Long): Int
-def (p: Ptr) readLong(offset: Long): Long
-def (p: Ptr) readFloat(offset: Long): Float
-def (p: Ptr) readPtr(offset: Long): Ptr
-// and the matching write* operations
-```
-
-C memory, where both functions abort when the allocation fails:
+C memory. Both allocation functions abort when the allocation fails, and
+allocate at least one byte, since `malloc(0)` may return null:
 
 ```jo
 def malloc(size: Long): Ptr
@@ -236,9 +258,9 @@ def withSlot[T](f: Ptr => T): T    // an 8-byte C slot, zeroed, freed after f
 
 ```jo
 val db = c.withSlot: slot =>
-  c.withCString path: p =>
+  c.withCString: path, p =>
     if open(p, slot) != 0 then abort "cannot open"
-  slot.readPtr 0
+  slot.readPtr(0)
 ```
 
 Strings, always copied:
@@ -250,7 +272,8 @@ def fromCString(p: Ptr): String                 // copies the bytes up to the NU
 def fromBytes(p: Ptr, size: Long): String       // copies size bytes
 ```
 
-`fromCString` and `fromBytes` abort on a null pointer and on bytes that are
+`withCString` and `toCString` abort when the string contains U+0000, which
+C would read as its end. `fromCString` and `fromBytes` abort on a null pointer and on bytes that are
 not valid UTF-8, since the runtime assumes valid UTF-8 in every `String`.
 Use `copyBytes` for arbitrary bytes. Neither function frees `p`: whether the
 caller frees a string returned by C depends on the library. For example
@@ -264,10 +287,10 @@ def withBytes[T](b: Bytes, f: Ptr => T): T   // the data of b, read-only, valid 
 def copyBytes(p: Ptr, size: Long): Bytes
 ```
 
-`withBytes` passes a pointer to the data of `b` without copying. `b` lives
-during `f`, since it was allocated before `withBytes` was called and regions
-close in reverse order, and objects never move. `Bytes` is immutable, so C
-may only read the bytes. Output goes through C memory: `malloc`, the C call,
+`withBytes` passes a pointer to the data of `b` without copying. `b` was
+allocated before `withBytes` was called, and regions close in reverse order,
+so `b` lives during `f`. Objects never move, so the pointer stays valid.
+`Bytes` is immutable, so C may only read the bytes. Output goes through C memory: `malloc`, the C call,
 `copyBytes`, `free`.
 
 `errno`:
@@ -278,7 +301,9 @@ def errno(): Int
 
 It hides the difference between glibc's `__errno_location` and other C
 libraries. Read it right after the failing call, before anything that may
-allocate, because the region code calls `calloc` and `free`.
+allocate, because the region code calls `calloc` and `free`. Read it in the
+same function as the call: a function that opens a region frees memory when
+it returns.
 
 Structs are reached through a pointer and the offsets of their fields. The
 adapter writes the offsets as constants and checks them against the C header
@@ -292,19 +317,22 @@ first version supports top-level functions:
 
 ```jo
 def compareInts(a: c.Ptr, b: c.Ptr): Int receives none =
-  val x = a.readInt 0
-  val y = b.readInt 0
+  val x = a.readInt(0)
+  val y = b.readInt(0)
   if x < y then -1 else if x > y then 1 else 0
 
 qsort(base, n, 4, c.funPtr(compareInts))
 ```
 
-- `c.funPtr(f)` takes the name of a top-level function whose types are all in
-  the table above and that declares `receives none`. It returns its address
-  as a `c.Ptr`.
-- The backend defines such a function with C results: `void` for `Unit`, and
-  `zeroext` on a `Bool` or `Byte` result. It assumes nothing about the upper
-  bits of narrow parameters.
+- `c.funPtr` is declared as `def funPtr[F](f: F): Ptr`. The backend requires
+  its argument to be a direct reference to a top-level function whose types
+  are all in the table above and that declares `receives none`. Any other
+  argument is a compile error.
+- The backend emits a C entry for each such function and returns its address
+  as a `c.Ptr`. The entry calls the Jo function and adapts the result:
+  `void` for `Unit`, and `zeroext` on a `Bool` or `Byte` result. It assumes
+  nothing about the upper bits of narrow parameters. The Jo function itself
+  keeps its Jo signature, so direct Jo calls of it do not change.
 - The callback must run synchronously, on the thread that made the call,
   before the call returns. The runtime is single-threaded. The regions of the
   callback open above those of the caller and close before the C call
@@ -312,9 +340,11 @@ qsort(base, n, 4, c.funPtr(compareInts))
   always returns to C.
 - A `c.extern` call never passes a result level, so a callback allocates its
   result in its own region, as for any indirect call.
-- A C call that receives a `c.funPtr` value can run Jo code that allocates.
-  `Allocations.scala` must count it as an indirect call instead of a call
-  that allocates nothing.
+- C can keep a function pointer and call it later, from another C call, as
+  `sqlite3_create_function` and `atexit` do. So which C call runs Jo code
+  cannot be decided at the call. The rule is global instead: if the program
+  takes any `c.funPtr`, every `c.extern` call counts as an indirect call in
+  `Allocations.scala`. Otherwise a C call allocates no Jo object.
 - A callback that C calls from a signal handler or another thread is not
   supported.
 
@@ -345,10 +375,43 @@ Building native apps with `jo build` needs more than a new platform value.
   `--llvm` as the compile flag, `c` as the runtime-API name, no output
   extension and no interpreter: the output runs directly.
 - `enable-ffi = true` on a native module adds `--use-runtime-api c`.
+- `BuildSpec.scala` lists `python` and `ruby` by name in its checks of app
+  platforms and of `enable-ffi`. Both checks accept `native`.
 - `checkFFIDeps` forbids a module without FFI to depend check-visibly on a
   module with FFI. So ordinary Jo code reaches an adapter the same way it does
   on Python: through an API module of `defer def`s, implemented by the
   adapter and wired with `links`, as `docs/usage/guides/ffi.md` describes.
+
+The API module declares what the app uses, in plain Jo types. It cannot name
+`c.Ptr`, so a handle crosses as a `Long`:
+
+```jo
+namespace sqliteapi
+
+class Db(handle: Long)
+
+defer def open(path: String): Db
+defer def close(db: Db): Unit
+```
+
+The adapter implements it with the C declarations:
+
+```jo
+namespace sqliteadapter
+
+import jo.c
+import sqliteapi.Db
+
+def open(path: String): Db =
+  val handle = c.withSlot: slot =>
+    c.withCString: path, p =>
+      if sqlite.open(p, slot) != 0 then abort "cannot open"
+    slot.readPtr(0)
+  Db(handle.toLong)
+
+def close(db: Db): Unit =
+  val _ = sqlite.close(c.fromLong db.handle)
+```
 
 ```toml
 [module.sqlite-api]
@@ -373,12 +436,13 @@ links = [{ from = "sqliteapi.open", to = "sqliteadapter.open" }]
 
 - `c-libs`, `c-lib-paths` and `c-objects` spread to every app that depends on
   the module, including through `link = true` dependencies, the same way
-  `platform` does. The app's link command collects them in dependency order.
-- The generated `meta.toml` of a module records its own C libraries. An
-  app collects them from its dependencies when it links, since `link = true`
-  dependencies are omitted from `meta.toml`.
-- Published dependencies must be `pure`, so an adapter is not published as a
-  package. It lives in the project that uses it, like Python adapters.
+  `platform` does. The app's link command lists them with dependents before
+  their dependencies, since a static library must come before the libraries
+  it uses.
+- Native adapters stay in the project that uses them for now. Platform
+  contagion follows source modules only, not registry packages, so a
+  published adapter would need a new path to carry its `c-libs` to the app's
+  link. `meta.toml` does not record `c-libs` until that path exists.
 
 ## Implementation Plan
 
@@ -387,8 +451,9 @@ Each step is implemented, verified by a separate review and committed.
 1. `c.Ptr` as a number, `c.extern` and `c.variadic`, the type table with its
    attribute rule, and the `jo.c` pointer, memory, string, slot and `errno`
    API, through `jo compile --llvm --use-runtime-api c`. Move `LibC.jo` onto
-   `c.extern`, keeping `Addr` for runtime declarations, and remove the owner
-   tests in `CodeGen.scala` and `Allocations.scala`. Tests call glibc:
+   `c.extern`, keeping `Addr` for runtime declarations. Replace the owner
+   tests in `CodeGen.scala` and `Allocations.scala` with a `c.extern` test,
+   since the stubs lose `@intrinsic`. Tests call glibc:
    `strlen`, `getenv`, `snprintf` with a `double` and a `long`, `strtol` with
    an out-parameter, and keep `c.Ptr` handles in objects and lists under the
    ASan and stress modes of the GC tests.
@@ -397,7 +462,7 @@ Each step is implemented, verified by a separate review and committed.
 3. `c.funPtr` and callbacks, with the `Allocations` change. A test sorts with
    `qsort` and a Jo comparator that allocates.
 4. The native platform in the `jo` tool: the `Target` split, the runtime-API
-   name, `c-libs` in `jo.toml` and `meta.toml`. A test project wraps a system
+   name, the `BuildSpec` checks, `c-libs` in `jo.toml`. A test project wraps a system
    library, such as zlib or sqlite, through an API module.
 5. A guide, `docs/usage/guides/c-interop.md`, with the two memory rules, the
    type table and a worked adapter.
@@ -408,6 +473,8 @@ Each step is implemented, verified by a separate review and committed.
   runtime everywhere and the 32-bit backends get another name?
 - Should `fromCString` abort on invalid UTF-8, or replace bad bytes with
   U+FFFD? Aborting is simpler and keeps errors visible.
+- Should native adapters be publishable? That needs `c-libs` in `meta.toml`
+  and a path from registry packages to the app's link.
 - `float` values need a Jo representation. An annotation type on `Float`,
   like `x: Float @c.float32`, would let the backend convert at the boundary
   without a new primitive type. Deferred until an adapter needs it.
