@@ -99,16 +99,17 @@ it recognizes `Addr`:
 
 - it is in the compiler's set of untagged types, and `llvmType` maps it to
   `i64`
-- it is boxed in a `PtrBox` class with the layout of the `Long` box, so a
-  type test `case x: Long` does not match a boxed pointer
+- `Boxing.scala` boxes it in a `PtrBox` class with the layout of the `Long`
+  box, and `EncodeClass.scala` tests for that class, so a type test
+  `case x: Long` does not match a boxed pointer
 - `cType` maps it to `ptr`, with `inttoptr` and `ptrtoint` at `c.extern`
   calls and in the read and write primitives
 
-Because `llvmType` is `i64`, the rest follows without other changes. A field
-of type `c.Ptr` is a plain number slot: the trace skips it, a store into it
+Because `llvmType` is `i64`, the GC side needs no other change. A field of
+type `c.Ptr` is a plain number slot: the trace skips it, a store into it
 needs no barrier, and returning it from a function that opens a region does
 not touch the region. In a generic position, such as a `List[c.Ptr]`, it is
-boxed like a `Long`. So an adapter can keep handles in its objects:
+boxed in a `PtrBox`. So an adapter can keep handles in its objects:
 
 ```jo
 class Db(handle: c.Ptr)
@@ -200,8 +201,8 @@ only these types:
 The rule behind the attributes: the side that produces a narrow value
 extends it. A Jo caller extends `bool` and `uint8_t` arguments, which is
 correct on x86-64 and redundant but harmless on AArch64 Linux, where the
-callee extends. Jo assumes nothing about the upper bits
-of a narrow result, so a `bool` result is read as `i8` and compared with 0.
+callee extends. Jo assumes nothing about the upper bits of a narrow result,
+so a `bool` result is read as `i8` and compared with 0.
 No `signext` is emitted for `int`, as clang does on both targets.
 
 Any other type, such as `String`, `Array` or a class, is an error at the
@@ -273,8 +274,9 @@ def fromBytes(p: Ptr, size: Long): String       // copies size bytes
 ```
 
 `withCString` and `toCString` abort when the string contains U+0000, which
-C would read as its end. `fromCString` and `fromBytes` abort on a null pointer and on bytes that are
-not valid UTF-8, since the runtime assumes valid UTF-8 in every `String`.
+C would read as its end. `fromCString` and `fromBytes` abort on a null
+pointer and on bytes that are not valid UTF-8, since the runtime assumes
+valid UTF-8 in every `String`.
 Use `copyBytes` for arbitrary bytes. Neither function frees `p`: whether the
 caller frees a string returned by C depends on the library. For example
 `sqlite3_errmsg` returns a string owned by sqlite, while `sqlite3_mprintf`
@@ -290,8 +292,8 @@ def copyBytes(p: Ptr, size: Long): Bytes
 `withBytes` passes a pointer to the data of `b` without copying. `b` was
 allocated before `withBytes` was called, and regions close in reverse order,
 so `b` lives during `f`. Objects never move, so the pointer stays valid.
-`Bytes` is immutable, so C may only read the bytes. Output goes through C memory: `malloc`, the C call,
-`copyBytes`, `free`.
+`Bytes` is immutable, so C may only read the bytes. Output goes through C
+memory: `malloc`, the C call, `copyBytes`, `free`.
 
 `errno`:
 
@@ -313,7 +315,7 @@ copied the same way.
 ## Callbacks
 
 Some C APIs take a function pointer, like `qsort` or `sqlite3_exec`. The
-first version supports top-level functions:
+first version supports lambdas that capture nothing:
 
 ```jo
 def compareInts(a: c.Ptr, b: c.Ptr): Int receives none =
@@ -321,17 +323,18 @@ def compareInts(a: c.Ptr, b: c.Ptr): Int receives none =
   val y = b.readInt(0)
   if x < y then -1 else if x > y then 1 else 0
 
-qsort(base, n, 4, c.funPtr(compareInts))
+qsort(base, n, 4, c.funPtr((a: c.Ptr, b: c.Ptr) => compareInts(a, b)))
 ```
 
-- `c.funPtr` is declared as `def funPtr[F](f: F): Ptr`. The backend requires
-  its argument to be a direct reference to a top-level function whose types
-  are all in the table above and that declares `receives none`. Any other
-  argument is a compile error.
-- The backend emits a C entry for each such function and returns its address
-  as a `c.Ptr`. The entry calls the Jo function and adapts the result:
-  `void` for `Unit`, and `zeroext` on a `Bool` or `Byte` result. It assumes
-  nothing about the upper bits of narrow parameters. The Jo function itself
+- `c.funPtr` is declared as `def funPtr[F](f: F): Ptr`. Jo does not turn
+  the name of a function into a value, so the argument is a lambda literal.
+  The backend requires that the lambda capture nothing and that its
+  parameter and result types all be in the table above. Any other argument
+  is a compile error. The type checker needs no change.
+- The backend compiles the lambda's body into a C entry and returns its
+  address as a `c.Ptr`. The entry has C results: `void` for `Unit`, and
+  `zeroext` on a `Bool` or `Byte` result. It assumes nothing about the upper
+  bits of narrow parameters. A function the body calls, like `compareInts`,
   keeps its Jo signature, so direct Jo calls of it do not change.
 - The callback must run synchronously, on the thread that made the call,
   before the call returns. The runtime is single-threaded. The regions of the
@@ -431,7 +434,10 @@ kind = "app"
 src = ["app/"]
 platform = "native"
 modules = ["sqlite-api", { id = "sqlite", link = true }]
-links = [{ from = "sqliteapi.open", to = "sqliteadapter.open" }]
+links = [
+  { from = "sqliteapi.open", to = "sqliteadapter.open" },
+  { from = "sqliteapi.close", to = "sqliteadapter.close" },
+]
 ```
 
 - `c-libs`, `c-lib-paths` and `c-objects` spread to every app that depends on
@@ -462,8 +468,8 @@ Each step is implemented, verified by a separate review and committed.
 3. `c.funPtr` and callbacks, with the `Allocations` change. A test sorts with
    `qsort` and a Jo comparator that allocates.
 4. The native platform in the `jo` tool: the `Target` split, the runtime-API
-   name, the `BuildSpec` checks, `c-libs` in `jo.toml`. A test project wraps a system
-   library, such as zlib or sqlite, through an API module.
+   name, the `BuildSpec` checks, `c-libs` in `jo.toml`. A test project wraps
+   a system library, such as zlib or sqlite, through an API module.
 5. A guide, `docs/usage/guides/c-interop.md`, with the two memory rules, the
    type table and a worked adapter.
 
