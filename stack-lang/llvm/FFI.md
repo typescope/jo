@@ -275,12 +275,15 @@ def fromBytes(p: Ptr, size: Long): String       // copies size bytes
 
 `withCString` and `toCString` abort when the string contains U+0000, which
 C would read as its end. `fromCString` and `fromBytes` abort on a null
-pointer and on bytes that are not valid UTF-8, since the runtime assumes
-valid UTF-8 in every `String`.
-Use `copyBytes` for arbitrary bytes. Neither function frees `p`: whether the
-caller frees a string returned by C depends on the library. For example
-`sqlite3_errmsg` returns a string owned by sqlite, while `sqlite3_mprintf`
-returns one the caller frees with `sqlite3_free`.
+pointer. The runtime assumes valid UTF-8 in every `String`, so they replace
+each invalid sequence with U+FFFD, one replacement per maximal invalid
+subsequence as the Unicode standard recommends. C strings such as file names
+and messages in a locale encoding often hold such bytes, and aborting would
+make them unreadable. Use `copyBytes` to keep the exact bytes. Neither
+function frees `p`: whether the caller frees a string returned by C depends
+on the library. For example `sqlite3_errmsg` returns a string owned by
+sqlite, while `sqlite3_mprintf` returns one the caller frees with
+`sqlite3_free`.
 
 Byte buffers:
 
@@ -445,10 +448,11 @@ links = [
   `platform` does. The app's link command lists them with dependents before
   their dependencies, since a static library must come before the libraries
   it uses.
-- Native adapters stay in the project that uses them for now. Platform
-  contagion follows source modules only, not registry packages, so a
-  published adapter would need a new path to carry its `c-libs` to the app's
-  link. `meta.toml` does not record `c-libs` until that path exists.
+- Native adapters are not published as packages. They stay in the project
+  that uses them. Platform contagion follows source modules only, not
+  registry packages, so a published adapter would need a new path to carry
+  its `c-libs` to the app's link. `meta.toml` does not record `c-libs`, and
+  publishing a module with `c-libs` is an error.
 
 ## Implementation Plan
 
@@ -461,26 +465,21 @@ Each step is implemented, verified by a separate review and committed.
    tests in `CodeGen.scala` and `Allocations.scala` with a `c.extern` test,
    since the stubs lose `@intrinsic`. Tests call glibc:
    `strlen`, `getenv`, `snprintf` with a `double` and a `long`, `strtol` with
-   an out-parameter, and keep `c.Ptr` handles in objects and lists under the
+   an out-parameter, `fromBytes` on invalid UTF-8, and keep `c.Ptr` handles in objects and lists under the
    ASan and stress modes of the GC tests.
 2. `--c-lib`, `--c-lib-path` and `--c-object`. A test links a small C file
    compiled during the test, once as an object and once as a shared library.
 3. `c.funPtr` and callbacks, with the `Allocations` change. A test sorts with
    `qsort` and a Jo comparator that allocates.
 4. The native platform in the `jo` tool: the `Target` split, the runtime-API
-   name, the `BuildSpec` checks, `c-libs` in `jo.toml`. A test project wraps
-   a system library, such as zlib or sqlite, through an API module.
+   name, the `BuildSpec` checks, `c-libs` in `jo.toml`, and a release check
+   that rejects modules with `c-libs`. A test project wraps a system
+   library, such as zlib or sqlite, through an API module.
 5. A guide, `docs/usage/guides/c-interop.md`, with the two memory rules, the
    type table and a worked adapter.
 
 ## Open Questions
 
-- Is `--use-runtime-api c` the right name, or should `native` mean the LLVM
-  runtime everywhere and the 32-bit backends get another name?
-- Should `fromCString` abort on invalid UTF-8, or replace bad bytes with
-  U+FFFD? Aborting is simpler and keeps errors visible.
-- Should native adapters be publishable? That needs `c-libs` in `meta.toml`
-  and a path from registry packages to the app's link.
 - `float` values need a Jo representation. An annotation type on `Float`,
   like `x: Float @c.float32`, would let the backend convert at the boundary
   without a new primitive type. Deferred until an adapter needs it.
