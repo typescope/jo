@@ -15,8 +15,9 @@ adapter module, and the code above it is ordinary Jo.
 - Keep the memory rules of the LLVM backend unchanged and easy to state.
 - Build native apps with the `jo` tool, not only with `jo compile --llvm`.
 
-Not goals for now: structs passed by value, C globals, C++ libraries, threads started by C code, generating bindings from C
-headers, platforms other than Linux on x86-64 and AArch64.
+Not goals for now: structs passed by value, C globals, C++ libraries,
+threads started by C code, generating bindings from C headers, platforms
+other than Linux on x86-64 and AArch64.
 
 ## What Exists Today
 
