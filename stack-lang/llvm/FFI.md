@@ -9,14 +9,13 @@ adapter module, and the code above it is ordinary Jo.
 
 ## Goals
 
-- Call C functions whose parameters and results are integers, `double` or
-  pointers, including variadic ones like `snprintf`.
+- Call C functions whose parameters and results are integers, `double`,
+  `float` or pointers, including variadic ones like `snprintf`.
 - Link with system and local C libraries and object files.
 - Keep the memory rules of the LLVM backend unchanged and easy to state.
 - Build native apps with the `jo` tool, not only with `jo compile --llvm`.
 
-Not goals for now: `float` (32-bit) values, structs passed by value, C
-globals, C++ libraries, threads started by C code, generating bindings from C
+Not goals for now: structs passed by value, C globals, C++ libraries, threads started by C code, generating bindings from C
 headers, platforms other than Linux on x86-64 and AArch64.
 
 ## What Exists Today
@@ -118,6 +117,45 @@ class Db(handle: c.Ptr)
 `c.Ptr` is distinct from the runtime's `Addr`, which points into GC buffers
 and which the GC checks.
 
+## 32-bit Floats
+
+Jo's `Float` is 64 bits, C's `double`. C's `float` gets its own type,
+`c.CFloat`, built the same way as `c.Ptr`:
+
+```jo
+type CFloat = CFloat.Repr :+ [CFloat.toFloat]
+
+section CFloat
+  type Repr                                    // the 32 bits of a C float
+  def fromFloat(x: Float): CFloat              // rounds to the nearest float
+  def (x: Repr) toFloat: Float                 // exact
+end
+```
+
+The backend recognizes `jo.c.CFloat.Repr` as a primitive:
+
+- it is untagged, and `llvmType` maps it to `i32`, holding the bits of the
+  `float`. Locals, fields and arrays treat it like an `Int`, so the GC needs
+  no change.
+- `Boxing.scala` boxes it in a `CFloatBox` with the layout of the `Int` box,
+  and `EncodeClass.scala` tests for that class, so `case x: Int` does not
+  match a boxed `CFloat`.
+- `cType` maps it to `float`, with `bitcast` between `i32` and `float` at
+  `c.extern` calls and in the read and write primitives.
+- the two conversions are intrinsics: `fromFloat` is `fptrunc` then
+  `bitcast`, `toFloat` is `bitcast` then `fpext`.
+
+`CFloat` has no arithmetic and no `==`. Code converts to `Float`, computes,
+and converts back. Keeping the type small leaves one place where precision
+is lost, `fromFloat`, which the reader can see.
+
+```jo
+@c.extern("sqrtf")
+def sqrtf(x: c.CFloat): c.CFloat receives none = ...
+
+val r = sqrtf(c.CFloat.fromFloat(2.0)).toFloat
+```
+
 ## Declaring a C Function
 
 A native FFI module declares a C function with the annotation `c.extern`:
@@ -163,7 +201,9 @@ def snprintfLong(buf: c.Ptr, size: Long, format: c.Ptr, x: Long): Int receives n
 
 The backend declares the fixed parameters followed by `...`, and passes the
 other parameters as variadic arguments after the C default promotions:
-`Bool` and `Byte` zero-extend to `int`. Declarations of the same variadic
+`Bool` and `Byte` zero-extend to `int`. C promotes a variadic `float` to
+`double`, so a variadic parameter of type `c.CFloat` is an error: pass
+`x.toFloat` as a `Float`. Declarations of the same variadic
 symbol must agree on the fixed parameters, the result and `noreturn`, and a
 symbol cannot be declared both variadic and not. This generalizes what
 `snprintf` does today.
@@ -194,6 +234,7 @@ only these types:
 | `Int` | `int`, `int32_t` | `i32` | `i32` |
 | `Long` | `long`, `int64_t`, `size_t`, `ssize_t` | `i64` | `i64` |
 | `Float` | `double` | `double` | `double` |
+| `c.CFloat` | `float` | `float` | `float` |
 | `c.Ptr` | any pointer | `ptr` | `ptr` |
 | `Unit` | `void` (result only) | | `void` |
 | `Bottom` | a `noreturn` function (result only) | | `void`, then `unreachable` |
@@ -209,7 +250,7 @@ Any other type, such as `String`, `Array` or a class, is an error at the
 declaration. Converting is explicit, see the next section. Every place where
 a Jo value turns into a C value is a call the reader can see.
 
-Unsupported C types, for now: `float`, `char` (signed on x86-64, unsigned on
+Unsupported C types, for now: `char` (signed on x86-64, unsigned on
 AArch64), `signed char`, `short`, `unsigned short`, `int8_t`, `int16_t`.
 Unsigned types of 32 and 64 bits use `Int` and `Long` with the same bits.
 Code that needs the unsigned value converts it explicitly.
@@ -234,6 +275,7 @@ section Ptr
   def (p: Repr) readInt(offset: Long): Int
   def (p: Repr) readLong(offset: Long): Long
   def (p: Repr) readFloat(offset: Long): Float
+  def (p: Repr) readCFloat(offset: Long): CFloat
   def (p: Repr) readPtr(offset: Long): Ptr
   // and the matching write* operations
 end
@@ -458,14 +500,15 @@ links = [
 
 Each step is implemented, verified by a separate review and committed.
 
-1. `c.Ptr` as a number, `c.extern` and `c.variadic`, the type table with its
-   attribute rule, and the `jo.c` pointer, memory, string, slot and `errno`
-   API, through `jo compile --llvm --use-runtime-api c`. Move `LibC.jo` onto
+1. `c.Ptr` and `c.CFloat` as numbers, `c.extern` and `c.variadic`, the type
+   table with its attribute rule, and the `jo.c` pointer, memory, string,
+   slot and `errno` API, through `jo compile --llvm --use-runtime-api c`. Move `LibC.jo` onto
    `c.extern`, keeping `Addr` for runtime declarations. Replace the owner
    tests in `CodeGen.scala` and `Allocations.scala` with a `c.extern` test,
    since the stubs lose `@intrinsic`. Tests call glibc:
    `strlen`, `getenv`, `snprintf` with a `double` and a `long`, `strtol` with
-   an out-parameter, `fromBytes` on invalid UTF-8, and keep `c.Ptr` handles in objects and lists under the
+   an out-parameter, `sqrtf` and `strtof` with `c.CFloat`, `fromBytes` on
+   invalid UTF-8, and keep `c.Ptr` handles in objects and lists under the
    ASan and stress modes of the GC tests.
 2. `--c-lib`, `--c-lib-path` and `--c-object`. A test links a small C file
    compiled during the test, once as an object and once as a shared library.
@@ -480,8 +523,5 @@ Each step is implemented, verified by a separate review and committed.
 
 ## Open Questions
 
-- `float` values need a Jo representation. An annotation type on `Float`,
-  like `x: Float @c.float32`, would let the backend convert at the boundary
-  without a new primitive type. Deferred until an adapter needs it.
 - C globals such as `stdout` and `environ` could be reached with
   `c.symbolAddress("name")`. Deferred until an adapter needs it.
