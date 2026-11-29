@@ -1128,7 +1128,9 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
         rp2.commit(rp)
         return errorWord(rescue.span)
 
-    // 5. Check pattern exhaustively covers the matched branch (warn if not)
+    // 5. Check pattern exhaustively covers the matched branch
+    //
+    // The success case relies on it: a value that fails the pattern is bound as Tx without a type test.
     val branchSpace = Exhaustivity.Space.TypeSpace(handledBranch)
     val patSpace    = Exhaustivity.project(pat2, scrutType)
     val remaining   = Exhaustivity.subtract(branchSpace, patSpace)
@@ -1136,9 +1138,11 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
 
     if uncovered.nonEmpty then
       val examples = uncovered.take(5).map(_.show).mkString(", ")
-      Reporter.warn(
+      Reporter.error(
         s"rescue pattern does not fully cover ${handledBranch.show}; missing: $examples",
         rescue.pattern.pos)
+      rp2.commit(rp)
+      return errorWord(rescue.span)
 
     rp2.commit(rp)
 
@@ -1187,10 +1191,13 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
 
       case _ =>
         // case v: Tx => v
+        //
+        // The rescue pattern covers its branch, so a value that reaches this
+        // case is a Tx: `v` is bound without a type test.
 
         val vSym = PatternSymbol.create("v", tx, Flags.Synthetic, Visibility.Default, sc.owner, rescue.span.toPos)
         val vIdent = Ident(vSym)(rescue.span)
-        val successPat = BindPattern(vIdent, TypePattern(TypeTree(tx)(rescue.span), WildcardPattern()(rescue.span)))(isDef = true)
+        val successPat = BindPattern(vIdent, WildcardPattern()(rescue.span))(isDef = true)
 
         val successCase = Case(successPat, vIdent)(rescue.span)
         createMatch(successCase)

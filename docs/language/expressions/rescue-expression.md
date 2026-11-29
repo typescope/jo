@@ -23,7 +23,9 @@ after dealiasing):
      case pat   => block
      case v: Tx => v
    ```
-   The result type is `Tx`.
+   The result type is `Tx`. Because `pat` covers its branch, every value that
+   reaches the second case is a `Tx`, so the compiler binds `v` without a
+   runtime type test.
 
 3. **With `.success`** — if the union type defines a parameterless `.success` method,
    the expression elaborates to:
