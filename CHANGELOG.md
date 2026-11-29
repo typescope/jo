@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.14] - 2026-11-29
+
 ### Changed
 
 - `var` with a pattern, such as `var q ~ r = divide(17, 5)`, now reports that
@@ -14,6 +16,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The success branch no longer tests the type of the value, so rescuing a
   result whose success type is a large union no longer runs one class test
   per case.
+
+### Security
+
+- No security-relevant changes. Capability checking and runtime API gating are
+  unchanged.
+
+### Compatibility
+
+- Programs with a `rescue` pattern that covers only part of its branch no
+  longer compile. Such a pattern previously produced a warning. Match the
+  whole branch, for example `Err(e)`, and test the payload in the handler.
+- The standard library, runtimes, build specifications, and `.joy` package
+  formats are unchanged. SAST remains at format 2.0. Existing libraries do not
+  require recompilation for format compatibility.
 
 ## [0.14.13] - 2026-11-22
 
@@ -123,7 +139,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   which only one conformed to `jo.main`, now needs `--link jo.main=...` to
   choose between them. Programs with one `main` are unaffected.
 - The standard library, runtimes, build specifications, and `.joy` package
-  formats are unchanged. SAST remains at format 2.0; existing libraries do not
+  formats are unchanged. SAST remains at format 2.0. Existing libraries do not
   require recompilation for format compatibility.
 
 ## [0.14.10] - 2026-11-05

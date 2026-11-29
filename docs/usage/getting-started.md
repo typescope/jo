@@ -20,7 +20,7 @@ hello/
     main.jo
 ```
 
-`jo.toml` (for Jo 0.14.13):
+`jo.toml` (for Jo 0.14.14):
 
 ```toml
 jo = "0.14"
