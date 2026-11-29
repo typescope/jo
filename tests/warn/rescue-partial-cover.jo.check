@@ -1,11 +1,11 @@
 ---------- Error at tests/warn/rescue-partial-cover.jo:4:12 ---------------
 |   v rescue A(1) => B
 |            ^^^
-|            rescue pattern does not fully cover A; missing: A(Int)
+|            rescue pattern does not fully cover A
 
 ---------- Error at tests/warn/rescue-partial-cover.jo:7:12 ---------------
 |   r rescue Err("missing") => 0
 |            ^^^^^^^^^^^^^
-|            rescue pattern does not fully cover Err[String]; missing: Err(String)
+|            rescue pattern does not fully cover Err[String]
 
 2 error(s), 0 warning(s)

@@ -1137,10 +1137,7 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
     val uncovered   = Exhaustivity.flatten(remaining)
 
     if uncovered.nonEmpty then
-      val examples = uncovered.take(5).map(_.show).mkString(", ")
-      Reporter.error(
-        s"rescue pattern does not fully cover ${handledBranch.show}; missing: $examples",
-        rescue.pattern.pos)
+      Reporter.error("rescue pattern does not fully cover " + handledBranch.show, rescue.pattern.pos)
       rp2.commit(rp)
       return errorWord(rescue.span)
 
