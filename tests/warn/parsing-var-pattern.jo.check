@@ -1,0 +1,11 @@
+---------- Error at tests/warn/parsing-var-pattern.jo:5:3 ---------------
+|   var s ~ t = divide(17, 5)          // error
+|   ^^^
+|   Pattern variables are immutable, use `val` for a pattern value definition
+
+---------- Error at tests/warn/parsing-var-pattern.jo:6:3 ---------------
+|   var Some(x) = Some(3)              // error
+|   ^^^
+|   Pattern variables are immutable, use `val` for a pattern value definition
+
+2 error(s), 0 warning(s)
