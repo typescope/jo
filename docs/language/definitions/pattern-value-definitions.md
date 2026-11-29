@@ -52,11 +52,26 @@ val Point x y if x > 0 = ...  // ❌ Error - guard not allowed
 val Point x y then x = ... = ... // ❌ Error - assignment not allowed
 ```
 :::
+
+::: warning Only `val`
+
+Pattern variables are immutable, so a pattern value definition always uses
+`val`. To update the bound values later, copy them into mutable variables:
+
+```jo
+var q ~ r = divide(17, 5)  // ❌ Error - pattern variables are immutable
+
+val q0 ~ r0 = divide(17, 5) // ✓ OK
+var q = q0
+```
+:::
+
 ::: info
 
 `val x = ...` and `val x: T = ...` remain ordinary value definitions.
 They are not treated as pattern value definitions.
 :::
+
 ## Semantics
 
 **Runtime Behavior:**

@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `var` with a pattern, such as `var q ~ r = divide(17, 5)`, now reports that
+  pattern variables are immutable and suggests `val` instead of an unexpected
+  token error. Pattern value definitions are documented as `val` only.
+
 ## [0.14.13] - 2026-11-22
 
 ### Added

@@ -1880,8 +1880,13 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
         else
           patValDef()
 
-      case Token.VAR  =>
-        valDef(Token.VAR).withDocComment(doc)
+      case Token.VAR =>
+        if isPlainValDefStart() then
+          valDef(Token.VAR).withDocComment(doc)
+
+        else
+          error("Pattern variables are immutable, use `val` for a pattern value definition", item.span.toPos)
+          patValDef(Token.VAR)  // Consume and return for better error recovery
 
       case Token.WHILE     => whileDo()
 
@@ -2332,8 +2337,8 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
       case _ =>
         false
 
-  def patValDef(): PatValDef =
-    val valItem = eat(Token.VAL)
+  def patValDef(modifier: Token = Token.VAL): PatValDef =
+    val valItem = eat(modifier)
     val pat = exprPattern()
     val eq = eat(Token.EQL)
     val rhs = block(valItem.indent, eq)

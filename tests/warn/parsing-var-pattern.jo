@@ -1,0 +1,9 @@
+def divide(a: Int, b: Int): Int ~ Int = (a / b) ~ (a % b)
+
+def main(): Unit =
+  val q ~ r = divide(17, 5)
+  var s ~ t = divide(17, 5)          // error
+  var Some(x) = Some(3)              // error
+  var y = q + r
+  var z: Int = y
+  println "\{q} \{r} \{y} \{z}"
