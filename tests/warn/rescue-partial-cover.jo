@@ -2,3 +2,6 @@ union AB = A(x: Int) | B
 
 def f(v: AB): B =
   v rescue A(1) => B
+
+def g(r: Result[Int, String]): Int =
+  r rescue Err("missing") => 0
