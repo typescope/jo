@@ -77,8 +77,8 @@ def testZeroWidth =
 
 def testFlagS =
   println "--- regex parity / s ---"
-  println `^a.c$`.matchesExact("a\nc")
-  println `(?s)^a.c$`.matchesExact("a\nc")
+  println "a\nc" is `^a.c$`
+  println "a\nc" is `(?s)^a.c$`
 
 def testLazyQuantifiers =
   println "--- regex parity / lazy quantifiers ---"

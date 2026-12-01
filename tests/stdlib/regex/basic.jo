@@ -25,14 +25,14 @@ def testEscapedBacktick =
   println "--- regex escaped backtick ---"
   val r = `\``
   println r.toString
-  println r.matchesExact("`")
-  println r.matchesExact("a")
+  println "`" is `^\`$`
+  println "a" is `^\`$`
 
 def testMatching =
   println "--- regex matching ---"
   val r = `\d+`
-  println r.matchesExact("123")
-  println r.matchesExact("a1")
+  println "123" is `^\d+$`
+  println "a1" is `^\d+$`
   printMatch(r.matchPrefix("123abc"))
   printMatch(r.matchFirst("ab12cd"))
   printMatch(r.matchFrom("ab12cd34", 4))

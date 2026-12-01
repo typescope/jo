@@ -1,10 +1,10 @@
 import jo.regex.*
 
 def testDynamic(source: String, input: String, letter: String) =
-  match Regex.compile(source)
+  match Regex.compile("^" + source + "$")
     case Ok(r) =>
-      println r.matchesExact(input)
-      println r.matchesExact(letter)
+      println r.matchFirst(input).nonEmpty
+      println r.matchFirst(letter).nonEmpty
 
     case Err(err) =>
       println err
@@ -12,20 +12,20 @@ def testDynamic(source: String, input: String, letter: String) =
 def main =
   // Unicode escapes keep the expected input independent of string control escapes.
   println "--- regex control escapes / literals ---"
-  println `\n`.matchesExact("\u{0A}")
-  println `\n`.matchesExact("n")
-  println `\r`.matchesExact("\u{0D}")
-  println `\r`.matchesExact("r")
-  println `\t`.matchesExact("\u{09}")
-  println `\t`.matchesExact("t")
-  println `\f`.matchesExact("\u{0C}")
-  println `\f`.matchesExact("f")
+  println "\u{0A}" is `^\n$`
+  println "n" is `^\n$`
+  println "\u{0D}" is `^\r$`
+  println "r" is `^\r$`
+  println "\u{09}" is `^\t$`
+  println "t" is `^\t$`
+  println "\u{0C}" is `^\f$`
+  println "f" is `^\f$`
 
   println "--- regex control escapes / character classes ---"
-  println `[\n]`.matchesExact("\u{0A}")
-  println `[\r]`.matchesExact("\u{0D}")
-  println `[\t]`.matchesExact("\u{09}")
-  println `[\f]`.matchesExact("\u{0C}")
+  println "\u{0A}" is `^[\n]$`
+  println "\u{0D}" is `^[\r]$`
+  println "\u{09}" is `^[\t]$`
+  println "\u{0C}" is `^[\f]$`
 
   println "--- regex control escapes / dynamic compile ---"
   testDynamic("\\n", "\u{0A}", "n")
@@ -63,10 +63,11 @@ def testHttpHeaders =
 
 def testLogLines =
   println "--- regex control escapes / log lines ---"
-  val pair = `^INFO start\r?\nINFO done\r?\n$`
-  println pair.matchesExact("INFO start\nINFO done\n")
-  println pair.matchesExact("INFO start\r\nINFO done\r\n")
-  println pair.matchesExact("INFO start\rINFO done\r")
+  pattern Pair: Partial[String] = case `^INFO start\r?\nINFO done\r?\n$`
+
+  println "INFO start\nINFO done\n" is Pair
+  println "INFO start\r\nINFO done\r\n" is Pair
+  println "INFO start\rINFO done\r" is Pair
 
   val log = "INFO: started\nERROR: disk full\r\nINFO: stopped\n"
 

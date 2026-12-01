@@ -26,98 +26,100 @@ def printMatch(m: Option[Match]) =
 
 def testBasics =
   println "--- regex conformance / basics ---"
-  println `abc`.matchesExact("abc")
-  println `abc`.matchesExact("abd")
-  println `a.c`.matchesExact("aXc")
-  println `a.c`.matchesExact("a\nc")
+  println "abc" is `^abc$`
+  println "abd" is `^abc$`
+  println "aXc" is `^a.c$`
+  println "a\nc" is `^a.c$`
 
 def testQuantifiers =
   println "--- regex conformance / quantifiers ---"
-  println `a*`.matchesExact("")
-  println `a*b`.matchesExact("aaab")
-  println `a*b`.matchesExact("aaaaac")
-  println `a+`.matchesExact("aaaa")
-  println `a+`.matchesExact("")
-  println `ab?c`.matchesExact("ac")
-  println `ab?c`.matchesExact("abc")
-  println `ab?c`.matchesExact("abbc")
+  println "" is `^a*$`
+  println "aaab" is `^a*b$`
+  println "aaaaac" is `^a*b$`
+  println "aaaa" is `^a+$`
+  println "" is `^a+$`
+  println "ac" is `^ab?c$`
+  println "abc" is `^ab?c$`
+  println "abbc" is `^ab?c$`
 
 def testBounded =
   println "--- regex conformance / bounded repetition ---"
-  println `a{3}`.matchesExact("aaa")
-  println `a{3}`.matchesExact("aa")
-  println `a{2,4}`.matchesExact("aa")
-  println `a{2,4}`.matchesExact("aaaa")
-  println `a{2,4}`.matchesExact("aaaaa")
-  println `a{3,}`.matchesExact("aaaaa")
+  println "aaa" is `^a{3}$`
+  println "aa" is `^a{3}$`
+  println "aa" is `^a{2,4}$`
+  println "aaaa" is `^a{2,4}$`
+  println "aaaaa" is `^a{2,4}$`
+  println "aaaaa" is `^a{3,}$`
 
 def testLazyQuantifiers =
   println "--- regex conformance / lazy quantifiers ---"
   printMatch(`a+?`.matchFirst("baaa!"))
   printMatch(`a*?`.matchFirst("aaa"))
-  println `ab??c`.matchesExact("abc")
-  println `ab??c`.matchesExact("ac")
+  println "abc" is `^ab??c$`
+  println "ac" is `^ab??c$`
   printMatch(`a{1,3}?`.matchFirst("aaaa"))
   printMatch(`a{2,}?`.matchFirst("aaaa"))
 
 def testAlternation =
   println "--- regex conformance / alternation and grouping ---"
-  println `(ab|cd)`.matchesExact("ab")
-  println `(ab|cd)`.matchesExact("cd")
-  println `(ab|cd)`.matchesExact("ad")
-  println `^(?:ab)+$`.matchesExact("abab")
-  println `^a(?:b|c)d$`.matchesExact("acd")
-  println `^a(?:b|c)d$`.matchesExact("abd")
-  println `^a(?:b|c)d$`.matchesExact("aed")
+  println "ab" is `^(ab|cd)$`
+  println "cd" is `^(ab|cd)$`
+  println "ad" is `^(ab|cd)$`
+  println "abab" is `^(?:ab)+$`
+  println "acd" is `^a(?:b|c)d$`
+  println "abd" is `^a(?:b|c)d$`
+  println "aed" is `^a(?:b|c)d$`
+  println "ab" is `^(?:a|ab)$`
+  println "abc" is `^(?:a|ab)$`
 
 def testClasses =
   println "--- regex conformance / character classes ---"
-  println `[abc]`.matchesExact("a")
-  println `[abc]`.matchesExact("d")
-  println `[a-z]`.matchesExact("k")
-  println `[a-z]`.matchesExact("K")
-  println `[^a-z]`.matchesExact("K")
-  println `[-a]`.matchesExact("-")
-  println `[a-]`.matchesExact("-")
+  println "a" is `^[abc]$`
+  println "d" is `^[abc]$`
+  println "k" is `^[a-z]$`
+  println "K" is `^[a-z]$`
+  println "K" is `^[^a-z]$`
+  println "-" is `^[-a]$`
+  println "-" is `^[a-]$`
 
 def testEscapes =
   println "--- regex conformance / escapes ---"
-  println `\d`.matchesExact("7")
-  println `\d`.matchesExact("x")
-  println `\s`.matchesExact(" ")
-  println `\s`.matchesExact("\t")
-  println `\w`.matchesExact("A")
-  println `\w`.matchesExact("_")
-  println `\W`.matchesExact("-")
-  println `\{`.matchesExact("{")
-  println `\+`.matchesExact("+")
+  println "7" is `^\d$`
+  println "x" is `^\d$`
+  println " " is `^\s$`
+  println "\t" is `^\s$`
+  println "A" is `^\w$`
+  println "_" is `^\w$`
+  println "-" is `^\W$`
+  println "{" is `^\{$`
+  println "+" is `^\+$`
 
 def testAnchors =
   println "--- regex conformance / anchors ---"
-  println `^abc$`.matchesExact("abc")
-  println `^abc$`.matchesExact("zabc")
-  println `^abc$`.matchesExact("abcz")
-  println `^a.*c$`.matchesExact("abc")
-  println `^a.*c$`.matchesExact("a\nc")
+  println "abc" is `^abc$`
+  println "zabc" is `^abc$`
+  println "abcz" is `^abc$`
+  println "abc" is `^a.*c$`
+  println "a\nc" is `^a.*c$`
 
 def testFlags =
   println "--- regex conformance / flags ---"
-  println `(?s)^a.c$`.matchesExact("a\nc")
+  println "a\nc" is `(?s)^a.c$`
   val lines = "xx\r\nfoo\nyy".lineIterator
   var found = false
 
   while lines.hasNext do
-    if `^foo$`.matchesExact(lines.next) then found = true
+    if lines.next is `^foo$` then found = true
   end
 
   println found
-  println `(?i)abc`.matchesExact("ABC")
+  println "ABC" is `(?i)^abc$`
 
 def testUnicode =
   println "--- regex conformance / unicode ---"
-  println `😀`.matchesExact("😀")
-  println `😀`.matchesExact("x")
-  println `😀+`.matchesExact("😀😀")
+  println "😀" is `^😀$`
+  println "x" is `^😀$`
+  println "😀😀" is `^😀+$`
   printMatch(`😀+`.matchFirst("a😀😀b"))
 
   if `(😀+)(b)`.matchFirst("a😀😀b") is Some(m) then
@@ -150,12 +152,12 @@ def testUnicode =
 
 def testWordBoundaries =
   println "--- regex conformance / word boundaries ---"
-  println `^\bfoo\b$`.matchesExact("foo")
-  println `^\bfoo\b!$`.matchesExact("foo!")
-  println `^!\bfoo$`.matchesExact("!foo")
-  println `^\Bfoo\B$`.matchesExact("foo")
-  println `^a\Bfoo\Bb$`.matchesExact("afoob")
-  println `^a\Bfoo\Bb$`.matchesExact("afoo b")
+  println "foo" is `^\bfoo\b$`
+  println "foo!" is `^\bfoo\b!$`
+  println "!foo" is `^!\bfoo$`
+  println "foo" is `^\Bfoo\B$`
+  println "afoob" is `^a\Bfoo\Bb$`
+  println "afoo b" is `^a\Bfoo\Bb$`
   val words = `\b\w+\b`.matchAll("one two three")
   println words.size
   println words[0].text
@@ -164,12 +166,12 @@ def testWordBoundaries =
 
 def testRealistic =
   println "--- regex conformance / realistic patterns ---"
-  println `^\d{4}-\d{2}-\d{2}$`.matchesExact("2026-02-18")
-  println `^\d{4}-\d{2}-\d{2}$`.matchesExact("2026-2-18")
-  println `^\w+$`.matchesExact("INFO_42")
-  println `^\w+$`.matchesExact("INFO-42")
-  println `^\w+=\w+$`.matchesExact("k=v")
-  println `^\w+=\w+$`.matchesExact("k =v")
+  println "2026-02-18" is `^\d{4}-\d{2}-\d{2}$`
+  println "2026-2-18" is `^\d{4}-\d{2}-\d{2}$`
+  println "INFO_42" is `^\w+$`
+  println "INFO-42" is `^\w+$`
+  println "k=v" is `^\w+=\w+$`
+  println "k =v" is `^\w+=\w+$`
 
 def testCaptures =
   println "--- regex conformance / captures ---"
