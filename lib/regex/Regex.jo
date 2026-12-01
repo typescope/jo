@@ -119,12 +119,6 @@ class Regex
     case Some(m) if m.from == 0 => Some(m)
     case _ => None
 
-  //[ True when the regex matches the entire input.    //]
-  def matchesExact(input: String): Bool =
-    match matchPrefix(input)
-    case Some(m) => m.length == input.size
-    case None => false
-
   //[ Non-overlapping matches from left to right.
     !
     ! Zero-width matches advance by one code point to guarantee progress.
