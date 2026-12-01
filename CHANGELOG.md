@@ -9,13 +9,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Regex.matchesExact`. It took the first match the engine preferred and
   checked whether that match covered the input, so `a|ab` reported no match
   on `"ab"`. Anchor the pattern instead, for example
-  `` `^(?:a|ab)$`.matchFirst(s).nonEmpty ``. Jo's `^` and `$` match only at
-  the start and end of the string on every backend.
+  `` s is `^(?:a|ab)$` ``. Jo's `^` and `$` match only at the start and end
+  of the string on every backend.
 
 ### Compatibility
 
 - Programs that call `Regex.matchesExact` no longer compile. Wrap the pattern
-  as `^(?:...)$` and test `matchFirst(input).nonEmpty`.
+  as `^(?:...)$` and test it with `is`, or with `matchFirst(input).nonEmpty`
+  for a regex built at runtime.
 
 ## [0.14.14] - 2026-11-29
 
