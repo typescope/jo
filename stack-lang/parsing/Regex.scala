@@ -265,7 +265,7 @@ object Regex:
           else if inClass && (ch == 'D' || ch == 'W' || ch == 'S') then
             error("\\D, \\W, \\S are not supported inside a character class in regex", atSpan(rawSpan, escapePos, escLen).toPos)
             advance()
-          else if !isSupportedEscape(ch) then
+          else if !isSupportedEscape(ch, inClass) then
             error("Unsupported escape in regex literal", atSpan(rawSpan, escapePos, escLen).toPos)
             advance()
           else
@@ -305,8 +305,9 @@ object Regex:
           advance()
         Some(raw.substring(start, index).toInt)
 
-    private def isSupportedEscape(ch: Char): Boolean =
-      ch == '.' || ch == '*' || ch == '+' || ch == '?' ||
+    private def isSupportedEscape(ch: Char, inClass: Boolean): Boolean =
+      ch == '.' || ch == '*' || ch == '+' || ch == '?' || ch == '^' || ch == '$' ||
+      (inClass && ch == '-') ||
       ch == '(' || ch == ')' || ch == '[' || ch == ']' ||
       ch == '{' || ch == '}' || ch == '|' || ch == '\\' ||
       ch == 'n' || ch == 'r' || ch == 't' || ch == 'f' ||

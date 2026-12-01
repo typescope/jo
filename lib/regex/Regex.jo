@@ -6,8 +6,9 @@ namespace jo.regex
   ! same source works across all backends.
   !
   ! Supported syntax:
-  ! - literals and escaped metacharacters such as `\(`, `\)`, `\[`, `\]`,
-  !   `\{`, `\}`, `\*`, `\+`, `\?`, `\|`, `\\`
+  ! - literals and escaped metacharacters such as `\.`, `\^`, `\$`, `\(`,
+  !   `\)`, `\[`, `\]`, `\{`, `\}`, `\*`, `\+`, `\?`, `\|`, `\\`
+  ! - `\-` for a literal dash inside a character class, as in `[a\-z]`
   ! - inside regex literals, escape a literal backtick as `\``
   ! - control escapes `\n` (newline), `\r` (carriage return), `\t` (tab),
   !   `\f` (form feed), including inside character classes
@@ -66,6 +67,8 @@ namespace jo.regex
   ! - atomic groups
   ! - possessive quantifiers
   ! - inline mode modifiers
+  ! - escapes of characters with no regex meaning, such as `\/`, `\#`, or
+  !   `\-` outside a character class
   !
   ! Normalization note:
   ! - `\d`, `\w`, `\s`, `\D`, `\W`, `\S` are expanded by Jo before backend
