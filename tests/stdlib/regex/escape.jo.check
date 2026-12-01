@@ -1,0 +1,15 @@
+--- regex escape / literal escapes ---
+true
+true
+true
+true
+true
+true
+true
+false
+--- regex escape / Regex.escape round trip ---
+a\^b true false
+x\$ true false
+a\^b\$c true false
+\.\*\+\?\|\(\)\[\]\{\}\\ true false
+a-b/c#d true false
