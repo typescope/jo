@@ -266,7 +266,8 @@ object Regex:
             error("\\D, \\W, \\S are not supported inside a character class in regex", atSpan(rawSpan, escapePos, escLen).toPos)
             advance()
           else if !isSupportedEscape(ch, inClass) then
-            error("Unsupported escape in regex literal", atSpan(rawSpan, escapePos, escLen).toPos)
+            val escape = "\\" + String(Character.toChars(curCodePoint))
+            error(s"Unsupported escape '$escape' in regex literal", atSpan(rawSpan, escapePos, escLen).toPos)
             advance()
           else
             advance()

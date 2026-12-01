@@ -257,7 +257,7 @@ private class Validator(source: String)
       advance()
       "\\D, \\W, \\S are not supported inside a character class at position " + (i - 2)
     else if !isSupportedEscape(ch, inClass) then
-      "Unsupported escape at position " + (i - 1)
+      "Unsupported escape '\\" + ch + "' at position " + (i - 1)
     else
       val escapePos = i - 1
 
