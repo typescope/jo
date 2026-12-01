@@ -19,6 +19,9 @@ def testValid =
   println checkError("(?<x>a)")
   println checkError("(?si)abc")
   println checkError("(?is)abc")
+  println checkError("\\^\\$")
+  println checkError("[\\^\\$]")
+  println checkError("[a\\-z]")
 
 def testInvalid =
   println "--- regex validation / invalid ---"
@@ -42,3 +45,7 @@ def testInvalid =
   println checkError("\\p{L}")
   println checkError("(?i:a)")
   println checkError("(?ss)abc")
+  println checkError("a\\-b")
+  println checkError("a\\/b")
+  println checkError("a\\#b")
+  println checkError("[\\#]")
