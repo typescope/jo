@@ -256,8 +256,8 @@ private class Validator(source: String)
     else if inClass && (ch == 'D' || ch == 'W' || ch == 'S') then
       advance()
       "\\D, \\W, \\S are not supported inside a character class at position " + (i - 2)
-    else if !isSupportedEscape(ch) then
-      "Unsupported escape at position " + (i - 1)
+    else if !isSupportedEscape(ch, inClass) then
+      "Unsupported escape '\\" + ch + "' at position " + (i - 1)
     else
       val escapePos = i - 1
 
@@ -335,8 +335,9 @@ private class Validator(source: String)
     else
       None
 
-  private def isSupportedEscape(ch: Char): Bool =
-    ch == '.' || ch == '*' || ch == '+' || ch == '?'
+  private def isSupportedEscape(ch: Char, inClass: Bool): Bool =
+    ch == '.' || ch == '*' || ch == '+' || ch == '?' || ch == '^' || ch == '$'
+    || (inClass && ch == '-')
     || ch == '(' || ch == ')' || ch == '[' || ch == ']'
     || ch == '{' || ch == '}' || ch == '|' || ch == '\\'
     || ch == 'n' || ch == 'r' || ch == 't' || ch == 'f'

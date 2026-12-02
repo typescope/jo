@@ -21,3 +21,7 @@ def test =
   val _ = `(?(1)a|b)`
   val _ = `(?i:a)`
   val _ = `\Qabc\E`
+  val _ = `a\-b`
+  val _ = `a\/b`
+  val _ = `a\#b`
+  val _ = `[\#]`

@@ -12,6 +12,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `` s is `^(?:a|ab)$` ``. Jo's `^` and `$` match only at the start and end
   of the string on every backend.
 
+### Fixed
+
+- Regexes accept `\^` and `\$`, including inside a character class, and `\-`
+  inside a character class, as in `[a\-z]`. `Regex.escape` already wrote
+  `\^` and `\$`, so `Regex.compile(Regex.escape(text))` failed for any text
+  containing `^` or `$`. Escapes of characters with no regex meaning, such as
+  `\/`, `\#`, or `\-` outside a character class, are still rejected.
+
 ### Compatibility
 
 - Programs that call `Regex.matchesExact` no longer compile. Wrap the pattern

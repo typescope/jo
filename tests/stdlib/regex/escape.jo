@@ -1,0 +1,35 @@
+import jo.regex.*
+
+def main =
+  testLiteralEscapes()
+  testEscapeRoundTrip()
+
+def testLiteralEscapes =
+  println "--- regex escape / literal escapes ---"
+  println "a^b" is `^a\^b$`
+  println "$5" is `^\$\d$`
+  println "^$" is `^\^\$$`
+  println "^" is `^[\^]$`
+  println "$" is `^[\$]$`
+  println "-" is `^[a\-z]$`
+  println "a" is `^[a\-z]$`
+  println "b" is `^[a\-z]$`
+
+def roundTrip(text: String) =
+  match Regex.compile("^" + Regex.escape(text) + "$")
+    case Ok(r) =>
+      val escaped = Regex.escape(text)
+      val whole = r.matchFirst(text).nonEmpty
+      val longer = r.matchFirst(text + "x").nonEmpty
+      println "\{escaped} \{whole} \{longer}"
+
+    case Err(err) =>
+      println err
+
+def testEscapeRoundTrip =
+  println "--- regex escape / Regex.escape round trip ---"
+  roundTrip("a^b")
+  roundTrip("x$")
+  roundTrip("a^b$c")
+  roundTrip(".*+?|()[]{}\\")
+  roundTrip("a-b/c#d")

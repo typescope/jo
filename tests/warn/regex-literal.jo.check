@@ -106,11 +106,31 @@
 ---------- Error at tests/warn/regex-literal.jo:23:12 ---------------
 |   val _ = `\Qabc\E`
 |            ^^
-|            Unsupported escape in regex literal
+|            Unsupported escape '\Q' in regex literal
 
 ---------- Error at tests/warn/regex-literal.jo:23:17 ---------------
 |   val _ = `\Qabc\E`
 |                 ^^
-|                 Unsupported escape in regex literal
+|                 Unsupported escape '\E' in regex literal
 
-23 error(s), 0 warning(s)
+---------- Error at tests/warn/regex-literal.jo:24:13 ---------------
+|   val _ = `a\-b`
+|             ^^
+|             Unsupported escape '\-' in regex literal
+
+---------- Error at tests/warn/regex-literal.jo:25:13 ---------------
+|   val _ = `a\/b`
+|             ^^
+|             Unsupported escape '\/' in regex literal
+
+---------- Error at tests/warn/regex-literal.jo:26:13 ---------------
+|   val _ = `a\#b`
+|             ^^
+|             Unsupported escape '\#' in regex literal
+
+---------- Error at tests/warn/regex-literal.jo:27:13 ---------------
+|   val _ = `[\#]`
+|             ^^
+|             Unsupported escape '\#' in regex literal
+
+27 error(s), 0 warning(s)

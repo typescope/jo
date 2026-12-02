@@ -32,7 +32,8 @@ Jo supports two flags, written as an inline prefix `(?flags)`:
 
 Jo intentionally supports a conservative portable subset:
 
-- literals and escaped metacharacters: `\(` `\)` `\[` `\]` `\{` `\}` `\*` `\+` `\?` `\|` `\\`
+- literals and escaped metacharacters: `\.` `\^` `\$` `\(` `\)` `\[` `\]` `\{` `\}` `\*` `\+` `\?` `\|` `\\`
+- `\-` for a literal dash inside a character class, as in `[a\-z]`. Outside a class, `-` is already a literal and `\-` is an error.
 - control escapes: `\n` (newline), `\r` (carriage return), `\t` (tab), `\f` (form feed), including inside character classes
 - wildcard `.`
 - character classes: `[abc]`, `[a-z]`, `[^a-z]`
@@ -80,6 +81,7 @@ Unsupported:
 - atomic groups
 - possessive quantifiers
 - inline mode modifiers
+- escapes of characters with no regex meaning, such as `\/`, `\#`, or `\-` outside a character class
 
 ## Group Semantics
 
