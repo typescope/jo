@@ -22,10 +22,10 @@ def testToStringEscapes =
 def testDynamicCompile =
   println "--- regex advanced / dynamic compile ---"
 
-  match Regex.compile("\\d+")
+  match Regex.compile("^\\d+$")
     case Ok(d) =>
-      println d.matchesExact("123")
-      println d.matchesExact("abc")
+      println d.matchFirst("123").nonEmpty
+      println d.matchFirst("abc").nonEmpty
     case _: Err[String] => pass
 
   match Regex.compile("a+?")
