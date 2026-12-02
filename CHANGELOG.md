@@ -4,6 +4,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.14.15] - 2026-12-02
+
 ### Removed
 
 - `Regex.matchesExact`. It took the first match the engine preferred and
@@ -20,11 +22,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   containing `^` or `$`. Escapes of characters with no regex meaning, such as
   `\/`, `\#`, or `\-` outside a character class, are still rejected.
 
+### Security
+
+- No security-relevant changes. Capability checking and runtime API gating are
+  unchanged.
+
 ### Compatibility
 
 - Programs that call `Regex.matchesExact` no longer compile. Wrap the pattern
   as `^(?:...)$` and test it with `is`, or with `matchFirst(input).nonEmpty`
-  for a regex built at runtime.
+  for a regex built at runtime. Libraries compiled against an earlier
+  standard library that call it must be updated and recompiled.
+- The runtimes, build specifications, and `.joy` package formats are
+  unchanged. SAST remains at format 2.0.
 
 ## [0.14.14] - 2026-11-29
 
