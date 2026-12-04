@@ -286,7 +286,7 @@ This pattern is particularly useful when you want to handle multiple cases unifo
 
 **Syntax:** `pattern₁ | pattern₂`
 
-Matches if either `pattern₁` or `pattern₂` matches. Both patterns must bind the same set of variables with compatible types.
+Matches if either `pattern₁` or `pattern₂` matches. A variable is available afterwards only if both patterns bind it, with compatible types.
 
 Defined in `Predef.jo` using the infix pattern operator `|[T]`.
 
@@ -302,27 +302,25 @@ case Ident(name) | Keyword(name) | Operator(name) =>
   println(name)
 ```
 
-### Uniform Binding Requirement
+### Variable Binding
 
-All branches must bind exactly the same set of variables:
+A variable is bound after an or-pattern only if every branch binds it. Branches may bind different variables. A variable that some branch does not bind is not available in the case body:
 
 ```jo
 // ok: both bind x
 match either
 case Left(x) | Right(x) => x
 
-// error: Left binds x, Right binds y
-match result
-case Left(x) | Right(y) => ...
+// ok: x is bound in both branches, y is not available
+match shape
+case Two(x, y) | One(x) => x
 
-// error: first binds x and y, second binds only x
-match result
-case Pair(x, y) | Single(x) => ...
+// error: x is not bound by the Right branch
+match either
+case Left(x) | Right(y) => x
 ```
 
-::: info Design rationale: uniform binding requirement
-OR-patterns require all branches to bind the same variables (not just a common subset) to prevent accidental errors. If we allowed different sets, forgetting to bind a variable in one branch would go unnoticed—the variable would simply be excluded from the common set. By requiring uniform bindings, the compiler catches these mistakes immediately.
-:::
+See [Flow Typing for Patterns](flow-typing.md) for the full rules.
 
 ## And Patterns
 

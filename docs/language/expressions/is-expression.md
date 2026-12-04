@@ -192,7 +192,7 @@ Chained with `&&` — bound variables flow left to right:
 if x is Some(value) && value > 0 then
   println("positive: " + value)
 
-// Both branches of || must bind the same variables
+// a variable is available only if both sides of || bind it
 if x is Some(v) || default is Some(v) then
   println(v)
 ```
