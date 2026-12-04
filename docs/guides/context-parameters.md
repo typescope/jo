@@ -19,7 +19,7 @@ Declare a context parameter with `param` at the top level:
 param pageWidth: Int
 
 def truncate(s: String): String =
-  if s.size > pageWidth then s.take(pageWidth - 3) + "..."
+  if s.size > pageWidth then s.substring(0, pageWidth - 3) + "..."
   else s
 ```
 
@@ -64,7 +64,7 @@ Lambdas capture context parameters at creation time, just like ordinary variable
 param indent: Int
 
 def makeFormatter(): String => String =
-  (text) => " ".repeat(indent) + text
+  (text) => " " * indent + text
 
 val fmt = with indent = 4 in makeFormatter()  // indent = 4 captured
 fmt("hello")                                   // "    hello" — no `with` needed
@@ -119,7 +119,7 @@ the violation with a trace showing exactly which call led to the forbidden acces
 enclosing scope:
 
 ```jo
-allow none in factorial(10)   // factorial is pure — no context parameters at all
+allow none in factorial(10)   // factorial uses no capabilities
 ```
 
 ## Use Cases
@@ -133,11 +133,11 @@ every function signature:
 param pageWidth: Int
 param indentSize: Int
 
-def indent(level: Int): String = " ".repeat(level * indentSize)
+def indent(level: Int): String = " " * (level * indentSize)
 
 def formatLine(level: Int, text: String): String =
   val line = indent(level) + text
-  if line.size > pageWidth then line.take(pageWidth - 3) + "..."
+  if line.size > pageWidth then line.substring(0, pageWidth - 3) + "..."
   else line
 
 // Compact mode for narrow terminals:
@@ -157,7 +157,7 @@ end
 param finder: MovieFinder
 
 def moviesDirectedBy(director: String): List[Movie] =
-  finder.findAll().filter(m => m.director == director)
+  finder.findAll().select(m => m.director == director)
 
 // In tests, supply a test double:
 with finder = new TestFinder in moviesDirectedBy("Kubrick")
@@ -174,39 +174,45 @@ both services are fully constructed before either can call the other.
 
 ```jo
 interface ServiceFoo
-  def foo(): Unit receives barService
+  def foo(n: Int): Unit receives IO.stdout, fooService, barService
 end
 
 interface ServiceBar
-  def bar(): Unit receives fooService
+  def bar(n: Int): Unit receives IO.stdout, fooService, barService
 end
 
 param fooService: ServiceFoo
 param barService: ServiceBar
 
 class FooImpl
-  def foo(): Unit =
-    println("foo → bar")
-    barService.bar()
+  def foo(n: Int): Unit =
+    println("foo " + n)
+    if n > 0 then barService.bar(n - 1)
   view ServiceFoo
 end
 
 class BarImpl
-  def bar(): Unit =
-    println("bar → foo")
-    fooService.foo()
+  def bar(n: Int): Unit =
+    println("bar " + n)
+    if n > 0 then fooService.foo(n - 1)
   view ServiceBar
 end
 
 def main =
   val foo = new FooImpl
   val bar = new BarImpl
-  with fooService = foo, barService = bar in foo.foo()
+  with fooService = foo, barService = bar in foo.foo(3)
+// foo 3
+// bar 2
+// foo 1
+// bar 0
 ```
 
-`FooImpl` and `BarImpl` are fully initialized before `foo.foo()` is called. The
+`FooImpl` and `BarImpl` are fully initialized before `foo.foo(3)` is called. The
 `with` clause wires them together at that single call site. There is no partially
-constructed state and no framework magic.
+constructed state and no framework magic. The `receives` clause of each interface
+method lists every capability the call can reach, including those used by the other
+service, and the compiler checks each implementation against it.
 
 ## See Also
 

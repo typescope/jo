@@ -25,9 +25,9 @@ Use `view I` when the class itself provides the behavior. The compiler verifies 
 abstract methods are present with compatible signatures.
 
 ```jo
-class RangeIterator(range: Range)
-  var current: Int = range.start
-  def hasNext(): Bool = current < range.ends
+class RangeIterator(start: Int, ends: Int)
+  var current: Int = start
+  def hasNext(): Bool = current < ends
   def next(): Int =
     val v = current
     current = current + 1

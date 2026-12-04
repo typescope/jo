@@ -17,7 +17,7 @@ This enables a declarative style where complex conditions become clear, readable
 Define reusable pattern predicates that encapsulate matching logic:
 
 ```jo
-pattern Positive: Partial[Int] = case x if x > 0 // (1)!
+pattern Positive: Partial[Int] = case x if x > 0 // (1)
 pattern Even: Partial[Int] = case x if x % 2 == 0
 
 match n
@@ -25,7 +25,7 @@ match n
   case Even => "even"
   case _ => "other"
 
-if n is Positive then println "n is positive" // (2)!
+if n is Positive then println "n is positive" // (2)
 ```
 
 1. `Partial[Int]` - a pattern that may not match all `Int` values (a partial function)
@@ -34,12 +34,12 @@ if n is Positive then println "n is positive" // (2)!
 Pattern predicates can also extract values through parameters:
 
 ```jo
-pattern Name(name: String): Student = // (1)!
-  case s then name = s.name // (2)!
+pattern Name(name: String): Student = // (1)
+  case s then name = s.name // (2)
 
 pattern Len(n: Int): List[Int] =
   case [] then n = 0
-  case [_, ..xs] if xs is Len(acc) then n = 1 + acc // (3)!
+  case [_, ..xs] if xs is Len(acc) then n = 1 + acc // (3)
 
 match student case Name(n) => println "Name: \{n}"
 match myList case Len(size) => println "Size: \{size}"
@@ -96,7 +96,7 @@ Match elements while a condition holds:
 pattern Positive: Partial[Int] = case x if x > 0
 
 match numbers
-  case [..positives while Positive, ..rest] => // (1)!
+  case [..positives while Positive, ..rest] => // (1)
     println "positives = \{positives}, rest = \{rest}"
 ```
 

@@ -49,7 +49,7 @@ println ms[0].length  // 2     (length, code points)
 println ms[1].text    // "34"
 
 // Extract all words
-val words = `\b\w+\b`.matchAll("one two three").map(_.text)
+val words = `\b\w+\b`.matchAll("one two three").map(m => m.text)
 // ["one", "two", "three"]
 ```
 
@@ -118,9 +118,12 @@ if input is m @ `^(?<name>\w+)(?:-(?<tag>\w+))?$` then
 
 ## Building Regexes Dynamically
 
-When the pattern is not known at compile time, use `Regex.compile`:
+When the pattern is not known at compile time, use `Regex.compile`. The `Regex` type
+lives in the `jo.regex` namespace and needs an import:
 
 ```jo
+import jo.regex.Regex
+
 match Regex.compile(source)
 case Ok(r) =>
     "name_42".exists(r)      // true if source matches

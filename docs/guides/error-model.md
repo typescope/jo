@@ -4,7 +4,7 @@ Most error-handling complexity in mainstream languages stems from a single mista
 treating bugs and recoverable errors as the same kind of thing.
 
 **Bugs** — violated invariants, out-of-bounds accesses, programmer mistakes — should
-panic immediately. Recovery is not meaningful because the process is in an inconsistent state.
+abort immediately. Recovery is not meaningful because the process is in an inconsistent state.
 Trying to catch and handle them (à la `NullPointerException`) creates false confidence
 without restoring correctness.
 
@@ -61,7 +61,7 @@ branches. `rescue` handles the error branch inline, keeping the success path lin
 
 **Default value:**
 ```jo
-val host = config.get("host") rescue None => "localhost"
+val host = config.getOpt("host") rescue None => "localhost"
 ```
 
 **Propagate to caller:**
@@ -87,7 +87,7 @@ remains two-branch:
 ```jo
 union AppError = NotFound | Unauthorized | ServerError(msg: String)
 
-val data: Data = fetchData(id) rescue err: AppError => return err
+val data: Data = fetchData(id) rescue err: Err[AppError] => return err
 ```
 
 ## Dropped Values

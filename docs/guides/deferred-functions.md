@@ -52,14 +52,14 @@ code:
 // framework.jo
 namespace Framework
 
-defer def init(): Unit
+defer def init(): Unit receives IO.stdout
 defer def process(x: Int): Int
-defer def cleanup(): Unit
+defer def cleanup(): Unit receives IO.stdout
 
 def runApp: Unit =
   init()
   val result = process(42)
-  result p
+  println result
   cleanup()
 ```
 
@@ -103,14 +103,14 @@ def processRequest(request: Request): Response =
 ```bash
 # Production
 bin/jo compile --python service.jo \
-  --link Service.getDatabase=Production.PostgresDB \
-  --link Service.getLogger=Production.FileLogger \
+  --link Service.getDatabase=Production.newPostgresDB \
+  --link Service.getLogger=Production.newFileLogger \
   -o service-prod.py
 
 # Testing
 bin/jo compile --python service.jo \
-  --link Service.getDatabase=Testing.MockDB \
-  --link Service.getLogger=Testing.MemoryLogger \
+  --link Service.getDatabase=Testing.newMockDB \
+  --link Service.getLogger=Testing.newMemoryLogger \
   -o service-test.py
 ```
 

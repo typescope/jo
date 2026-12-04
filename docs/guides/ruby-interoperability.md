@@ -101,9 +101,9 @@ val args: List[Any] = List(3, 0)
 val arr: rb.Array = rb.const("Array").callDynamic("new", ..args).cast[rb.Array]
 // → Array.new(3, 0)  → [0, 0, 0]
 
-val initArgs: List[Any] = List("/tmp", "foo")
-val path: rb.Dynamic = rb.const("File").init(..initArgs)
-// → File.new("/tmp", "foo")
+val bounds: List[Any] = List(1, 5)
+val range: rb.Dynamic = rb.const("Range").init(..bounds)
+// → Range.new(1, 5)  → 1..5
 ```
 
 **Limitation — `?` and `!` methods.** Jo identifiers cannot contain `?` or `!`, so predicate methods (`exist?`, `empty?`, `include?`) and mutating methods (`sort!`, `map!`) cannot be called via dot syntax. Use `callDynamic` explicitly instead:
@@ -239,7 +239,7 @@ val v: rb.Dynamic = d["x"]
 val hasY: Bool   = d.contains("y")
 val size: Int    = d.size
 
-val keys:   rb.Dynamic = d.keys()
+val keys:   rb.Array   = d.keys()
 val values: rb.Dynamic = d.values()
 
 val rm: rb.Dynamic = d.delete("x")
