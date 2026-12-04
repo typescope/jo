@@ -129,4 +129,4 @@ For API lookup, a read-only tool can run `jo compile --query jo.String`. To quer
 the example API, run `jo compile --query docs.api.DB sandbox/DatabaseAPI.jo`.
 
 For faster compiler startup, see the
-[native launcher instructions](../usage/install.md#pro-tip-native-launcher-for-faster-startup).
+[native launcher instructions](../usage/install.md#native-launcher-for-faster-startup).

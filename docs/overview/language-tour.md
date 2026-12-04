@@ -17,7 +17,7 @@ Output:
 Hello, Jo!
 ```
 
-## Variable
+## Variables
 
 `val` declares an immutable binding. `var` declares a mutable one. Types are inferred when not annotated.
 
@@ -31,7 +31,7 @@ println count           // 1
 
 See [Value Definitions](../language/definitions/value-definitions.md).
 
-## Function
+## Functions
 
 Function is defined with `def`. Return types are inferred when omitted. Generic type variant functions use `[T]` type annotation.
 
@@ -62,7 +62,7 @@ connect:                                           // colon call, indented
 
 See [Function Definitions](../language/definitions/function-definitions.md) and [Applications](../language/expressions/applications.md).
 
-## Lambda
+## Lambdas
 
 Lambdas are anonymous functions that can be assigned to values or passed as arguments.
 
@@ -87,7 +87,7 @@ isEven.test(4)   // true
 
 See [Lambdas](../language/expressions/lambdas.md).
 
-## Regular Expression
+## Regular Expressions
 
 Regex literals use backtick syntax.
 
@@ -146,7 +146,7 @@ def doubled(s: String): Result[Int, String] =
 
 See [Control Flow](../language/expressions/control-flow.md) and [Rescue Expression](../language/expressions/rescue-expression.md).
 
-## Collection
+## Collections
 
 Jo has built-in immutable list, map, and set. Mutable ones are grouped under `mutable` namespace. Lists support splicing with `..`.
 
@@ -161,7 +161,7 @@ val m: mutable.Map[String, Int] = mutable.Map() // Empty mutable map
 m["x"] = 10
 ```
 
-## Union Type
+## Union Types
 
 `union` defines a type with multiple variants. Each variant can carry data.
 
@@ -209,7 +209,7 @@ while list is [head, ..tail] do
 
 See [Pattern Forms](../language/patterns/pattern-forms.md).
 
-## Class
+## Classes
 
 Classes can have class parameters or an explicit constructor method. For a class with class parameters, Jo automatically generates a factory function and a pattern from those parameters.
 
@@ -234,7 +234,7 @@ println c.value                          // 1
 
 See [Class Definitions](../language/definitions/class-definitions.md).
 
-## Interface and View
+## Interfaces and Views
 
 `interface` defines a contract. A class conforms to it by declaring `view`. The compiler checks conformance at compile time.
 
@@ -263,7 +263,7 @@ end
 
 See [Interface Definitions](../language/definitions/interface-definitions.md).
 
-## Context Parameter
+## Context Parameters
 
 `param` declares a context parameter — a value threaded implicitly through the call stack without explicit argument passing. `with ... in` overrides it for a scoped block.
 
@@ -294,7 +294,7 @@ Colors
 
 See [Context Parameters](../language/definitions/context-parameters.md).
 
-## Capability
+## Capabilities
 
 `receives` declares what capabilities a function requires. `receives none` means the function is provably pure — the compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
 

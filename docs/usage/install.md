@@ -22,7 +22,7 @@ Verify the installation:
 jo --version
 ```
 
-## Pro tip: native launcher for faster startup
+## Native launcher for faster startup
 
 The default launcher runs `jo.jar` on the JVM, paying a cold-start cost on every call.
 Compiling the jar to a native binary makes startup near-instant.

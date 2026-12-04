@@ -1,10 +1,10 @@
 # Jo Secure Programming Language
 
-Jo is a statically-typed language that enables [**compile-time sandboxing**](capabilities.md). Every side effect — IO, system access, network, filesystem — is denied by default. Code can only touch what it has been explicitly granted, and the compiler proves it before the program runs.
+Jo is a statically typed language that enables [**compile-time sandboxing**](capabilities.md). Every side effect — IO, system access, network, filesystem — is denied by default. Code can only touch what it has been explicitly granted, and the compiler proves it before the program runs.
 
-Jo compiles to Ruby and Python. It is possible to call Ruby/Python functions from trusted Jo code directly (See [interoperability](../guides/python-interoperability.md)).
+Jo compiles to Ruby and Python. It is possible to call Ruby/Python functions from trusted Jo code directly (see [interoperability](../guides/python-interoperability.md)).
 
-::: warning JavaScript backend is Experimental
+::: warning JavaScript backend is experimental
 
 The JavaScript backend is currently experimental. It is only supported via raw compiler commands, not by the build tool.
 

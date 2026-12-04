@@ -14,7 +14,7 @@ Term names refer to runtime values and include:
 
 **Example:**
 ```jo
-def double(x: Int): Int = x + x   // 'double' is a term name, 'x' is a parameter (term name)
+def double(x: Int): Int = x + x   // 'double' and 'x' are term names
 
 val result = 10                   // 'result' is a term name
 ```
@@ -33,7 +33,7 @@ type MyInt = Int                  // 'MyInt' is a type name
 
 class Point(x: Int, y: Int)       // 'Point' is a type name
 
-def foo[T](x: T): T = x          // 'T' is a type name (type parameter)
+def foo[T](x: T): T = x           // 'T' is a type name (type parameter)
 ```
 
 ### 3. Pattern Names
