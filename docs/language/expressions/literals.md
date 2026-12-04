@@ -8,8 +8,7 @@ Literals are constant values written directly in source code.
 integer     ::= ["-"] (decimal | hexadecimal)
 decimal     ::= digit {digit | "_" digit}
 hexadecimal ::= "0" ("x" | "X") hex_digit {hex_digit | "_" hex_digit}
-float       ::= ["-"] (decimal "." digit {digit | "_" digit} [exponent]
-                      | decimal exponent)
+float       ::= ["-"] (decimal "." digit {digit | "_" digit} [exponent] | decimal exponent)
 exponent    ::= ("e" | "E") ["+" | "-"] digit {digit | "_" digit}
 boolean     ::= "true" | "false"
 character   ::= "'" <character> "'"
