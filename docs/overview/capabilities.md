@@ -160,7 +160,7 @@ The following is the trace that leads to the problem:
 
 The compiler statically verifies that
 
-1. all required capabilities (direct and indirect) must be provided.
+1. all required capabilities (direct and indirect) are provided.
 2. the specification in `allow` and explicit `receives` is followed.
 
 ## Fine-grained Confinement
@@ -230,7 +230,7 @@ class Order(...)
 // get orders for the last N days
 param GetOrders: Int => List[Order]                     // (1)
 
-//------------------ Framework library ----------------------
+//------------------ Trusted implementation -----------------
 defer def aiMain(): Unit receives GetOrders, IO.stdout  // (2)
 
 def frameworkMain() = // (3)
@@ -247,7 +247,7 @@ def frameworkMain() = // (3)
 
   // ...
 
-//------------------ AI generated code ----------------------
+//------------------ AI-generated code ----------------------
 // The code can only read orders, nothing else
 def aiMain(): Unit receives GetOrders, IO.stdout = // (6)
   val orders = GetOrders(30) // orders for last 30 days
@@ -256,10 +256,10 @@ def aiMain(): Unit receives GetOrders, IO.stdout = // (6)
 
 1. The only capability available to AI code. The interface is compiled to a separate library with no FFI support, the same as the standard library.
 2. The signature that the AI-generated code must conform to.
-3. The framework is compiled to a separate library with FFI support.
+3. The trusted implementation is compiled to a separate library with FFI support.
 4. Restricted to this user's orders only
 5. Compiler proves: AI code cannot access network, filesystem, or other data
-6. The AI generated code is verified against the interface library without FFI support, then linked with the harness.
+6. The AI-generated code is verified against the interface library without FFI support, then linked with the trusted implementation.
 
 The AI code cannot access the network, filesystem, or other users' data — the compiler enforces this statically. After type checking, no runtime isolation or sandboxing is needed.
 

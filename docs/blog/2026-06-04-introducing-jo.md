@@ -105,7 +105,7 @@ This is the core idea behind Jo: make authority confinement a programming model.
 <img src="/img/two-worlds.svg" alt="Two-world architecture: capabilities flow from the trusted world to the confined world, linked after type checking" style="max-width:100%;height:auto" />
 
 The [Two-World Architecture](../security/two-worlds.md) page describes this model in
-detail, and [Secure Language Design](../security/language-design.md) covers the
+detail, and [Language Design](../security/language-design.md) covers the
 language facilities — capability parameters and authority attenuation — that
 make confinement practical.
 

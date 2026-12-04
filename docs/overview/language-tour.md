@@ -316,7 +316,8 @@ def main receives IO.stdout =
 
 ## What's Next?
 
-- [Capability-Based Programming](capabilities.md) - Deep dive into Jo's security model
+- [Compile-Time Sandboxing](capabilities.md) - How Jo's security model works
 - [Pattern-Oriented Programming](../guides/patterns.md) - Advanced pattern features
 - [Cheat Sheet](cheat-sheet.md) - Quick reference for Jo syntax
-- [Get Started](../usage/getting-started.md) - Install Jo and run your first program
+- [Install](../usage/install.md) - Install the `jo` command
+- [Getting Started](../usage/getting-started.md) - Create and run your first program

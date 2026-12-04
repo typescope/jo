@@ -205,7 +205,7 @@ Jo implements compile-time sandboxing through a hard separation between
 trusted and confined compilation worlds — see the [Two-World
 Architecture](../security/two-worlds.md). The capability mechanics —
 context parameters, `receives` clauses, and authority attenuation — are
-described in [Secure Language Design](../security/language-design.md), and
+described in [Language Design](../security/language-design.md), and
 are grounded in the model of [contextual
 capabilities](https://github.com/typescope/contextual-capability).
 

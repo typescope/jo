@@ -63,7 +63,9 @@ if "abc-42".matchFirst(`(?<w>\w+)-(?<n>\d+)`) is Some(m) then
   println m["w"]                                  // abc
 
 println "a1b22".replaceAll(`\d+`, _ => "N")    // aNbN
-println "hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1]) // world hello
+
+// swap two words: prints "world hello"
+println "hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1])
 ```
 
 ## Variables
@@ -397,5 +399,6 @@ private[App] def internal() = ... // private to App
 ## See Also
 
 - [Language Tour](language-tour.md) - Narrative introduction with explanations
-- [Get Started](../usage/getting-started.md) - Install and run Jo
+- [Install](../usage/install.md) - Install the `jo` command
+- [Getting Started](../usage/getting-started.md) - Create and run your first program
 - [Syntax Summary](../language/syntax/syntax-summary.md) - Formal grammar

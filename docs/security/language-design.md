@@ -1,13 +1,13 @@
 # Language Design
 
-This page describes the language facilities that make secure programming practical in Jo. Each section addresses a requirement from [Popular languages are unsafe](security-problem.md).
+This page describes the language facilities that make secure programming practical in Jo. Each section addresses a requirement from [Popular Languages Are Unsafe for AI](security-problem.md).
 
 ## Eliminating Ambient Authorities
 
-Jo removes all ambient authorities from the language:
+Jo removes all ambient authorities from confined code:
 
 - **No global variables** — all state is explicitly passed
-- **No FFI in untrusted code** — foreign function interface is restricted to trusted code
+- **No FFI in confined code** — foreign function interface is restricted to trusted code
 - **No reflection** — runtime introspection cannot bypass the type system
 - **No control flow effects** — no exceptions, no `setjmp`/`longjmp`, no non-local jumps that could be used as covert channels
 
@@ -15,7 +15,7 @@ Jo removes all ambient authorities from the language:
 
 Function parameters (capabilities) are the only door to the outside world.
 
-## Usability Without Compromise
+## Usability
 
 Jo solves the usability problem through _context parameters_ — capabilities that flow implicitly through call chains:
 
@@ -32,7 +32,7 @@ def handleRequest(req: Request): Response =
 
 Context parameters provide the ergonomics of global variables without sacrificing security principles. The compiler infers capability requirements, so developers rarely write explicit `receives` clauses.
 
-Unlike ambient authorities, capabilities are always statically tracked and controllable — every function declares what it needs, and callers can further restrict what is permitted:
+Unlike ambient authorities, capabilities are always statically tracked and controllable — the compiler knows what every function needs, a function can declare it explicitly, and callers can further restrict what is permitted:
 
 ```jo
 // Explicit specification — declare exactly what a function may use
@@ -58,10 +58,13 @@ Jo's language features enable safe representation and encapsulation of security 
 **Representation** — The security context (current user) is captured in a capability object:
 
 ```jo
-// Framework library (trusted code)
+// Trusted implementation
 class UserScopedOrders(userId: Int, db: Database)
   def query(lastDays: Int): List[Order] =
-    db.query("SELECT * FROM orders WHERE user_id = ? AND date > CURRENT_DATE - ?", userId, lastDays)
+    db.query:
+      "SELECT * FROM orders WHERE user_id = ? AND date > CURRENT_DATE - ?"
+      userId
+      lastDays
 
   view OrdersApi
 end
@@ -72,7 +75,7 @@ The `userId` is captured in the object — when untrusted code calls `ordersApi.
 **Encapsulation** — Untrusted code sees only the abstract interface:
 
 ```jo
-// API library — this is all the AI code can see
+// Confined API — this is all the AI code can see
 interface OrdersApi
   def query(lastDays: Int): List[Order]
 end
@@ -80,7 +83,7 @@ end
 param ordersApi: OrdersApi
 
 // AI-generated code
-def aiAnalyze(): Unit receives ordersApi, IO.stdout =
+def aiMain(): Unit receives ordersApi, IO.stdout =
   val data = ordersApi.query(30)  // cannot access userId or db
   printOrders: data.select(o => o.state == "open")
 ```
@@ -89,10 +92,10 @@ The type system guarantees that untrusted code cannot downcast `OrdersApi` to `U
 
 ## Attenuation of Authorities
 
-Lambdas enable the creation of attenuated capabilities from more powerful authorities:
+Trusted code creates attenuated capabilities from more powerful authorities. Here a wrapper class does it:
 
 ```jo
-// Framework library (trusted code)
+// Trusted implementation
 def frameworkMain() =
   val db = connect("orders.db")           // full database access
   val userId = currentUser()              // security context

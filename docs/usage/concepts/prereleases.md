@@ -25,7 +25,7 @@ a `1.2` constraint picks `1.2.0`, not the pre-releases.
 
 ## Opting In With Pinning
 
-To use a pre-release, pin a version that appears in the package's registry release log. The following is a template; replace both placeholders with the published package name and pre-release version:
+To use a pre-release, pin a version that appears in the package's registry release log. The following is a template. Replace both placeholders with the published package name and pre-release version:
 
 ```text
 [pinning]

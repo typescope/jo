@@ -5,9 +5,9 @@
 - **Float**: `.toInt`, `.toLong`, `.toString`. Same arithmetic operators.
   `.toLong` truncates toward zero, saturates at the signed 64-bit limits, and
   returns zero for NaN. `.round`, `.floor`, and `.ceil` return integral `Float`
-  values; `.round` breaks halfway ties away from zero. These methods preserve
-  NaN, infinities, and signed zeros. Float is supported by the interpreter,
-  JavaScript, Python, and Ruby backends.
+  values. `.round` breaks halfway ties away from zero. These methods preserve
+  NaN, infinities, and signed zeros. Float is supported by the Python and Ruby
+  backends and by the experimental JavaScript backend.
 - **Bool**: `true`, `false`. `&&`, `||`, `!`, `.toString`.
 - **Char**: `.toInt`, `.toString`.
 - **IO**: `println(msg)`, `print(msg)` — available via `receives stdout`.
@@ -93,11 +93,11 @@ Initialize every element before reading it when using `Array.create`.
 - `.set(i, value)`: Unit — update element at index
 - `.clone`: Array[T] — shallow copy
 - `.iterator`: Iterator[T] — visits elements in index order, reading their
-  current values; supports `for value in array do ...`
+  current values. Supports `for value in array do ...`
 
 ## Option[T]
 `Some(value)` or `None` (singleton object).
-- `.==(other)`, `.!=(other)`: Bool — two empty options are equal; two populated
+- `.==(other)`, `.!=(other)`: Bool — two empty options are equal. Two populated
   options compare their values using `Eq[T]`, synthesized from `.==` by default
 - `.isEmpty`: Bool
 - `.getOrElse(default)`: T
@@ -106,7 +106,7 @@ Initialize every element before reading it when using `Array.create`.
 `Ok(value)` or `Err(error)`.
 
 - `.==(other)`, `.!=(other)`: Bool — matching variants compare their payloads
-  using `Eq[T]` or `Eq[E]`; different variants are unequal
+  using `Eq[T]` or `Eq[E]`. Different variants are unequal
 - `.isOk`, `.isErr`: Bool
 - `.success`: T — aborts on an error
 - `.getOrElse(default)`: T
@@ -155,7 +155,7 @@ Create: `Map("key" ~ value, ...)`, `Map.empty[K, V]`.
 Create: `Set(1, 2, 3)`, `Set.empty[T]`.
 - `.size`: Int
 - `.isEmpty`: Bool
-- `.==(other)`, `.!=(other)`: Bool — compare size and membership; orderings
+- `.==(other)`, `.!=(other)`: Bool — compare size and membership. Orderings
   must agree on which elements compare equal, though iteration order may differ.
   Results are undefined for incompatible element equivalence rules
 - `.contains(x)`: Bool

@@ -60,7 +60,7 @@ For more background, see the [integration overview](index.md),
 
 ## The compile-and-run tool
 
-The [driver](https://github.com/typescope/jo/blob/main/templates/harpe-data-query/src/Main.jo)
+The [host](https://github.com/typescope/jo/blob/main/templates/harpe-data-query/src/Main.jo)
 registers `runCode` and supplies the user ID and database path:
 
 ```jo
@@ -82,7 +82,7 @@ When your agent calls `runCode`:
 1. `RunCodeTool` compiles the program against the prepared guest module. Compiler
    errors go back to the agent so it can correct the code.
 2. On success, the [sandbox runner](https://github.com/typescope/jo/blob/main/templates/harpe-data-query/sandbox/run.sh)
-   executes the program with the user ID and database path supplied by the driver.
+   executes the program with the user ID and database path supplied by the host.
 
 The runtime adds the current user's `owner_id` filter to each database operation.
 The model supplies only Jo code and cannot choose the user identity.
