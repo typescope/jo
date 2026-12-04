@@ -16,8 +16,8 @@ function formatDate(date) {
 </script>
 
 <template>
-  <div class="jip-index">
-    <div class="jip-header">
+  <div class="article-column">
+    <header class="index-header">
       <h1>Jo Improvement Proposals</h1>
       <p>Design proposals for significant changes to the Jo language and toolchain.</p>
       <blockquote class="jip-quote">
@@ -25,181 +25,128 @@ function formatDate(date) {
           There is no royal road to logic, and really valuable ideas can only be
           had at the price of close attention.
         </p>
-        <footer>— C. S. Peirce, <cite>How to make our ideas clear</cite></footer>
+        <footer>C. S. Peirce, <cite>How to Make Our Ideas Clear</cite></footer>
       </blockquote>
-    </div>
+    </header>
 
-    <div class="jip-list">
-      <div class="jip-table-header" aria-hidden="true">
-        <span>Proposal</span>
-        <span>Title</span>
-        <span>Created</span>
-        <span>Status</span>
-      </div>
-      <a v-for="jip in jips" :key="jip.url" :href="jip.url" class="jip-row">
-        <span class="jip-number">JIP-{{ jip.number }}</span>
-        <span class="jip-title">{{ jip.frontmatter.title }}</span>
-        <time class="jip-created" :datetime="jip.frontmatter.created">
-          {{ formatDate(jip.frontmatter.created) }}
-        </time>
-        <span class="jip-status" :class="statusClass(jip.frontmatter.status)">
-          {{ jip.frontmatter.status }}
-        </span>
-      </a>
-    </div>
+    <ol class="entry-list">
+      <li v-for="jip in jips" :key="jip.url">
+        <a :href="jip.url" class="entry jip-entry">
+          <span class="entry-aside">JIP {{ jip.number }}</span>
+          <span class="entry-body">
+            <span class="entry-title">{{ jip.frontmatter.title }}</span>
+            <span v-if="jip.summary" class="entry-summary">{{ jip.summary }}</span>
+          </span>
+          <time class="jip-created" :datetime="jip.frontmatter.created">
+            {{ formatDate(jip.frontmatter.created) }}
+          </time>
+          <span class="jo-status" :class="statusClass(jip.frontmatter.status)">
+            {{ jip.frontmatter.status }}
+          </span>
+        </a>
+      </li>
+    </ol>
   </div>
 </template>
 
 <style scoped>
-.jip-index {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 48px 24px 80px;
-}
-
-.jip-header {
-  margin-bottom: 32px;
-  border-bottom: 1px solid var(--vp-c-divider);
-  padding-bottom: 32px;
-}
-
-.jip-header h1 {
-  margin: 0 0 12px;
-  font-size: 2.2rem;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  background: linear-gradient(135deg, #047857 0%, #0E7490 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-  padding-bottom: 8px;
-}
-.dark .jip-header h1 {
-  background: linear-gradient(135deg, #10B981 0%, #14B8A6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
-.jip-header p {
-  margin: 0;
-  color: var(--vp-c-text-2);
-  font-size: 1.05rem;
-}
-
+/* An epigraph: a serif italic set off by a hairline, so it reads as a quotation
+   and not as more of the page's own description. System serifs only, since
+   the site loads no web font for one short passage. */
 .jip-quote {
-  margin: 24px 0 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--vp-c-brand-1);
+  margin: 32px 0 0;
+  border-left: 2px solid var(--vp-c-brand-soft);
+  padding: 2px 0 2px 20px;
+  max-width: 32em;
 }
 
 .jip-quote p {
+  margin: 0;
+  color: var(--vp-c-text-1);
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, P052,
+    Charter, 'Bitstream Charter', Georgia, serif;
+  font-size: 1.125rem;
   font-style: italic;
-  line-height: 1.65;
+  line-height: 1.55;
 }
 
 .jip-quote footer {
-  margin-top: 8px;
-  color: var(--vp-c-text-3);
-  font-size: 0.875rem;
-}
-
-.jip-list {
-  overflow: hidden;
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 8px;
-}
-
-.jip-table-header,
-.jip-row {
-  display: grid;
-  grid-template-columns: 100px minmax(240px, 1fr) 110px 76px;
-  column-gap: 16px;
-  align-items: center;
-}
-
-.jip-table-header {
-  padding: 8px 16px;
-  background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-3);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.jip-row {
-  padding: 12px 16px;
-  color: inherit;
-  text-decoration: none;
-  transition: background-color 0.2s;
-}
-
-.jip-row + .jip-row {
-  border-top: 1px solid var(--vp-c-divider);
-}
-
-.jip-row:hover {
-  background: var(--vp-c-bg-soft);
-}
-
-.jip-number {
+  margin-top: 10px;
   color: var(--vp-c-text-2);
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+.jip-quote footer::before {
+  content: '\2014\2009';
+}
+
+.jip-quote cite {
+  font-style: italic;
+}
+
+.jip-entry {
+  grid-template-columns: 128px minmax(0, 5fr) minmax(0, 6fr) 112px 88px;
+  padding: 18px 0;
+}
+
+.jip-entry .entry-title {
+  font-size: 1.0625rem;
+}
+
+/* Title and summary side by side, as on the blog, where there is room. */
+.jip-entry .entry-body {
+  display: contents;
+}
+
+.jip-entry .entry-summary {
+  margin-top: 0;
+}
+
+@media (max-width: 1151px) {
+  .jip-entry {
+    grid-template-columns: 88px minmax(0, 1fr) 112px 88px;
+  }
+
+  .jip-entry .entry-body {
+    display: block;
+  }
+
+  .jip-entry .entry-summary {
+    margin-top: 4px;
+  }
+}
+
+.jip-entry .jip-created {
+  grid-column: -3;
+}
+
+.jip-entry .jo-status {
+  grid-column: -2;
 }
 
 .jip-created {
-  color: var(--vp-c-text-3);
-  font-size: 0.78rem;
-  white-space: nowrap;
-}
-
-.jip-title {
-  font-weight: 600;
-}
-
-.jip-row:hover .jip-title {
-  color: var(--vp-c-brand-1);
-}
-
-.jip-status {
-  justify-self: start;
-  border-radius: 999px;
-  padding: 2px 8px;
-  background: var(--vp-c-default-soft);
   color: var(--vp-c-text-2);
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
 }
 
-.status-accepted {
-  background: var(--vp-c-green-soft);
-  color: var(--vp-c-green-1);
-}
-
-@media (max-width: 640px) {
-  .jip-table-header {
-    display: none;
+/* On a phone the number and status share the first line and the title takes
+   the second. The date is on the proposal's own page. */
+@media (max-width: 639px) {
+  .jip-entry {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 2px;
   }
 
-  .jip-row {
-    grid-template-columns: 1fr auto;
-    row-gap: 8px;
-  }
-
-  .jip-title {
-    grid-column: 1 / -1;
+  .jip-entry .entry-body {
     grid-row: 2;
+    grid-column: 1 / -1;
   }
 
   .jip-created {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .jip-status {
-    grid-column: 2;
-    grid-row: 3;
+    display: none;
   }
 }
 </style>

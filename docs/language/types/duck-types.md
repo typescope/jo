@@ -6,7 +6,7 @@ adapters. When a value is checked against the duck type and does not directly co
 
 ## Syntax
 
-```
+```ebnf
 duck_type = type ":-" "[" adapter_list "]"
 adapter_list = adapter {"," adapter}
 adapter = qualid | "." ident

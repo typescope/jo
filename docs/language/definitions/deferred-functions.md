@@ -6,7 +6,7 @@ option.
 
 ## Syntax
 
-```
+```ebnf
 defer_def = "defer" "def" ident [type_params] [params] ":" return_type ["receives" effects]
 ```
 

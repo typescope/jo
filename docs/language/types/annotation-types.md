@@ -15,7 +15,7 @@ Annotation types use the same `@name` syntax as [definition annotations](../defi
 
 ## Syntax
 
-```
+```ebnf
 simple_type = atom_type {"@" qualid ["(" annot_arg {"," annot_arg} ")"]}
 atom_type   = qualid | applied_type | fun_type | duck_type | extension_type
             | "(" type ")"

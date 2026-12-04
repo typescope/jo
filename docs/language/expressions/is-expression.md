@@ -6,7 +6,7 @@ flow typing in `if`/`while` conditions and `&&`/`||` expressions.
 
 ## Syntax
 
-```
+```ebnf
 is_expression = atom "is" simple_pattern
 ```
 

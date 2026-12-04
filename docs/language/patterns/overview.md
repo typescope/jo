@@ -4,7 +4,7 @@ This document specifies the pattern language used in `match` expressions and pat
 
 ## Syntax
 
-```
+```ebnf
 pattern = expr_pattern [guard_pattern] [assign_pattern]
 
 guard_pattern  = "if" expr

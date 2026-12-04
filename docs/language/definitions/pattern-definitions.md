@@ -5,7 +5,7 @@ expressions, `is` expressions, and other pattern contexts.
 
 ## Syntax
 
-```
+```ebnf
 pattern_def = "pattern" [pre_params] ident [tparams] [params] ":" return_type "="
               pattern_case {pattern_case}
 pattern_case = "case" pattern ["if" expr] ["then" assignments]

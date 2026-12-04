@@ -4,7 +4,7 @@ Literals are constant values written directly in source code.
 
 ## Grammar
 
-```
+```ebnf
 integer     ::= ["-"] (decimal | hexadecimal)
 decimal     ::= digit {digit | "_" digit}
 hexadecimal ::= "0" ("x" | "X") hex_digit {hex_digit | "_" hex_digit}

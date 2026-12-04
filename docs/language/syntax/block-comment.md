@@ -14,7 +14,7 @@ It's Jo's convention to use `!` for document comments.
 
 ## Syntax
 
-```
+```ebnf
 block_comment    = opening_delimiter content* closing_delimiter
 opening_delimiter = "/" "/" {"/"} "["
 closing_delimiter = "/" "/" {"/"} "]"   (same slash count as opening)

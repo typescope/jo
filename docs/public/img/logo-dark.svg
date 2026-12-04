@@ -1,0 +1,22 @@
+<svg
+  width="128"
+  height="128"
+  viewBox="0 0 128 128"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <!-- For dark mode: the tile is the accent as it appears there, and the mark
+       is the dark page colour on it. -->
+  <rect width="128" height="128" rx="28" ry="28" fill="#8BB9FD"/>
+
+  <!-- Same geometry as logo-mark.svg, scaled up 1.05 so the mark fills the tile.
+       The transform also thickens the stroke to 14.7, which keeps the o's
+       counter open at favicon sizes. -->
+  <g transform="translate(-3.2 -3.2) scale(1.05)">
+    <g fill="none" stroke="#151411" stroke-width="14"
+       stroke-linecap="round" stroke-linejoin="round">
+      <path d="M37 28 V82 C37 94 29 100 21 100"/>
+      <circle cx="84" cy="77" r="23"/>
+    </g>
+    <circle cx="84" cy="77" r="7" fill="#08348A"/>
+  </g>
+</svg>

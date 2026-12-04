@@ -4,7 +4,7 @@ Classes define new types with fields and methods. A class either declares class 
 
 ## Syntax
 
-```
+```ebnf
 class_def    = "class" ident [type_params] [params] {class_member} ["end"]
 class_member = view_decl | field | method
 field        = ("val" | "var") ident ":" type ["=" expr]
