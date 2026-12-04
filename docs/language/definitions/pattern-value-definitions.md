@@ -45,11 +45,11 @@ Only a simple pattern is allowed. Guards and assignments are not allowed
 in pattern value definitions.
 
 ```jo
-val Point x y = ...           // ✓ OK
+val Point x y = ...               // ok
 
-val Point x y if x > 0 = ...  // ❌ Error - guard not allowed
+val Point x y if x > 0 = ...      // error: guard not allowed
 
-val Point x y then x = ... = ... // ❌ Error - assignment not allowed
+val Point x y then x = ... = ...  // error: assignment not allowed
 ```
 :::
 
@@ -59,9 +59,9 @@ Pattern variables are immutable, so a pattern value definition always uses
 `val`. To update the bound values later, copy them into mutable variables:
 
 ```jo
-var q ~ r = divide(17, 5)  // ❌ Error - pattern variables are immutable
+var q ~ r = divide(17, 5)    // error: pattern variables are immutable
 
-val q0 ~ r0 = divide(17, 5) // ✓ OK
+val q0 ~ r0 = divide(17, 5)  // ok
 var q = q0
 ```
 :::
@@ -81,10 +81,10 @@ They are not treated as pattern value definitions.
 - The block expression is evaluated once
 
 ```jo
-// ✓ OK - pattern always matches
+// ok: pattern always matches
 val Point(x, y) = Point(10, 20)
 
-// ⚠ Runtime error if getValue() doesn't return Point
+// warning: fails at runtime if getValue() does not return a Point
 val Point(x, y) = getValue()
 ```
 
@@ -93,25 +93,23 @@ val Point(x, y) = getValue()
 The compiler performs exhaustivity checking on pattern value definitions to detect patterns that may fail at runtime:
 
 ```jo
-// Warning: inexhaustive pattern
+// warning: the pattern value definition will fail for the case: None
 val Some(x) = getOption()
-// Warning: None not covered - may fail at runtime
 
-// Warning: inexhaustive pattern
+// warning: the pattern value definition will fail for the case: List[Int] of size = 0
 val [head, ..tail] = getList()
-// Warning: empty list not covered - may fail at runtime
 
-// No warning - exhaustive
+// ok: exhaustive when getPoint() returns Point
 val Point(x, y) = getPoint()
-// OK if getPoint() returns Point type
 ```
 
 ## Error Handling
 
-Pattern value definitions throw runtime errors on match failure:
+A pattern value definition aborts at runtime on match failure:
 
 ```jo
-val Point(x, y) = "not a point"  // Runtime error!
+val opt: Option[Int] = None
+val Some(x) = opt  // warning at compile time, aborts at runtime
 ```
 
 For safer code, prefer:
@@ -122,14 +120,14 @@ For safer code, prefer:
 
 ```jo
 // Safe with match
-val coords = match getPointOrNull()
+val coords: Option[Pair[Int, Int]] = match getPointOrNull()
   case Point(x, y) => Some(Pair(x, y))
   case _ => None
 end
 
 // Safe with type constraint
 def requirePoint(value: Point): Unit =
-  val Point(x, y) = value  // OK - type guarantees match
+  val Point(x, y) = value  // ok: type guarantees match
   process(x, y)
 ```
 

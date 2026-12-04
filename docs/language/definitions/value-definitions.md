@@ -11,7 +11,7 @@ val count = 42
 val message = "Hello"
 val numbers = [1, 2, 3]
 
-// count = 43  // ❌ Error - cannot reassign val
+// count = 43  // error: count is not a mutable value
 ```
 
 ## Mutable Variables (var)
@@ -22,8 +22,8 @@ Mutable variables can be reassigned:
 var counter = 0
 var status = "pending"
 
-counter = counter + 1  // ✓ OK
-status = "complete"    // ✓ OK
+counter = counter + 1  // ok
+status = "complete"    // ok
 ```
 
 **Lambda Capture Restriction:**
@@ -33,10 +33,10 @@ Mutable variables cannot be captured inside lambdas:
 ```jo
 var counter = 0
 
-// ❌ Error - cannot capture mutable variable
+// error: cannot capture local mutable variable counter
 val increment = () => counter = counter + 1
 
-// ✓ OK - immutable values can be captured
+// ok: immutable values can be captured
 val x = 10
 val getX = () => x
 ```
@@ -71,15 +71,15 @@ val pair = Pair("a", 1)      // Inferred as Pair[String, Int]
 Value definitions can only appear inside function bodies, not at the top level of a namespace or section.
 
 ```jo
-// ❌ Error - val at top level
+// error: value definitions are not allowed at top-level
 val globalCount = 0
 
 section MySection
-  // ❌ Error - val at section level
+  // error: val at section level
   val sectionValue = 10
 end
 
-// ✓ OK - val inside function
+// ok: val inside function
 def example(): Unit =
   val localValue = 42
   var localVar = "can change"

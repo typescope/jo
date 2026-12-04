@@ -4,8 +4,8 @@ Auto parameters enable type-directed argument resolution at call sites. When a c
 
 ```jo
 // Without auto parameters
-def Set[T](l: ..T, eq: Eq[T]): Set[T] = ...
-val intSet = Set(1, 2, 3, eqInt)
+def Set[T](eq: Eq[T], l: ..T): Set[T] = ...
+val intSet = Set(eqInt, 1, 2, 3)
 
 // With auto parameters
 def Set[T](l: ..T)(auto eq: Eq[T] with [eqInt, eqString, [T].==]): Set[T] = ...
@@ -24,7 +24,8 @@ auto_def     = "auto" ident ":" type "=" expr
 Auto parameters form a separate parameter group following regular parameters. Multiple auto parameters share one group, separated by commas:
 
 ```jo
-def sort[T](xs: List[T])(auto eq: Eq[T] with [[T].==], ord: Ord[T] with [[T].compare]): List[T] = ...
+def sort[T](xs: List[T])
+    (auto eq: Eq[T] with [[T].==], ord: Ord[T] with [[T].compareTo]): List[T] = ...
 ```
 
 ## Candidate Kinds
@@ -111,10 +112,10 @@ An `auto` definition may appear in any local scope (function body or block). It 
 ```jo
 def bar(): Unit =
   auto customEq: Eq[Int] = (a, b) => a % 10 == b % 10
-  process(1, 11)   // customEq found in local scope, takes priority over candidates
+  process(11)      // customEq found in local scope, takes priority over candidates
 ```
 
-Local auto definitions follow standard block scoping: inner definitions shadow outer ones. Resolution is type-directed — when multiple local autos of the same type are in scope, the innermost wins.
+Local auto definitions follow standard block scoping: inner definitions shadow outer ones. Resolution is type-directed. When multiple local autos of the same type are in scope, the innermost wins.
 
 A local auto in scope takes priority over all candidates for every call in that scope, including nested auto requirements resolved during candidate expansion:
 
@@ -161,9 +162,11 @@ Failed to find auto of the type Eq[Item]
 
 **Nested failure:**
 ```
-Failed to find auto of the type Ord[Item]
+Failed to find auto of the type Eq[Item]
 ? Eq[Item]
-  → eqItem ✓
+  → eqItem
+      ? Eq[Int]
+        → eqInt ✓
       ? Ord[Item]
         ✗ (no candidates)
 ```

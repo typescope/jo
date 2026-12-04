@@ -38,30 +38,34 @@ They are not permitted on:
 @deprecated("use newMethod instead")
 def oldMethod(): Unit = ...
 
-@targetName("exist?")
-def exists(): Bool
+interface Wrapper
+  @targetName("exist?")
+  def exists(): Bool
 
-@property
-def shape(): py.Dynamic
+  @property
+  def shape(): py.Dynamic
+end
 ```
 
 Multiple annotations on the same definition are stacked:
 
 ```jo
-@property
-@targetName("is_dir")
-def isDir(): Bool
+interface Entry
+  @property
+  @targetName("is_dir")
+  def isDir(): Bool
+end
 ```
 
 The same annotation may be applied at most once to the same definition. Applying `@targetName(...)` twice, for example, is an error even if the arguments are identical.
 
 ## Argument Rules
 
-Arguments must be literals — string, integer, or boolean constants. Variables, function calls, and expressions are not permitted.
+Arguments must be literals: string, integer, or boolean constants. Variables, function calls, and expressions are not permitted.
 
 ## Name Resolution
 
-Annotation definitions occupy the term namespace — a name clash between an `annotation` and a `def` is an error, just like any other duplicate definition.
+Annotation definitions occupy the term namespace. A name clash between an `annotation` and a `def` is an error, just like any other duplicate definition.
 
 At use sites, `@` triggers a separate annotation lookup that only finds `annotation` declarations. Normal term lookup ignores annotation definitions entirely:
 

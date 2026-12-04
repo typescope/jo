@@ -28,7 +28,7 @@ Type definitions can be parameterized:
 type Result[T] = Either[String, T]
 type Predicate[T] = T => Bool
 type Mapper[A, B] = A => B
-type AsyncResult[T] = () => Result[T] receives IO
+type AsyncResult[T] = () => Result[T] receives IO.stdout
 ```
 
 Type parameters follow the same rules as class and function type parameters.
@@ -42,7 +42,7 @@ Type definitions can use operator symbols as names, enabling infix or prefix typ
 type [S] ~ [T] = Pair[S, T]
 
 val pair: Int ~ String = Pair(42, "hello")
-val tuple: String ~ Bool ~ Int = Pair("x", Pair(true, 1))
+val tuple: String ~ Bool ~ Int = Pair(Pair("x", true), 1)
 ```
 
 ```jo
@@ -63,15 +63,15 @@ All type operators have equal precedence and are left-associative.
 
 ### Type Alias Transparency
 
-Type definitions create **transparent aliases**—the defined name and the type expression are completely interchangeable:
+Type definitions create **transparent aliases**: the defined name and the type expression are completely interchangeable:
 
 ```jo
 type UserId = Int
 type OrderId = Int
 
-val userId: UserId = 42     // OK
-val num: Int = userId       // OK: UserId = Int
-val orderId: OrderId = userId  // OK: both are Int
+val userId: UserId = 42        // ok
+val num: Int = userId          // ok: UserId = Int
+val orderId: OrderId = userId  // ok: both are Int
 ```
 
 This means:
@@ -108,8 +108,8 @@ type StringTree = Tree[String]
 Direct recursive aliases without union types are not allowed:
 
 ```jo
-type Loop = Loop  // Error: infinite type
-type Box = Pair[Int, Box]  // Error: infinite type
+type Loop = Loop           // error: cycles detected for the type definition Loop
+type Box = Pair[Int, Box]  // error: infinite type
 ```
 
 ## See Also

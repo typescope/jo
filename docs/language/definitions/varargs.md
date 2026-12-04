@@ -23,11 +23,11 @@ def f(x: ..T): U = ...
 ```jo
 // Function accepting variable number of integers
 def sum(numbers: ..Int): Int =
-  numbers.fold 0 (acc, n) => acc + n
+  numbers.fold(0, (acc, n) => acc + n)
 
 // Function accepting variable number of strings
 def printAll(messages: ..String): Unit =
-  for msg in messages in println msg
+  for msg in messages do println msg
 ```
 
 ## Calling Vararg Functions
@@ -37,7 +37,7 @@ def printAll(messages: ..String): Unit =
 Pass multiple arguments directly, separated by commas or spaces:
 
 ```jo
-sum(1, 2, 3, 4, 5)        // Passing 5 integers
+sum(1, 2, 3, 4, 5)                 // Passing 5 integers
 printAll "First" "Second" "Third"  // Passing 3 strings
 ```
 

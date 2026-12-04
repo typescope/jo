@@ -45,7 +45,6 @@ class Point
     this.x = x
     this.y = y
     this.cachedHash = x * 31 + y
-    this
 end
 ```
 
@@ -81,7 +80,7 @@ class Nat(value: Int)
 
 // Overrides the synthesized factory with a validating one
 def Nat(value: Int): Nat =
-  require(value >= 0, "Nat must be non-negative")
+  assert(value >= 0, "Nat must be non-negative")
   new Nat(value)
 ```
 
@@ -99,14 +98,13 @@ class Rectangle
     this.w = width
     this.h = height
     this.area = width * height
-    this
 end
 ```
 
 The return type of a constructor must be the class type if declared.
 The constructor automatically appends `this` to return the instance.
 
-::: warning Mutually Exclusive Syntaxes
+::: warning Mutually exclusive syntaxes
 Class parameters and explicit constructors cannot coexist. Use class parameters for convenience, or write an explicit constructor for custom initialization logic.
 :::
 
@@ -121,7 +119,6 @@ class Counter
 
   def Counter(initial: Int): Counter =
     this.count = initial
-    this
 
   def increment(): Unit =
     this.count = this.count + 1
@@ -132,7 +129,7 @@ class Counter
   def get(): Int = this.count
 end
 
-val counter = Counter(0)
+val counter = new Counter(0)
 counter.increment()
 counter.increment()
 println(counter.get())  // 2
@@ -152,7 +149,7 @@ class Vec2(x: Float, y: Float)
 end
 ```
 
-Methods may also specify context parameter requirements explicitly using `receives`(otherwise they are inferred):
+Methods may also specify context parameter requirements explicitly using `receives` (otherwise they are inferred):
 
 ```jo
 class Logger
@@ -190,6 +187,10 @@ Classes declare views to fulfill interface contracts. This section covers the te
 **Direct view** — the class implements the interface itself:
 
 ```jo
+interface Logger
+  def log(msg: String): Unit receives IO.stdout
+end
+
 class ConsoleLogger
   def log(msg: String): Unit = println(msg)
   view Logger
@@ -247,11 +248,16 @@ For `view I = ref`, the compiler additionally checks:
 
 ```jo
 class Service(logger: Logger)
-  view Logger = logger      // OK: logger is immutable and Logger <: Logger
+  view Logger = logger      // ok: logger is immutable and Logger <: Logger
 end
 
-class Service(var logger: Logger)
-  view Logger = logger      // Error: logger is mutable
+class Service
+  var logger: Logger
+
+  def Service(logger: Logger): Service =
+    this.logger = logger
+
+  view Logger = logger      // error: logger is mutable
 end
 
 class FileLogger(path: String)
@@ -260,13 +266,13 @@ class FileLogger(path: String)
 end
 
 class Service(fl: FileLogger)
-  view Logger = fl          // OK: fl is immutable and FileLogger <: Logger
+  view Logger = fl          // ok: fl is immutable and FileLogger <: Logger
 end
 
 class Config(logger: Logger)
 
 class App(config: Config)
-  view Logger = config.logger  // OK: stable chain of immutable fields
+  view Logger = config.logger  // ok: stable chain of immutable fields
 end
 ```
 
@@ -278,8 +284,8 @@ regardless of whether they are direct or delegate:
 
 ```jo
 class Service(logger: Logger)
-  view Logger        // Error: duplicate view for Logger
-  view Logger = logger
+  view Logger
+  view Logger = logger    // error: duplicate view for Logger
 end
 ```
 
@@ -302,7 +308,7 @@ interface Logger
 end
 
 class Service(logger: Logger)
-  def log(msg: String): Unit = ...  // Error: conflicts with forwarder for Logger.log
+  def log(msg: String): Unit = ...  // error: conflicts with forwarder for Logger.log
   view Logger = logger
 end
 ```
@@ -320,7 +326,8 @@ end
 
 class Service(logger: Logger, auditor: Auditor)
   view Logger = logger
-  view Auditor = auditor  // Error: 'log' conflicts between Logger and Auditor forwarders
+  // error: 'log' conflicts between Logger and Auditor forwarders
+  view Auditor = auditor
 end
 ```
 
@@ -334,14 +341,14 @@ end
 
 class ReportFormatter(n: Int)
   def format(): String = "report:" + n
-  def preview(): String = ...  // Error: conflicts with concrete Formatter.preview
+  def preview(): String = ...  // error: conflicts with concrete Formatter.preview
   view Formatter
 end
 ```
 
 ## Initialization
 
-The compiler checks that all fields must be initialized before the constructor returns.
+The compiler checks that all fields are initialized before the constructor returns.
 
 **Example with code before and between initializations:**
 
@@ -401,7 +408,7 @@ class Rectangle(width: Int, height: Int)
 end
 ```
 
-::: warning Object Initialization Safety
+::: warning Object initialization safety
 It is not recommended to perform complex side effects in constructors or leak `this` before the object is fully initialized.
 Such patterns can observe partially initialized state and are easy to get wrong.
 In the future, Jo may add an initialization checker inspired by Fengyun Liu et al.,

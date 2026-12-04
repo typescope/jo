@@ -20,7 +20,7 @@ defer def log(msg: String): Unit receives IO.stdout
 Use `--link source=target` to bind a deferred function to an implementation:
 
 ```bash
-bin/jo compile --python app.jo --link Source.func=Target.impl -o app.py
+jo compile --python app.jo --link Source.func=Target.impl -o app.py
 ```
 
 `--link` may be specified multiple times. User-supplied mappings take precedence over
@@ -29,7 +29,7 @@ compiler defaults.
 The special path `jo.main` designates the program entry point:
 
 ```bash
-bin/jo compile --python app.jo --link jo.main=MyApp.startup -o app.py
+jo compile --python app.jo --link jo.main=MyApp.startup -o app.py
 ```
 
 ## Rules
@@ -42,4 +42,5 @@ bin/jo compile --python app.jo --link jo.main=MyApp.startup -o app.py
 
 ## See Also
 
+- [Deferred Functions Guide](../../guides/deferred-functions.md) - use cases, patterns,
   and worked examples

@@ -76,15 +76,18 @@ section UserManagement
   def updateUser(user: User): Unit = ...
 
   // Pattern definitions
-  pattern Admin: User =
+  pattern Admin: Partial[User] =
     case u if u.role == "admin"
 end
 ```
 
 ## Importing Section Members
 
+An import names the section by its full path. For a section `UserManagement` defined in
+the namespace `app`:
+
 ```jo
-import UserManagement.*
+import app.UserManagement.*
 
 // Now can use without qualification
 val user = createUser("Alice", "admin")
