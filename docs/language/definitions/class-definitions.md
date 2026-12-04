@@ -45,6 +45,7 @@ class Point
     this.x = x
     this.y = y
     this.cachedHash = x * 31 + y
+    this
 end
 ```
 
