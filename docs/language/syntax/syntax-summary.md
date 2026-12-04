@@ -75,7 +75,7 @@ break       class       continue    def         defer
 do          else
 end         extension   false       for
 if          import      in          interface   is
-like        match       namespace   new         object
+match       namespace   new         object
 param       pattern     private     receives    rescue
 return      section     then        this        true
 type        union       val         var         view
