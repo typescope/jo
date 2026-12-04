@@ -234,11 +234,11 @@ case Size(n) => "small list"
 ### Multiple Assignments
 
 ```jo
-pattern Stats[T](count: Int, sum: Int): List[Int] =
+pattern Stats(count: Int, sum: Int): List[Int] =
   case Nil then count = 0, sum = 0
-  case Cons(x, tail) then
-    count = 1 + tail.count,
-    sum = x + tail.sum
+  case Cons(x, Stats(c, s)) then
+    count = 1 + c,
+    sum = x + s
 end
 
 match numbers
@@ -344,7 +344,7 @@ A variable is definitely bound if it is definitely bound in either `pattern₁` 
 
 ```jo
 // ✓ OK - x bound in first pattern, y in second
-case (x, _) & (_, y) => ...
+case (x ~ _) & (_ ~ y) => ...
 
 // ❌ Error - x bound in both patterns
 case Some(x) & Just(x) => ...
@@ -407,7 +407,7 @@ case _ => "positive and even"
 
 Groups a pattern. Useful for:
 
-- Controlling precedence
+- Controlling grouping
 - Adding guards to nested patterns
 - Splitting a pattern expression across lines
 
@@ -416,7 +416,7 @@ constructor-pattern arguments. Outside parentheses, a newline ends a pattern
 expression.
 
 ```jo
-// Control precedence
+// Control grouping
 match x
 case (0 | 1) & Positive => ...  // (0 | 1) grouped
 
@@ -454,10 +454,10 @@ case (Ok(x) | Err(x)) & (y if y.isValid) =>
 | Or | `p₁ \| p₂` | Match either pattern |
 | And | `p₁ & p₂` | Match both patterns |
 | Not | `!p` | Negate pattern |
-| Parenthesized | `(pattern)` | Group for precedence |
+| Parenthesized | `(pattern)` | Group patterns |
 
-Pattern composition (`|`, `&`, `!`) follows the same operator precedence rules as
-term expressions. Use parentheses to override. See
+Pattern composition with `|` and `&` is parsed left to right, without operator
+precedence. Use parentheses to group. See
 [Expression Syntax](../syntax/expression-syntax.md).
 
 ## See Also

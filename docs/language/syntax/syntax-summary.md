@@ -76,9 +76,10 @@ do          else
 end         extension   false       for
 if          import      in          interface   is
 like        match       namespace   new         object
-param       pattern     private     receives    return
-section     then        true        type        union
-val         var         view        while       with
+param       pattern     private     receives    rescue
+return      section     then        this        true
+type        union       val         var         view
+while       with
 ```
 
 Additionally,
@@ -273,7 +274,7 @@ method_ref_list = method_ref {"," method_ref}
 method_ref = qualid ["!"]                                   -- "!" marks intentional shadowing
 
 param_types = simple_type | "()" | "(" type {"," type} ")"
-receive_params = "receives" qualid {"," qualid}
+receive_params = "receives" (qualid {"," qualid} | "none")
 
 (*================================ definitions ===============================*)
 

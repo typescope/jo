@@ -135,18 +135,18 @@ end
 
 // Guarded: strict, follows the guard
 match [1, 2, 3, 4]
-case [.. while x > 0, 4] =>
+case [.. while (x if x > 0), 4] =>
   // ✗ Fails: guard matches all elements [1,2,3,4], nothing left for 4
 end
 
 match [1, 2, 3, 0]
-case [.. while x > 0, rest] =>
+case [.. while (x if x > 0), rest] =>
   // ✓ Matches: guard matches [1,2,3], stops at 0, rest = 0
   // Note: rest is an atom pattern matching single element 0
 end
 
 match [1, 2, 3, 0]
-case [.. while x > 0, 0] =>
+case [.. while (x if x > 0), 0] =>
   // ✓ Matches: guard matches [1,2,3], then 0 matches
 end
 ```
@@ -175,7 +175,7 @@ A repeat pattern (guarded or unguarded) is deterministic if one of the following
 3. **It is explicitly guarded**
    ```jo
    [.. while p, ..rest]            // ✓ Deterministic (both rules apply)
-   [..xs while x > 0, ..ys]        // ✓ Deterministic
+   [..xs while (x if x > 0), ..ys]        // ✓ Deterministic
    [.. while even, .. while odd]   // ✓ Deterministic
    ```
 
@@ -211,7 +211,7 @@ When a pattern is deterministic, matching proceeds left-to-right:
 
 2. **Guarded repeat**: Match strictly according to the guard
    ```jo
-   [.. while x > 0, ..rest]  // Matches while x > 0, stops at first x <= 0
+   [.. while (x if x > 0), ..rest]  // Matches while x > 0, stops at first x <= 0
    ```
    The guard defines the boundary explicitly. If the guard consumes all elements, following patterns will fail to match.
 
@@ -250,7 +250,7 @@ Guarded repeat patterns can also bind the matched subsequence:
 
 ```jo
 match numbers
-case [..positives while x > 0, ..rest] =>
+case [..positives while (x if x > 0), ..rest] =>
   // positives: List[Int] - all leading positive numbers
   // rest: List[Int] - remaining numbers
   "Found " + positives.length + " positive numbers"
@@ -269,10 +269,10 @@ case [..matched while Some(x), ..rest] =>
 end
 
 match pairs
-case [..pairs while (a, b), singleton] =>
-  // pairs: List[(T1, T2)] - matched pairs
+case [..pairs while (a ~ b), singleton] =>
+  // pairs: List[T1 ~ T2] - matched pairs
   // a, b: NOT available - only used during guard matching
-  // singleton: (T1, T2) - the next element
+  // singleton: T1 ~ T2 - the next element
   pairs.length
 end
 ```

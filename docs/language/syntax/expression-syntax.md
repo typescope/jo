@@ -192,7 +192,7 @@ A shape expression is an expression where NO word is an operator.
 
 ### Binding Structure
 
-**Definition**: The binding structure of a binder (function, type constructor, or pattern predicate) is characterized by two parameters:
+**Definition**: The binding structure of a binder (function or pattern predicate) is characterized by two parameters:
 
 - **preParamCount** ∈ ℕ: Number of arguments consumed from the left (before the binder)
 - **postParamCount** ∈ ℕ: Number of arguments consumed from the right (after the binder)
@@ -213,9 +213,6 @@ Shape expressions are parsed using a stack-based algorithm:
 ### Examples
 
 ```jo
-// Type expression: List takes 1 post-argument
-List Int String    // Error: List only takes 1 argument
-
 // Pattern expression
 Some (Cons head tail)    // Some takes 1 post-argument
 
