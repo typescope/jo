@@ -105,11 +105,11 @@ union Tree[T] = Leaf(value: T) | Branch(left: Tree[T], right: Tree[T])
 type StringTree = Tree[String]
 ```
 
-Direct recursive aliases without union types are not allowed:
+An alias may also refer to itself inside a type argument. An alias that is directly its own definition is not allowed:
 
 ```jo
+type Box = Pair[Int, Box]  // ok
 type Loop = Loop           // error: cycles detected for the type definition Loop
-type Box = Pair[Int, Box]  // error: infinite type
 ```
 
 ## See Also
