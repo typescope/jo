@@ -120,8 +120,8 @@ For safer code, prefer:
 
 ```jo
 // Safe with match
-val coords: Option[Pair[Int, Int]] = match getPointOrNull()
-  case Point(x, y) => Some(Pair(x, y))
+val coords: Option[Int ~ Int] = match getPointOrNull()
+  case Point(x, y) => Some(x ~ y)
   case _ => None
 end
 
