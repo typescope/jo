@@ -50,25 +50,39 @@ function formatDate(date) {
 </template>
 
 <style scoped>
+/* An epigraph: a serif italic set off by a hairline, so it reads as a quotation
+   and not as more of the page's own description. System serifs only, since
+   the site loads no web font for one short passage. */
 .jip-quote {
-  margin: 28px 0 0;
-  border: 0;
-  padding: 0;
-  max-width: 34em;
+  margin: 32px 0 0;
+  border-left: 2px solid var(--vp-c-brand-soft);
+  padding: 2px 0 2px 20px;
+  max-width: 32em;
 }
 
 .jip-quote p {
   margin: 0;
-  color: var(--vp-c-text-2);
-  font-size: 0.9375rem;
+  color: var(--vp-c-text-1);
+  font-family: 'Iowan Old Style', 'Palatino Linotype', Palatino, P052,
+    Charter, 'Bitstream Charter', Georgia, serif;
+  font-size: 1.125rem;
   font-style: italic;
-  line-height: 1.6;
+  line-height: 1.55;
 }
 
 .jip-quote footer {
-  margin-top: 6px;
+  margin-top: 10px;
   color: var(--vp-c-text-2);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
+  letter-spacing: 0.01em;
+}
+
+.jip-quote footer::before {
+  content: '\2014\2009';
+}
+
+.jip-quote cite {
+  font-style: italic;
 }
 
 .jip-entry {
