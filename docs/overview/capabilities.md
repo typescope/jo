@@ -129,30 +129,33 @@ def baz() = println "baz"                     // inferred capability: stdout
 def qux() receives IO.stdout = println "qux"  // explicit capability: only stdout
 
 def main =
-  allow none in bar()                  // (1)!
-  allow IO.stdout in baz()             // (2)!
-  with IO.stdout = s => pass in qux()  // (3)!
+  allow none in bar()                  // (1)
+  allow IO.stdout in baz()             // (2)
+  with IO.stdout = s => pass in qux()  // (3)
 ```
 
 1. `allow` controls what capabilities are permitted - this fails because `bar` needs `stdout`
 2. `allow IO.stdout` permits the `stdout` capability - this succeeds
 3. `with` provides a capability value - here redirecting output to a no-op
 
-Gives the following errors:
+Saved as `allow.jo`, the listing is rejected with one error, for the first statement of `main`:
 
 ```
----------- Error at tests/warn/param-allow.jo:10:3 ---------------
-|   allow none in bar()                  // error
+---------- Error at allow.jo:9:17 ---------------
+|   allow none in bar()                  // (1)
 |                 ^^^^^
-|   Parameter not allowed: stdout
+|                 Parameter not allowed: stdout
 
 The following is the trace that leads to the problem:
-├──   allow none in bar()                  // error	[ tests/warn/param-allow.jo:10:3 ]
-│                   ^^^^^
-├── def bar() = foo()	[ tests/warn/param-allow.jo:2:13 ]
-│               ^^^^^
-└── def foo() = println "foo"	[ tests/warn/param-allow.jo:1:13 ]
+├──   allow none in bar()                  // (1)	[ allow.jo:9:17 ]
+│                   ^^^
+├── def bar() = foo()                             // inferred capability: stdout	[ allow.jo:2:13 ]
+│               ^^^
+└── def foo() = println "foo"                     // inferred capability: stdout	[ allow.jo:1:13 ]
                 ^^^^^^^
+
+
+1 error(s), 0 warning(s)
 ```
 
 The compiler statically verifies that
@@ -165,7 +168,7 @@ The compiler statically verifies that
 Capabilities can be subdivided arbitrarily. A broad file access capability can be refined into specific operations:
 
 ```jo
-param readLine: () => Option[String] // (1)!
+param readLine: () => Option[String] // (1)
 
 def lineCount(): Int =
   def recur(acc: Int): Int =
@@ -176,9 +179,10 @@ def lineCount(): Int =
 
 def foo() receives os =
   val file = os.open("data.txt")
-  val readLineFun = () => if file.hasMore() then Some(file.readLine()) else None
+  val readLineFun: () => Option[String] =
+    () => if file.hasMore() then Some(file.readLine()) else None
 
-  allow none in with readLine = readLineFun in lineCount() // (2)!
+  allow none in with readLine = readLineFun in lineCount() // (2)
 ```
 
 1. A refined capability: only line reading, not full file access
@@ -204,9 +208,9 @@ class OutputCapture
 
 def test(): String =
   val captured = new OutputCapture
-  val buffer = (s: String) => captured.content = captured.content + s + "\n"
+  val buffer = (s: String) => captured.content = captured.content + s
 
-  with stdout = buffer in report("Test complete")
+  with IO.stdout = buffer in report("Test complete")
   captured.content  // Returns captured output for assertion
 ```
 
@@ -224,35 +228,35 @@ AI-generated code to a single, user-scoped capability:
 //------------------ Interface library ---------------------------
 class Order(...)
 // get orders for the last N days
-param GetOrders: Int => List[Order]                     // (1)!
+param GetOrders: Int => List[Order]                     // (1)
 
 //------------------ Framework library ----------------------
-defer def aiMain(): Unit receives GetOrders, IO.stdout  // (3)!
+defer def aiMain(): Unit receives GetOrders, IO.stdout  // (2)
 
-def frameworkMain() = // (2)!
+def frameworkMain() = // (3)
   val db = connect("orders.db")
   val userId = currentUser()
-  val restricted = (days: Int) => db.ordersFor(userId, days) // (4)!
+  val restricted = (days: Int) => db.ordersFor(userId, days) // (4)
 
   // Capture AI code output
   val output: mutable.List[String] = []
   val buffer = (s: String) => output += s
 
   allow none in
-    with GetOrders = restricted, IO.stdout = buffer in aiMain() // (5)!
+    with GetOrders = restricted, IO.stdout = buffer in aiMain() // (5)
 
   // ...
 
 //------------------ AI generated code ----------------------
 // The code can only read orders, nothing else
-def aiMain(): Unit receives GetOrders, IO.stdout = // (6)!
+def aiMain(): Unit receives GetOrders, IO.stdout = // (6)
   val orders = GetOrders(30) // orders for last 30 days
   printOrders: orders.select(o => o.state == "open")
 ```
 
 1. The only capability available to AI code. The interface is compiled to a separate library with no FFI support, the same as the standard library.
-2. The framework is compiled to a separate library with FFI support.
-3. The signature that the AI generated code need to conform
+2. The signature that the AI-generated code must conform to.
+3. The framework is compiled to a separate library with FFI support.
 4. Restricted to this user's orders only
 5. Compiler proves: AI code cannot access network, filesystem, or other data
 6. The AI generated code is verified against the interface library without FFI support, then linked with the harness.

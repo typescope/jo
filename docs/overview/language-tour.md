@@ -33,7 +33,7 @@ See [Value Definitions](../language/definitions/value-definitions.md).
 
 ## Functions
 
-Function is defined with `def`. Return types are inferred when omitted. Generic type variant functions use `[T]` type annotation.
+Functions are defined with `def`. Return types are inferred when omitted. Generic functions declare type parameters in brackets, as in `[T]`.
 
 ```jo
 def add(x: Int, y: Int): Int = x + y
@@ -148,7 +148,7 @@ See [Control Flow](../language/expressions/control-flow.md) and [Rescue Expressi
 
 ## Collections
 
-Jo has built-in immutable list, map, and set. Mutable ones are grouped under `mutable` namespace. Lists support splicing with `..`.
+Lists, maps, and sets are built in and immutable. Their mutable counterparts live in the `mutable` namespace. Lists support splicing with `..`.
 
 ```jo
 val nums = [1, 2, 3]
@@ -157,7 +157,7 @@ val more = [0, ..nums, 4]               // [0, 1, 2, 3, 4]
 val scores = Map("alice" ~ 95, "bob" ~ 87)
 val tags   = Set("fast", "safe")
 
-val m: mutable.Map[String, Int] = mutable.Map() // Empty mutable map
+val m: mutable.Map[String, Int] = mutable.Map() // empty mutable map
 m["x"] = 10
 ```
 
@@ -217,17 +217,17 @@ Classes can have class parameters or an explicit constructor method. For a class
 class Point(x: Int, y: Int)             // class parameters
 
 class Counter
-  var count: Int = 0
+  var count: Int
 
-  def Counter(v: Int): Counter =        // explicit constructor
-    this.count = v
+  def Counter(start: Int): Counter =    // explicit constructor
+    this.count = start
 
   def increment(): Unit = count = count + 1
   def value: Int = count
 end
 
 val p = Point(3, 4)
-val c = new Counter
+val c = new Counter(0)
 c.increment()
 println c.value                          // 1
 ```
@@ -296,10 +296,10 @@ See [Context Parameters](../language/definitions/context-parameters.md).
 
 ## Capabilities
 
-`receives` declares what capabilities a function requires. `receives none` means the function is provably pure — the compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
+`receives` declares what capabilities a function requires. `receives none` means the function uses no capabilities, so it cannot do IO or reach any context parameter — the compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
 
 ```jo
-// Pure: the compiler rejects any IO or side effect inside
+// No capabilities: IO or a context parameter here is a compile error
 def double(x: Int): Int receives none = x * 2
 
 // Needs stdout — nothing else
