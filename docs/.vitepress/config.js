@@ -27,7 +27,7 @@ const stdlibNav = stdlibVersions.length === 0 ? [] : [{
 }]
 
 export default defineConfig({
-  title: 'Jo Secure Programming Language',
+  title: 'Jo Programming Language',
   description: 'Secure programming for the AI era',
   srcDir: '.',
   srcExclude: ['**/.vitepress/**', '**/img/**', '**/jo_lexer.py*', '**/setup.py', '**/__pycache__/**'],

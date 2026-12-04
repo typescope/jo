@@ -1,4 +1,8 @@
-# Jo Secure Programming Language
+---
+title: Overview
+---
+
+# The Jo Programming Language
 
 Jo is a statically typed language that enables [**compile-time sandboxing**](capabilities.md). Every side effect — IO, system access, network, filesystem — is denied by default. Code can only touch what it has been explicitly granted, and the compiler checks it before the program runs.
 
