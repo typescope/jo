@@ -58,15 +58,15 @@ end
 A variable is definitely bound if it is definitely bound in any of the nested patterns `pᵢ`. It is an error if a pattern variable is definitely bound in more than one nested pattern.
 
 ```jo
-match pair
-case Pair(x, y) =>
+match point
+case Point(x, y) =>
   // x and y are definitely bound
   x + y
 end
 
 // error: The pattern variable x is already bound
-match pair
-case Pair(x, x) => ...
+match point
+case Point(x, x) => ...
 ```
 
 ### Sequence Pattern `[p₁, ..., pₙ]`

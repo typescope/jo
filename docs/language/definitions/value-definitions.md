@@ -63,7 +63,7 @@ val number = 42              // Inferred as Int
 val text = "hello"           // Inferred as String
 val flag = true              // Inferred as Bool
 val items = [1, 2, 3]        // Inferred as List[Int]
-val pair = Pair("a", 1)      // Inferred as Pair[String, Int]
+val pair = "a" ~ 1           // Inferred as String ~ Int
 ```
 
 ## Scope
