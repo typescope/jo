@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- `py.module` requires a string literal that names an importable Python
+  module. Any other argument is a compile error. It used to fall back to a
+  runtime `importlib.import_module` call.
+
 ## [0.14.15] - 2026-12-02
 
 ### Removed

@@ -23,6 +23,8 @@ val os:   py.Dynamic = py.module("os")
 
 `py.module` is the entry point for any Python library. The returned `py.Dynamic` gives access to all module-level attributes and functions.
 
+The argument must be a string literal that names an importable module, such as `"math"` or `"os.path"`. The compiler rejects any other expression, because each `py.module` call becomes one `import` statement at the top of the generated file.
+
 ## Dynamic Member Access
 
 `py.Dynamic` resolves member accesses that are not statically known at the call site. The typer rewrites these transparently:

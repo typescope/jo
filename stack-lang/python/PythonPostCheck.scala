@@ -6,6 +6,8 @@ import sast.*
 import sast.Trees.*
 import sast.Symbols.Symbol
 
+import ast.Positions.Source
+
 import reporting.Config
 import reporting.Reporter
 
@@ -26,10 +28,35 @@ final class PythonPostCheck extends PostCheck:
     def reportInvalidTarget(defn: Def): Unit = reportInvalidTargetSym(defn.symbol)
     def reportInvalidInterop(defn: Def): Unit = reportInvalidInteropSym(defn.symbol)
 
-    def checkFun(fdef: FunDef): Unit =
+    /** `py.module` takes a string literal that names an importable module.
+      *
+      * The backend turns each call into one `import` statement at the top of
+      * the generated file, so the module must be known at compile time.
+      */
+    def moduleCallChecker(using Source): TreeTraverser { type Context = Unit } =
+      new TreeTraverser:
+        type Context = Unit
+
+        def apply(word: Word)(using Context): Unit =
+          word match
+            case Apply(fun, arg :: Nil, _) if fun.refers(runtime.py_module) =>
+              arg match
+                case Literal(Constant.String(name)) =>
+                  if !PythonRuntime.isImportableModuleName(name) then
+                    Reporter.error(s"py.module requires a valid Python module name, found \"$name\"", arg.pos)
+
+                case _ =>
+                  Reporter.error("py.module requires a string literal module name", arg.pos)
+
+            case _ =>
+
+          recur(word)
+
+    def checkFun(fdef: FunDef)(using Source): Unit =
       val sym = fdef.symbol
 
       reportInvalidInteropSym(sym)
+      moduleCallChecker(fdef.body)(using ())
 
       val isPythonTargetName = sym.hasAnnotation(runtime.annot_targetName)
       val isPythonProperty = sym.hasAnnotation(runtime.annot_property)
@@ -55,7 +82,7 @@ final class PythonPostCheck extends PostCheck:
           if !PythonRuntime.isValidMemberName(name) then
             Reporter.error(s"@py.targetName value \"$name\" is not a valid Python identifier", sym.sourcePos)
 
-    def traverse(defn: Def): Unit =
+    def traverse(defn: Def)(using Source): Unit =
       defn match
         case pdef: ParamDef =>
           reportInvalidTarget(pdef)
@@ -83,6 +110,7 @@ final class PythonPostCheck extends PostCheck:
         case pdef: PatDef =>
           reportInvalidTarget(pdef)
           reportInvalidInterop(pdef)
+          moduleCallChecker(pdef.body)(using ())
 
         case sec: Section =>
           reportInvalidTarget(sec)
@@ -90,4 +118,5 @@ final class PythonPostCheck extends PostCheck:
           sec.defs.foreach(traverse)
 
     units.foreach: unit =>
+      given Source = unit.source
       unit.defs.foreach(traverse)

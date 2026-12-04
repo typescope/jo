@@ -846,15 +846,8 @@ class PythonCodeGen(runtime: PythonRuntime, rewire: Map[Symbol, Symbol])(using d
               (Nil, P.Ident(runtime.getOrCreateModuleId(name)))
 
             case _ =>
-              // Non-literal (or non-importable) name: fall back to importlib
-              val (pkgStats, pkgExpr) = compileExpr(pkg, enforcePurity = false)
-              val importlib = P.Call(None, "__import__", List(P.StringLit("importlib")))
-              val call = P.Call(Some(importlib), "import_module", List(pkgExpr))
-              if enforcePurity then
-                val tempName = freshTemp()
-                (pkgStats :+ P.Assign(tempName, call), P.Ident(tempName))
-              else
-                (pkgStats, call)
+              // PythonPostCheck rejects any other argument
+              abortBadPythonName(pkg, "py.module")
 
         else if sym == runtime.py_call then
           // py.call(f, args...) → f(*args, **kwargs)
