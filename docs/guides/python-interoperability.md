@@ -35,8 +35,8 @@ val os:   py.Dynamic = py.module("os")
 | `x[k]`          | `x[k]`              | `getDynamic(k)`              |
 | `x[k] = v`      | `x[k] = v`          | `setDynamic(k, v)`           |
 
-The Python backend recognize the method calls `selectDynamic/callDynamic/etc` on
-`py.Dynamic` and issue the corresponding Python code.
+The Python backend recognizes these method calls on `py.Dynamic` and emits the
+corresponding Python code.
 
 The member name must be a **string literal** and a valid Python member identifier. This is enforced at compile time.
 
@@ -108,7 +108,7 @@ val b: Bool   = v.asBool
 
 Each shortcut checks that the value has exactly the corresponding Python type and aborts with a descriptive error if it does not. `asInt`, `asLong`, and `asInteger` require Python `int` and reject Python `bool` values even though Python treats `bool` as a subclass of `int`. The generic `cast[T]` remains an unchecked reinterpretation for typed wrappers and other advanced uses.
 
-Python uses the same arbitrary-size `int` type for both Jo integer types. Callers must ensure that values passed to `asInt` are in [-2^31, 2^31 - 1], and values passed to `asLong` are in [-2^63, 2^63 - 1]. These accessors perform no range check or numeric conversion; values outside the target range have undefined behavior. Use `asLong` to receive Python integers beyond the signed 32-bit range.
+Python uses the same arbitrary-size `int` type for both Jo integer types. Callers must ensure that values passed to `asInt` are in [-2^31, 2^31 - 1], and values passed to `asLong` are in [-2^63, 2^63 - 1]. These accessors perform no range check or numeric conversion. Values outside the target range have undefined behavior. Use `asLong` to receive Python integers beyond the signed 32-bit range.
 
 Use `asString` when you know the value is already a Python `str`. Use `toString` (see below) when you want a human-readable representation of an arbitrary value.
 
@@ -132,7 +132,7 @@ Jo range described above.
 
 `py.float(value)` returns a Jo `Float`. `py.bool(value)` returns a Jo `Bool` using
 Python truthiness: `None`, numeric zero, empty strings, and empty containers are
-false; a nonempty string such as `"false"` is true.
+false. A nonempty string such as `"false"` is true.
 
 Python exceptions from conversions propagate and can be caught with `py.try`:
 
@@ -179,13 +179,13 @@ string.
 
 For example, `py.int(-7).floorDiv(2)` is `-4`, and `py.int(-7) % 2` is `1`.
 These follow Python's rules, which differ from Jo `Int` and `Long` division and
-remainder. Division or remainder by zero raises Python `ZeroDivisionError`;
-negative shift counts raise `ValueError`. True division and `.toFloat` can raise
+remainder. Division or remainder by zero raises Python `ZeroDivisionError`.
+Negative shift counts raise `ValueError`. True division and `.toFloat` can raise
 `OverflowError` for values too large to represent as a float. Catch these with
 `py.try`.
 
 `.asInt` and `.asLong` reinterpret the value within the signed ranges documented
-above; values outside those ranges have undefined behavior. `.toFloat` performs
+above. Values outside those ranges have undefined behavior. `.toFloat` performs
 Python float conversion, and `.toString` returns a decimal representation without
 a fixed-width limit.
 
@@ -205,7 +205,7 @@ println result                    // works directly
 
 ```jo
 val lst: py.List = py.list(1, 2, 3)
-py.dynamic(lst).reverse()           // reverse() not in py.List, call dynamically
+py.dynamic(lst).reverse()   // reverse() not in py.List, call dynamically
 ```
 
 ## Calling Conventions
@@ -273,7 +273,8 @@ else
 `py.isIdentical(a, b)` maps to Python's `is` operator — identity comparison, not equality:
 
 ```jo
-if py.isIdentical(result, py.none) then ...   // equivalent to result is None in Python
+// Equivalent to `result is None` in Python
+if py.isIdentical(result, py.none) then ...
 ```
 
 `py.isInstance(obj, cls)` maps to Python's `isinstance`:
@@ -509,9 +510,9 @@ interface Path
   def write_text(data: String, encoding: Any @py.keyword): Int
 end
 
-// Both call styles work correctly:
-path.write_text(data, encoding = "utf-8")   // named      → write_text(data, encoding="utf-8")
-path.write_text(data, "utf-8")              // positional → write_text(data, encoding="utf-8")
+// Both call styles emit: path.write_text(data, encoding="utf-8")
+path.write_text(data, encoding = "utf-8")   // named
+path.write_text(data, "utf-8")              // positional
 ```
 
 When the keyword-only parameter has a sensible default, declare it on the Jo side. The backend forwards the synthesized default as a keyword argument too:
@@ -534,8 +535,11 @@ interface TextIOWrapper
   def writeLine(value: Any, suffix: String @py.keyword("end") = "\n"): Unit
 end
 
-wrapper.writeLine("hello")             // emits: wrapper.writeLine("hello", end="\n")
-wrapper.writeLine("hello", suffix = "") // emits: wrapper.writeLine("hello", end="")
+// emits: wrapper.writeLine("hello", end="\n")
+wrapper.writeLine("hello")
+
+// emits: wrapper.writeLine("hello", end="")
+wrapper.writeLine("hello", suffix = "")
 ```
 
 **Positional-only parameters.** Some Python methods reject keyword arguments entirely (e.g. `list.pop()`). Annotate the parameter type with `@py.positional` so the Python backend strips any named-argument key and always forwards the value positionally:
@@ -543,7 +547,8 @@ wrapper.writeLine("hello", suffix = "") // emits: wrapper.writeLine("hello", end
 ```jo
 @py.interop
 interface MyList
-  def pop(i: Int @py.positional = -1): py.Dynamic   // emits: lst.pop(-1), never lst.pop(i=-1)
+  // emits: lst.pop(-1), never lst.pop(i=-1)
+  def pop(i: Int @py.positional = -1): py.Dynamic
 end
 ```
 
@@ -647,8 +652,11 @@ interface BuiltinsMod
   def print(args: ..Mixed[Any]): Unit
 end
 
-bm.print("hello", "world", sep = "|")  // emits: print("hello", "world", sep="|")
-bm.print(..words)                       // emits: print(*words)
+// emits: print("hello", "world", sep="|")
+bm.print("hello", "world", sep = "|")
+
+// emits: print(*words)
+bm.print(..words)
 ```
 
 **`..Named[T]` — keyword-only.** Use when the Python function accepts only `**kwargs`. Import `jo.compile.Named` to use this type:

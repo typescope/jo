@@ -57,17 +57,20 @@ val words = `\b\w+\b`.matchAll("one two three").map(m => m.text)
 
 ```jo
 // Replace all: callback receives each Match, returns the replacement
-"a1b22c333".replaceAll(`\d+`, _ => "N")                              // "aNbNcN"
+"a1b22c333".replaceAll(`\d+`, _ => "N")   // "aNbNcN"
 
 // Replace first: swap two words
-"hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1]) // "world hello"
+"hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1])
+// "world hello"
 ```
 
 ## Splitting
 
 ```jo
 "a:b:c".splitBy(`:`)       // ["a", "b", "c"]
-"a  b   c".splitBy(`\s+`)  // ["a", "b", "c"]  (runs of whitespace as one delimiter)
+
+// A run of whitespace is one delimiter
+"a  b   c".splitBy(`\s+`)  // ["a", "b", "c"]
 ```
 
 ## Whole-Word Matching
@@ -140,5 +143,5 @@ val r = Regex.compile("^" + Regex.escape(key) + "$") rescue Err(m) => abort m
 
 ## See Also
 
-- [Regular Expressions](../language/expressions/regular-expressions.md) — Literal syntax, flags, supported subset
-- [Regex Patterns](../language/patterns/regex-patterns.md) — Spec for regex in `match`/`is`
+- [Regular Expressions](../language/expressions/regular-expressions.md): Literal syntax, flags, supported subset
+- [Regex Patterns](../language/patterns/regex-patterns.md): Spec for regex in `match`/`is`

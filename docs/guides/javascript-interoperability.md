@@ -63,7 +63,7 @@ val math:     js.Dynamic = js.global.Math
 | `x[k]`          | `x[k]`                | `getDynamic(k)`              |
 | `x[k] = v`      | `x[k] = v`            | `setDynamic(k, v)`           |
 
-The JavaScript backend recognises these method calls on `js.Dynamic` and emits the corresponding JavaScript code.
+The JavaScript backend recognizes these method calls on `js.Dynamic` and emits the corresponding JavaScript code.
 
 The member name must be a **string literal** and a valid JavaScript identifier. This is enforced at compile time.
 
@@ -119,7 +119,7 @@ println result                   // works directly
 
 ```jo
 val xs: js.Array = js.array(3, 1, 4, 1, 5)
-js.dynamic(xs).sort()   // sort() not in js.Array, call dynamically via js.Dynamic
+js.dynamic(xs).sort()   // sort() not in js.Array, call dynamically
 ```
 
 ## Calling Conventions
@@ -174,7 +174,7 @@ if result.isNullish then println "absent"
 ```jo
 if result === js.undefined then ...   // identity check
 if result === js.null then ...
-if result === false then ...           // distinguishes false from other falsy values
+if result === false then ...           // false only, not other falsy values
 ```
 
 `isInstance(cls)` maps to JavaScript's `instanceof`:
@@ -285,7 +285,9 @@ values as `Any` so you can cast only where needed.
 ```jo
 val fs: js.Dynamic = js.require("fs").promises
 
-val _ = fs.readFile("package.json", js.obj("encoding" ~ "utf-8")).cast[js.Promise]
+val opts = js.obj("encoding" ~ "utf-8")
+
+val _ = fs.readFile("package.json", opts).cast[js.Promise]
   .success((text: Any) =>
     println("bytes = " + js.dynamic(text).asString.size)
   )

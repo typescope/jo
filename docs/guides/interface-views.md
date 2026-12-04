@@ -108,7 +108,8 @@ def generateReport(src: Reader): String =
   src.read("data.csv")
 
 val fs = new LocalFS()
-generateReport(fs as Reader)   // static type is Reader; write() authority is attenuated away
+// The static type is Reader, so the authority to write() is attenuated away
+generateReport(fs as Reader)
 ```
 
 This is the same principle used by the capability system (`param`/`allow`): give each
@@ -125,5 +126,5 @@ forwarder, and two delegate views cannot both forward a method of the same name.
 
 ## See Also
 
-- [Class Definitions](../language/definitions/class-definitions.md) — conformance rules and technical details
-- [Interface Definitions](../language/definitions/interface-definitions.md) — interface method semantics
+- [Class Definitions](../language/definitions/class-definitions.md): conformance rules and technical details
+- [Interface Definitions](../language/definitions/interface-definitions.md): interface method semantics

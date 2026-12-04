@@ -83,7 +83,7 @@ private def jsonConst: rb.Dynamic =
 | `x[k]`          | `x[k]`              | `getDynamic(k)`              |
 | `x[k] = v`      | `x[k] = v`          | `setDynamic(k, v)`           |
 
-The Ruby backend recognises these method calls on `rb.Dynamic` and emits the corresponding Ruby code.
+The Ruby backend recognizes these method calls on `rb.Dynamic` and emits the corresponding Ruby code.
 
 The member name must be a **string literal** and a valid Ruby method name. This is enforced at compile time.
 
@@ -199,7 +199,8 @@ else
 `rb.isIdentical(a, b)` maps to Ruby's `equal?` — identity comparison, not equality:
 
 ```jo
-if rb.isIdentical(result, rb.nil) then ...   // equivalent to result.equal?(nil) in Ruby
+// Equivalent to `result.equal?(nil)` in Ruby
+if rb.isIdentical(result, rb.nil) then ...
 ```
 
 ## Container Types
@@ -355,12 +356,16 @@ to `exist?`, `file?`, and `directory?`.
 ```jo
 @rb.interop
 interface Formatter
-  def format(template: String, width: Int @rb.keyword = 8, align: String @rb.keyword = "left"): String
+  def format(
+    template: String,
+    width: Int @rb.keyword = 8,
+    align: String @rb.keyword = "left"
+  ): String
 end
 
-// Both call styles produce correct Ruby keyword syntax:
-fmt.format("hello", width = 10, align = "right")  // → fmt.format("hello", width: 10, align: "right")
-fmt.format("hello", 10, "right")                   // → fmt.format("hello", width: 10, align: "right")
+// Both call styles emit: fmt.format("hello", width: 10, align: "right")
+fmt.format("hello", width = 10, align = "right")
+fmt.format("hello", 10, "right")
 ```
 
 When the keyword parameter has a default, declare it on the Jo side. The backend synthesizes and forwards the default as a keyword argument too:
@@ -374,11 +379,17 @@ fmt.format("hi")   // → fmt.format("hi", width: 8, align: "left")
 ```jo
 @rb.interop
 interface Classifier
-  def classify(value: String, kind: String @rb.keyword("type") = "unknown"): String
+  def classify(
+    value: String,
+    kind: String @rb.keyword("type") = "unknown"
+  ): String
 end
 
-cls.classify("ruby", kind = "language")  // → cls.classify("ruby", type: "language")
-cls.classify("42")                        // → cls.classify("42", type: "unknown")
+// → cls.classify("ruby", type: "language")
+cls.classify("ruby", kind = "language")
+
+// → cls.classify("42", type: "unknown")
+cls.classify("42")
 ```
 
 **Positional-only parameters.** Some Ruby methods raise `ArgumentError` when called with keyword syntax. Annotate the parameter type with `@rb.positional` to ensure the backend always emits a plain positional argument, stripping any named-argument key from the Jo call site:
@@ -386,7 +397,8 @@ cls.classify("42")                        // → cls.classify("42", type: "unkno
 ```jo
 @rb.interop
 interface IndexedArray
-  def at(index: Int @rb.positional): rb.Dynamic   // → arr.at(n), never arr.at(index: n)
+  // → arr.at(n), never arr.at(index: n)
+  def at(index: Int @rb.positional): rb.Dynamic
 end
 
 arr.at(index = 0)   // named in Jo → positional in Ruby: arr.at(0)
@@ -425,8 +437,11 @@ interface LoggerObj
   def log(parts: ..Mixed[Any]): String
 end
 
-logger.log("hello", "world", sep = "|")  // emits: logger.log("hello", "world", sep: "|")
-logger.log(..words)                       // emits: logger.log(*rb.array(words))
+// emits: logger.log("hello", "world", sep: "|")
+logger.log("hello", "world", sep = "|")
+
+// emits: logger.log(*rb.array(words))
+logger.log(..words)
 ```
 
 **`..Named[T]` — keyword-only.** Use when the Ruby method accepts only keyword parameters. Import `jo.compile.Named` to use this type:

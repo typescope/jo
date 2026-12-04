@@ -200,4 +200,4 @@ val c2: Color = c1    // type alias
 
 ## See Also
 
-- [Union Definitions](../language/definitions/union-definition.md) — formal specification
+- [Union Definitions](../language/definitions/union-definition.md): formal specification

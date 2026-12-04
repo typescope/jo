@@ -96,7 +96,8 @@ Silently discarding a non-`Unit` return value is almost always a bug — especia
 union that represents a possible error. The compiler warns:
 
 ```jo
-fetchData(id)   // warning: value of type Result[Data, AppError] is silently dropped
+// warning: value of type Result[Data, AppError] is silently dropped
+fetchData(id)
 ```
 
 Use `val _ = expr` to acknowledge an intentional discard:
@@ -146,4 +147,4 @@ without wrapping in `Some(...)`.
 
 ## See Also
 
-- [Rescue Expression](../language/expressions/rescue-expression.md) — formal specification
+- [Rescue Expression](../language/expressions/rescue-expression.md): formal specification

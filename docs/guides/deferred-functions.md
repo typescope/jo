@@ -5,8 +5,9 @@ reflection, XML config, or annotation scanning, and report missing or mistyped
 dependencies as runtime crashes.
 
 Jo's deferred functions move this to compile time. A deferred function declares an
-interface that must be filled in before the program can be built. The linker validates
-types, the compiler inlines the bindings, and there is zero runtime overhead.
+interface that must be filled in before the program can be built. The linker checks the
+types of each binding. The compiler then rewrites every call to the deferred function
+into a direct call to the linked function, so the indirection has no runtime cost.
 
 
 ## Inverting Package Dependencies
@@ -28,25 +29,27 @@ The concrete renderer is supplied at compile time:
 
 ```bash
 # Production build — HTML renderer
-bin/jo compile --python app.jo \
+jo compile --python app.jo \
   --link Report.newRenderer=HtmlLib.newHtmlRenderer \
   -o app.py
 
 # Test build — in-memory stub
-bin/jo compile --python app.jo \
+jo compile --python app.jo \
   --link Report.newRenderer=TestLib.newStubRenderer \
   -o app-test.py
 ```
 
-`report` carries no imports, so it remains a depth-0 library. The dependency on a
+`reportLib` carries no imports, so it remains a depth-0 library, that is, a library with
+no registry package dependencies (see
+[Dependency Depth](../usage/concepts/dependency-depth.md)). The dependency on a
 concrete renderer is a concern of the application, not the library. If the linked
 function's signature doesn't match the deferred declaration, the compiler stops with
 a type error — no runtime surprises.
 
 ## Framework-Controlled Entry Points
 
-Frameworks that own the application lifecycle while staying decoupled from application
-code:
+A framework can own the application lifecycle and stay decoupled from application
+code. It declares its entry points as deferred functions:
 
 ```jo
 // framework.jo
@@ -73,7 +76,7 @@ def cleanup(): Unit = println "Done"
 ```
 
 ```bash
-bin/jo compile --python \
+jo compile --python \
   --link jo.main=Framework.runApp \
   --link Framework.init=MyApp.init \
   --link Framework.process=MyApp.process \
@@ -83,8 +86,8 @@ bin/jo compile --python \
 
 ## Swapping Implementations
 
-The same module compiled against different implementations — production vs. test — with
-no source changes:
+The same module can be compiled against different implementations, for production and
+for tests, with no source changes:
 
 ```jo
 // service.jo
@@ -102,13 +105,13 @@ def processRequest(request: Request): Response =
 
 ```bash
 # Production
-bin/jo compile --python service.jo \
+jo compile --python service.jo \
   --link Service.getDatabase=Production.newPostgresDB \
   --link Service.getLogger=Production.newFileLogger \
   -o service-prod.py
 
 # Testing
-bin/jo compile --python service.jo \
+jo compile --python service.jo \
   --link Service.getDatabase=Testing.newMockDB \
   --link Service.getLogger=Testing.newMemoryLogger \
   -o service-test.py
@@ -116,4 +119,4 @@ bin/jo compile --python service.jo \
 
 ## See Also
 
-- [Deferred Functions](../language/definitions/deferred-functions.md) — formal specification
+- [Deferred Functions](../language/definitions/deferred-functions.md): formal specification

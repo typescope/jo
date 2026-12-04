@@ -1,5 +1,7 @@
 # String Literals
 
+This guide covers string interpolation, multiline and raw strings, and text templates.
+
 ## Interpolation
 
 Embed values directly in a string with `\{...}`. Any expression that converts to
@@ -137,5 +139,5 @@ through an API that takes parameters separately from the text.
 
 ## See Also
 
-- [String Literals](../language/expressions/string.md) — Syntax, escape sequences, processing rules
-- [Regular Expression Guide](regular-expression.md) — Regex with strings
+- [String Literals](../language/expressions/string.md): Syntax, escape sequences, processing rules
+- [Regular Expression Guide](regular-expression.md): Regex with strings

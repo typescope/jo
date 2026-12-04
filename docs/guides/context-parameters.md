@@ -8,7 +8,8 @@ calls corrupt each other's settings.
 
 Context parameters offer a third path: declare the value once, bind it at the call site
 that has the relevant context, and let it propagate automatically through the call chain.
-No argument threading. No globals. Full static safety.
+Nothing is threaded through argument lists, nothing is global, and the compiler checks
+statically which parameters each function uses.
 
 
 ## Declaring and Binding
@@ -216,4 +217,4 @@ service, and the compiler checks each implementation against it.
 
 ## See Also
 
-- [Context Parameters](../language/definitions/context-parameters.md) — formal specification
+- [Context Parameters](../language/definitions/context-parameters.md): formal specification
