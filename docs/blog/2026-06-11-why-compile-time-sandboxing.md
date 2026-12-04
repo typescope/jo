@@ -102,8 +102,8 @@ Function parameters (capabilities) are the only door to the outside world.
 A runtime sandbox speaks the operating system's language: processes, files, sockets.
 The rules worth enforcing need to be written
 in the application's language — which rows, which endpoints, which
-user's data — and a boundary can only enforce what it can express. Types are
-the only boundary that operates at the application level.
+user's data — and a boundary can only enforce what it can express. Types put
+the boundary at the application level.
 
 ## Compile-Time Sandboxing, Applied to AI
 

@@ -1,7 +1,7 @@
 # Compile-Time Sandboxing
 
 Jo gives you **compile-time sandboxing**: code can only touch the resources it
-is explicitly granted, and the compiler proves it before the program runs.
+is explicitly granted, and the compiler checks it before the program runs.
 Unlike a runtime sandbox — a container, VM, or seccomp filter that polices a
 running program from the outside — the boundary lives in the program itself.
 
@@ -82,8 +82,8 @@ Function parameters (capabilities) are the only door to the outside world.
 A runtime sandbox speaks the operating system's language: processes, files, sockets.
 The rules worth enforcing need to be written
 in the application's language — which rows, which endpoints, which
-user's data — and a boundary can only enforce what it can express. Types are
-the only boundary that operates at the application level.
+user's data — and a boundary can only enforce what it can express. Types put
+the boundary at the application level.
 
 ## How It Works: Capabilities
 
@@ -92,7 +92,7 @@ security**: access to resources and services is controlled by capabilities —
 references that must be explicitly provided.
 
 Jo follows the [object-capability model][1], where capabilities are service and
-resource references. Reasoning about security becomes easy if the only way to
+resource references. Reasoning about security becomes simpler if the only way to
 perform _dangerous actions_ is via explicitly provided capabilities: **we can
 control what a function may do by controlling the references that it receives**,
 on the condition that _all side channels are removed_.
@@ -186,7 +186,7 @@ def foo() receives os =
 ```
 
 1. A refined capability: only line reading, not full file access
-2. `allow none` proves `lineCount` uses no capabilities beyond `readLine`
+2. `allow none` checks that `lineCount` uses no capabilities beyond `readLine`
 
 There is no limit to how we can subdivide a capability. This is a major difference between capability-based systems and effect systems: capabilities can be both composed and refined, while effects can be only combined for the sake of purity.
 
@@ -258,10 +258,10 @@ def aiMain(): Unit receives GetOrders, IO.stdout = // (6)
 2. The signature that the AI-generated code must conform to.
 3. The trusted implementation is compiled to a separate library with FFI support.
 4. Restricted to this user's orders only
-5. Compiler proves: AI code cannot access network, filesystem, or other data
+5. Compiler checks: AI code cannot access network, filesystem, or other data
 6. The AI-generated code is verified against the interface library without FFI support, then linked with the trusted implementation.
 
-The AI code cannot access the network, filesystem, or other users' data — the compiler enforces this statically. After type checking, no runtime isolation or sandboxing is needed.
+The AI code cannot access the network, filesystem, or other users' data — the compiler enforces this statically. The check covers authority, meaning which resources the code can reach. It does not bound running time, memory use or termination, so those still need runtime limits.
 
 ## See Also
 

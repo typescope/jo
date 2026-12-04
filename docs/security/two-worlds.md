@@ -156,7 +156,7 @@ def aiMain(): Unit receives ordersApi, IO.stdout =   // (6)
 2. The `defer def` contract: declares what AI code must implement and which capabilities it may use.
 3. Trusted implementation captures `userId` — untrusted code cannot access or inspect it.
 4. Capability attenuated: full DB access → user-scoped, read-only.
-5. `allow none` proves at compile time that `aiMain()` uses no capabilities beyond `ordersApi` and `IO.stdout`.
+5. `allow none` checks at compile time that `aiMain()` uses no capabilities beyond `ordersApi` and `IO.stdout`.
 6. AI-generated code is type-checked against the interface library only, then linked with the harness.
 
 ## See Also
