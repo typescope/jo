@@ -95,7 +95,7 @@ val heart = '❤'      // U+2764 = 10084
 val emoji: Char = 0x1F600  // Same as '😀'
 
 // Invalid: surrogate code points are rejected
-// val invalid: Char = 0xD800  // Error: surrogate code point
+// val invalid: Char = 0xD800  // error: surrogate code point
 ```
 
 **Supported escape sequences:**

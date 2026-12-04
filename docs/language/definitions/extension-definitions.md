@@ -4,8 +4,8 @@ Extension definitions allow adding behavior to existing types.
 
 ## Syntax
 
-```jo
-extension_def = "extension" ident [type_params] "(" ident ":" type ")" {method} ["end"]
+```
+extension_def = "extension" ident [type_params] "for" type {method} ["end"]
 ```
 
 Example:
@@ -26,7 +26,7 @@ An extension definition can declare type parameters:
 
 ```jo
 extension BoxOps[T] for Box[T]
-  def map[S](f: T => S): = ...
+  def map[S](f: T => S): Box[S] = ...
 end
 ```
 
@@ -41,7 +41,7 @@ An extension definition desugars to a generated type alias plus a section:
 // Source
 extension Ext[T] for Box[T]
   def foo(x: Int): Int = ...
-  def bar[S](f: T -> S): S = ...
+  def bar[S](f: T => S): S = ...
 end
 ```
 
@@ -52,7 +52,7 @@ type Ext[T] = Box[T] :+ [Ext.foo, Ext.bar]
 
 section Ext
   def [T](this: Ext[T]) foo(x: Int): Int = ...
-  def [T](this: Ext[T]) bar[S](f: T -> S): S = ...
+  def [T](this: Ext[T]) bar[S](f: T => S): S = ...
 end
 ```
 
@@ -68,8 +68,8 @@ end
 
 ## Shadowing
 
-When an extension method has the same name as a member of the base type, the compiler warns
-at the generated type alias. Mark the method with `@shadow` to suppress the warning:
+When an extension method has the same name as a member of the base type, the compiler warns.
+Mark the method with `@shadow` to suppress the warning:
 
 ```jo
 extension BoxOps[T] for Box[T]

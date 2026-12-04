@@ -1,5 +1,7 @@
 # Getting Started
 
+This page assumes the `jo` command is installed. If it is not, follow [Install](install.md) first.
+
 The `jo` command is Jo's project tool. It handles compilation, dependency management, packaging, documentation, and running app modules from a `jo.toml` build spec.
 
 ## Hello World
@@ -82,7 +84,7 @@ jo lock
 jo run
 ```
 
-The terminal displays `Hello, world!` in green. `ansi.green` returns a string containing ANSI escape codes; it does not print anything itself. Use `ansi.strip` to remove the codes when you need plain text.
+The terminal displays `Hello, world!` in green. `ansi.green` returns a string containing ANSI escape codes. It does not print anything itself. Use `ansi.strip` to remove the codes when you need plain text.
 
 If `jo.lock` is missing, `jo run` fetches packages automatically and creates it. Once the lock file exists, run `jo lock` whenever you change dependencies.
 

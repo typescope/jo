@@ -23,7 +23,9 @@ each branch and its generated factory function and pattern.
 union Color = Red | Green | Blue
 // desugars to:
 type Color = Red | Green | Blue
-object Red;  object Green;  object Blue
+object Red
+object Green
+object Blue
 ```
 
 **Branch with parameters** → class with parameters:

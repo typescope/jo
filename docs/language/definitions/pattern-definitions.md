@@ -19,13 +19,13 @@ match) uses `Partial[T]`.
 ## Basic Definitions
 
 ```jo
-pattern Positive: Int =
+pattern Positive: Partial[Int] =
   case x if x > 0
 
-pattern Even: Int =
+pattern Even: Partial[Int] =
   case x if x % 2 == 0
 
-pattern Empty[T]: List[T] =
+pattern Empty[T]: Partial[List[T]] =
   case []
 
 match n
@@ -46,10 +46,11 @@ pattern Student(s: String, sex: Bool, age: Int): Student =
   case std then s = std.name, sex = std.sex, age = std.age
 
 match student
-case Name(n) => println("Name: " + n)
 case Student(name, sex, age) =>
   println("Name: " + name + ", Sex: " + sex + ", Age: " + age)
 end
+
+if student is Name(n) then println("Name: " + n)
 ```
 
 ## Multiple Cases
@@ -72,13 +73,13 @@ case Size(n) => "Small list"
 Pattern definitions can be generic:
 
 ```jo
-pattern Head[T](x: T): List[T] =
+pattern Head[T](x: T): Partial[List[T]] =
   case [x, .._]
 
-pattern Tail[T](xs: List[T]): List[T] =
+pattern Tail[T](xs: List[T]): Partial[List[T]] =
   case [_, ..xs]
 
-pattern NonEmpty[T]: List[T] =
+pattern NonEmpty[T]: Partial[List[T]] =
   case [_, .._]
 ```
 
@@ -92,7 +93,7 @@ pattern (head: T) :: [T](tail: List[T]): Partial[List[T]] =
 
 match list
 case x :: rest => println(x)
-case [] => println("empty")
+case _ => println("empty")
 ```
 
 ## Irrefutable and Partial
@@ -101,15 +102,15 @@ An **irrefutable** pattern always matches its input type. A **partial** pattern 
 fail, declared with `Partial[T]`:
 
 ```jo
-// Irrefutable — always matches
+// Irrefutable: always matches
 pattern Name(name: String): Student =
   case s then name = s.name
 
-// Partial — only matches positive numbers
+// Partial: only matches positive numbers
 pattern Positive: Partial[Int] =
   case x if x > 0
 
-// Partial — only matches non-empty lists
+// Partial: only matches non-empty lists
 pattern Head[T](x: T): Partial[List[T]] =
   case [x, .._]
 ```
@@ -119,12 +120,12 @@ pattern Head[T](x: T): Partial[List[T]] =
 Each parameter must be definitely bound in **every** case:
 
 ```jo
-// ✓ OK - x bound in all cases
+// ok: x bound in all cases
 pattern Value[T](x: T): Option[T] =
   case Some(x)
   case None then x = defaultValue()
 
-// ❌ Error - x not bound in the None case
+// error: the parameter x is not bound in the None case
 pattern Invalid(x: Int): Option[Int] =
   case Some(x)
   case None

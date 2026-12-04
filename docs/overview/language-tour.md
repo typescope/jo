@@ -17,7 +17,7 @@ Output:
 Hello, Jo!
 ```
 
-## Variable
+## Variables
 
 `val` declares an immutable binding. `var` declares a mutable one. Types are inferred when not annotated.
 
@@ -31,9 +31,9 @@ println count           // 1
 
 See [Value Definitions](../language/definitions/value-definitions.md).
 
-## Function
+## Functions
 
-Function is defined with `def`. Return types are inferred when omitted. Generic type variant functions use `[T]` type annotation.
+Functions are defined with `def`. Return types are inferred when omitted. Generic functions declare type parameters in brackets, as in `[T]`.
 
 ```jo
 def add(x: Int, y: Int): Int = x + y
@@ -62,7 +62,7 @@ connect:                                           // colon call, indented
 
 See [Function Definitions](../language/definitions/function-definitions.md) and [Applications](../language/expressions/applications.md).
 
-## Lambda
+## Lambdas
 
 Lambdas are anonymous functions that can be assigned to values or passed as arguments.
 
@@ -87,7 +87,7 @@ isEven.test(4)   // true
 
 See [Lambdas](../language/expressions/lambdas.md).
 
-## Regular Expression
+## Regular Expressions
 
 Regex literals use backtick syntax.
 
@@ -146,9 +146,9 @@ def doubled(s: String): Result[Int, String] =
 
 See [Control Flow](../language/expressions/control-flow.md) and [Rescue Expression](../language/expressions/rescue-expression.md).
 
-## Collection
+## Collections
 
-Jo has built-in immutable list, map, and set. Mutable ones are grouped under `mutable` namespace. Lists support splicing with `..`.
+Lists, maps, and sets are built in and immutable. Their mutable counterparts live in the `mutable` namespace. Lists support splicing with `..`.
 
 ```jo
 val nums = [1, 2, 3]
@@ -157,11 +157,11 @@ val more = [0, ..nums, 4]               // [0, 1, 2, 3, 4]
 val scores = Map("alice" ~ 95, "bob" ~ 87)
 val tags   = Set("fast", "safe")
 
-val m: mutable.Map[String, Int] = mutable.Map() // Empty mutable map
+val m: mutable.Map[String, Int] = mutable.Map() // empty mutable map
 m["x"] = 10
 ```
 
-## Union Type
+## Union Types
 
 `union` defines a type with multiple variants. Each variant can carry data.
 
@@ -184,7 +184,7 @@ See [Union Definitions](../language/definitions/union-definition.md).
 
 ## Pattern Matching
 
-`match` dispatches on a union type. The compiler rejects non-exhaustive matches — every variant must be handled.
+`match` dispatches on a union type. The compiler warns when a match is not exhaustive and names the variant that is not handled.
 
 ```jo
 def area(shape: Shape): Float =
@@ -209,7 +209,7 @@ while list is [head, ..tail] do
 
 See [Pattern Forms](../language/patterns/pattern-forms.md).
 
-## Class
+## Classes
 
 Classes can have class parameters or an explicit constructor method. For a class with class parameters, Jo automatically generates a factory function and a pattern from those parameters.
 
@@ -217,24 +217,24 @@ Classes can have class parameters or an explicit constructor method. For a class
 class Point(x: Int, y: Int)             // class parameters
 
 class Counter
-  var count: Int = 0
+  var count: Int
 
-  def Counter(v: Int): Counter =        // explicit constructor
-    this.count = v
+  def Counter(start: Int): Counter =    // explicit constructor
+    this.count = start
 
   def increment(): Unit = count = count + 1
   def value: Int = count
 end
 
 val p = Point(3, 4)
-val c = new Counter
+val c = new Counter(0)
 c.increment()
 println c.value                          // 1
 ```
 
 See [Class Definitions](../language/definitions/class-definitions.md).
 
-## Interface and View
+## Interfaces and Views
 
 `interface` defines a contract. A class conforms to it by declaring `view`. The compiler checks conformance at compile time.
 
@@ -263,7 +263,7 @@ end
 
 See [Interface Definitions](../language/definitions/interface-definitions.md).
 
-## Context Parameter
+## Context Parameters
 
 `param` declares a context parameter — a value threaded implicitly through the call stack without explicit argument passing. `with ... in` overrides it for a scoped block.
 
@@ -294,12 +294,12 @@ Colors
 
 See [Context Parameters](../language/definitions/context-parameters.md).
 
-## Capability
+## Capabilities
 
-`receives` declares what capabilities a function requires. `receives none` means the function is provably pure — the compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
+`receives` declares what capabilities a function requires. `receives none` means the function takes no capabilities from its caller. It can reach the outside world only through what is passed to it as ordinary arguments. The compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
 
 ```jo
-// Pure: the compiler rejects any IO or side effect inside
+// Takes no capabilities from its caller: println here is a compile error
 def double(x: Int): Int receives none = x * 2
 
 // Needs stdout — nothing else
@@ -316,7 +316,8 @@ def main receives IO.stdout =
 
 ## What's Next?
 
-- [Capability-Based Programming](capabilities.md) - Deep dive into Jo's security model
+- [Compile-Time Sandboxing](capabilities.md) - How Jo's security model works
 - [Pattern-Oriented Programming](../guides/patterns.md) - Advanced pattern features
 - [Cheat Sheet](cheat-sheet.md) - Quick reference for Jo syntax
-- [Get Started](../usage/getting-started.md) - Install Jo and run your first program
+- [Install](../usage/install.md) - Install the `jo` command
+- [Getting Started](../usage/getting-started.md) - Create and run your first program

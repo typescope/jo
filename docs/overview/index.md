@@ -1,10 +1,14 @@
-# Jo Secure Programming Language
+---
+title: Overview
+---
 
-Jo is a statically-typed language that enables [**compile-time sandboxing**](capabilities.md). Every side effect — IO, system access, network, filesystem — is denied by default. Code can only touch what it has been explicitly granted, and the compiler proves it before the program runs.
+# The Jo Programming Language
 
-Jo compiles to Ruby and Python. It is possible to call Ruby/Python functions from trusted Jo code directly (See [interoperability](../guides/python-interoperability.md)).
+Jo is a statically typed language that enables [**compile-time sandboxing**](capabilities.md). Every side effect — IO, system access, network, filesystem — is denied by default. Code can only touch what it has been explicitly granted, and the compiler checks it before the program runs.
 
-::: warning JavaScript backend is Experimental
+Jo compiles to Python and Ruby. It is possible to call Python/Ruby functions from trusted Jo code directly (see [interoperability](../guides/python-interoperability.md)).
+
+::: warning JavaScript backend is experimental
 
 The JavaScript backend is currently experimental. It is only supported via raw compiler commands, not by the build tool.
 
@@ -22,7 +26,7 @@ Jo moves the sandbox into the type system, so the boundary is checked before the
 
 - **Authority confinement** — Restrict untrusted code to exactly the granted permissions it needs, at any granularity.
 - **Fine-grained control** — Scope permissions precisely: a specific directory, a single API request, or rows belonging to one user.
-- **Auditable by design** — Security boundaries are visible in interface and type system, not hidden in runtime configuration.
+- **Auditable by design** — Security boundaries are visible in interfaces and types, not hidden in runtime configuration.
 
 ## Design Philosophy
 
@@ -35,7 +39,8 @@ short, to make secure programming a joy.
 ## Project Status
 
 Jo is early-stage software, but it is already substantial: the compiler has an
-extensive test suite, is ready for serious experimentation.
+extensive test suite, and the core capability model is ready for serious
+experimentation.
 
 We encourage security-focused teams to evaluate Jo for new projects,
 prototypes, internal tools, and constrained production use cases where existing
@@ -45,7 +50,7 @@ the language and tooling to evolve.
 
 ## For Secure AI
 
-Building systems that run AI-generated code? Jo's capability model lets you constrain what AI agents can access — at the type level, before anything runs. See [Capability-Based Programming](capabilities.md) for details.
+Building systems that run AI-generated code? Jo's capability model lets you constrain what AI agents can access — at the type level, before anything runs. See [Compile-Time Sandboxing](capabilities.md) for details.
 
 For a concrete example, see the [data-query agent
 demo](https://github.com/typescope/jo/tree/main/demos/data-query-agent), which
@@ -61,13 +66,14 @@ Jo's capability model is grounded in [λCC](https://github.com/typescope/context
 We welcome feedback from language designers, security engineers, compiler
 engineers, and developers building agentic systems. For concrete bugs or issues,
 open an issue on [GitHub](https://github.com/typescope/jo). For general
-discussion, use [Github discussions](https://github.com/typescope/jo/discussions). Security reports
+discussion, use [GitHub Discussions](https://github.com/typescope/jo/discussions). Security reports
 should follow the process in the repository's
 [SECURITY.md](https://github.com/typescope/jo/blob/main/SECURITY.md).
 
 ## Learn More
 
 - [Language Tour](language-tour.md) - See Jo's features in action
-- [Capability-Based Programming](capabilities.md) - Deep dive into Jo's security model
-- [Pattern-Oriented Programming](../guides/patterns.md) - Master Jo's powerful pattern system
-- [Get Started](../usage/getting-started.md) - Install Jo and run your first program
+- [Compile-Time Sandboxing](capabilities.md) - How Jo's security model works
+- [Pattern-Oriented Programming](../guides/patterns.md) - Jo's pattern system
+- [Install](../usage/install.md) - Install the `jo` command
+- [Getting Started](../usage/getting-started.md) - Create and run your first program

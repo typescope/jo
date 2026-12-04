@@ -59,7 +59,7 @@ Defining reusable, named patterns with parameters.
 | `is` expression | `if x is Some(n) then n else 0` |
 | Pattern value definition | `val Point(x, y) = getPoint()` |
 | `for` loop | `for Some(x) in list do println(x)` |
-| Pattern definition body | `pattern Positive: Int =` / `  case n if n > 0` |
+| Pattern definition body | `pattern Positive: Partial[Int] =` / `  case n if n > 0` |
 
 ## See Also
 

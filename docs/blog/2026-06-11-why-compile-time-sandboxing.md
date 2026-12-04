@@ -74,7 +74,7 @@ Function parameters (capabilities) are the only door to the outside world.
     </div>
     <div class="sbx-cell sbx-ct">
       <div class="sbx-item"><span class="sbx-ico sbx-yes">✓</span> Aware of business logic</div>
-      <div class="sbx-desc">Rules like "read only this user's rows" or "only these 5 narrowed REST APIs" are typed capabilities the compiler enforces.</div>
+      <div class="sbx-desc">Rules like "read only this user's rows" or "only these 2 narrowed REST APIs" are typed capabilities the compiler enforces.</div>
     </div>
   </div>
   <div class="sbx-row">
@@ -102,8 +102,8 @@ Function parameters (capabilities) are the only door to the outside world.
 A runtime sandbox speaks the operating system's language: processes, files, sockets.
 The rules worth enforcing need to be written
 in the application's language — which rows, which endpoints, which
-user's data — and a boundary can only enforce what it can express. Types are
-the only boundary that operates at the application level.
+user's data — and a boundary can only enforce what it can express. Types put
+the boundary at the application level.
 
 ## Compile-Time Sandboxing, Applied to AI
 
@@ -205,7 +205,7 @@ Jo implements compile-time sandboxing through a hard separation between
 trusted and confined compilation worlds — see the [Two-World
 Architecture](../security/two-worlds.md). The capability mechanics —
 context parameters, `receives` clauses, and authority attenuation — are
-described in [Secure Language Design](../security/language-design.md), and
+described in [Language Design](../security/language-design.md), and
 are grounded in the model of [contextual
 capabilities](https://github.com/typescope/contextual-capability).
 

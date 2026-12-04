@@ -51,9 +51,10 @@ A precedence expression is an expression where all infix operators are **precede
 Jo intentionally minimizes the precedence levels while preserving the most
 common conventions in math and programming.
 
-This aligns Jo's philosophy of reducing cognitive load and encouraging
+This aligns with Jo's philosophy of reducing cognitive load and encouraging
 explicitness and semantic lucidity.
 :::
+
 **Specification**: All other operators are **non-precedence operators** and cannot appear as infix operators in precedence expressions.
 
 **Associativity and Fixity**:
@@ -77,18 +78,20 @@ Due to their regularity and stable syntactic traits, prefix operators are
 recognized and bound during syntactic parsing.
 Therefore, the semantic phase does not need to handle them.
 :::
-::: info Design Philosophy
+
+::: info Design philosophy
 Precedence and associativity are useful mathematical and programming conventions. However, custom operators with arbitrary precedence and associativity will undermine the convention and greatly harm readability of code.
 
 Therefore, Jo respects and protects that convention by defending against custom operators with arbitrary precedence and associativity. When in doubt, programmers can always make the code structure more clear and readable.
 :::
+
 ::: info Precedence of bitwise operators
 
 It is intentional that we treat all bitwise operators the same precedence
 as "*, /, %". The rationale is to reduce cognitive load with fewer
 precedence levels:
 
-- There are no strong convention here as most languages treat them
+- There is no strong convention here as most languages treat them
   differently. For example, C/Ruby/Scala treats "&, ^, |" lower than
   "+, -", but Swift/Go treats "&" as "*, /" and "^, |" as "+, -".
 
@@ -102,6 +105,7 @@ operators such that they need to be wrapped in parenthesis when mixed with
 precedence operators for clarity. However, the design would remove the
 convenience of writing "a & b > 0".
 :::
+
 ### No Mixing Rule
 
 When at least one infix operator in an expression is a precedence operator, then ALL infix operators in that expression MUST be precedence operators.
@@ -109,15 +113,17 @@ When at least one infix operator in an expression is a precedence operator, then
 **Rationale**: Mixing precedence and non-precedence infix operators creates code that is difficult to read and understand. The compiler rejects such expressions to enforce clarity.
 
 **Example**:
+
 ```jo
-list ++ xs * 2    // ERROR: Cannot mix ++ (non-precedence) with * (precedence)
+// error: cannot mix ++ (non-precedence) with * (precedence)
+list ++ xs * 2
 
 // Must use explicit parentheses to clarify intent:
-(list ++ xs) * 2  // OK: Apply * to the result of ++
-list ++ (xs * 2)  // OK: Append doubled xs to list
+(list ++ xs) * 2  // ok: apply * to the result of ++
+list ++ (xs * 2)  // ok: append doubled xs to list
 
 // Prefix operators are allowed in precedence expressions:
-!flag && x < 10   // OK: prefix ! binds tightly, parses as (!flag) && (x < 10)
+!flag && x < 10   // ok: parses as (!flag) && (x < 10)
 ```
 
 ### Examples
@@ -164,8 +170,8 @@ Operator expressions are parsed strictly left-to-right without any precedence ru
 
 **Operators in types (left-to-right, no precedence)**:
 ```jo
+// Unlike in terms, where * has higher precedence than +
 A + B * C       // Parsed as: (A + B) * C
-                // Note: Different from terms where * has higher precedence than +
 ```
 
 **Operators in patterns (left-to-right, no precedence)**:
@@ -178,8 +184,8 @@ A + B * C       // Parsed as: (A + B) * C
 list ++ other ++ third   // Parsed as: (list ++ other) ++ third
 
 // Prefix operators can be used freely:
-!flag ++ ~mask           // OK
-+x ++ y                 // OK: prefix + does not force precedence classification
+!flag ++ ~mask           // ok
++x ++ y                  // ok: a prefix + does not force precedence
 ```
 
 ## Shape Expressions
@@ -192,7 +198,7 @@ A shape expression is an expression where NO word is an operator.
 
 ### Binding Structure
 
-**Definition**: The binding structure of a binder (function, type constructor, or pattern predicate) is characterized by two parameters:
+**Definition**: The binding structure of a binder (function or pattern predicate) is characterized by two parameters:
 
 - **preParamCount** ∈ ℕ: Number of arguments consumed from the left (before the binder)
 - **postParamCount** ∈ ℕ: Number of arguments consumed from the right (after the binder)
@@ -213,9 +219,6 @@ Shape expressions are parsed using a stack-based algorithm:
 ### Examples
 
 ```jo
-// Type expression: List takes 1 post-argument
-List Int String    // Error: List only takes 1 argument
-
 // Pattern expression
 Some (Cons head tail)    // Some takes 1 post-argument
 

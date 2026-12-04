@@ -40,9 +40,15 @@ type Option[T] = (Some[T] | None) :+ [Option.isEmpty, Option.getOrElse]
 
 section Option
   def [T](it: Some[T] | None) isEmpty: Bool =
-    match this
+    match it
       case Some(_) => false
       case None => true
+    end
+
+  def [T](it: Some[T] | None) getOrElse(default: T): T =
+    match it
+      case Some(v) => v
+      case None => default
     end
 end
 ```
@@ -53,10 +59,10 @@ When an extension method has the same name as a member of the base type, the com
 produces a warning. Append `!` to the method reference to suppress it:
 
 ```jo
-// Warning: .show shadows a member of Box[T]
+// warning: Extension method .show shadows a member of the base type
 type ExtBox[T] = Box[T] :+ [BoxOps.show]
 
-// OK: override intentional
+// ok: the override is intentional
 type ExtBox[T] = Box[T] :+ [BoxOps.show!]
 ```
 
@@ -81,8 +87,8 @@ An extension type `T :+ [m1, ...]` is equivalent to `T` for all purposes **excep
 type Option[T] = (Some[T] | None) :+ [OptionOps.isEmpty, OptionOps.getOrElse]
 
 // Subtyping works as for the base union type
-val a: Option[Int] = Some(42)    // OK: Some[Int] <: Option[Int]
-val b: Option[Int] = None        // OK: None <: Option[Int]
+val a: Option[Int] = Some(42)    // ok: Some[Int] <: Option[Int]
+val b: Option[Int] = None        // ok: None <: Option[Int]
 
 // Pattern matching works as for the base union type
 match a
@@ -92,7 +98,7 @@ end
 
 // Extension type is interchangeable with its base type
 def foo(x: Some[Int] | None): Unit = ...
-foo(a)  // OK: Option[Int] is equivalent to Some[Int] | None
+foo(a)  // ok: Option[Int] is equivalent to Some[Int] | None
 ```
 
 Extension types do not introduce new runtime representations. At runtime, an extension type value is indistinguishable from a value of the base type.
@@ -114,10 +120,10 @@ opt.getOrElse(0)  // Step 1: Found in method list → use extension method
 
 For union types (the primary use case), step 2 never succeeds because union types have no members. The extension methods are the only available members.
 
-Extension methods can call other extension methods through the `it` parameter, because `it` has the extension type:
+Extension methods can call other extension methods through `this`, because `this` has the extension type:
 
 ```jo
-extension OptionOps[T] for Option[T]
+extension OptionOps[T] for Some[T] | None
   def isEmpty: Bool = this is None
 
   def isDefined: Bool = ! this.isEmpty  // Calls isEmpty through extension
@@ -129,7 +135,7 @@ end
 Extension methods participate in duck type member adapters, enabling union types to work with adaptation:
 
 ```jo
-extension Option[T] for Option[T]
+extension Option[T] for Some[T] | None
   def toString(auto print: T => String with [[T].toString]): String =
     match this
       case Some(v) => "Some(" + print(v) + ")"
@@ -147,14 +153,14 @@ Auto parameter member candidates (e.g., `[T].toString`) can resolve to extension
 
 ```jo
 extension StringOrInt for String | Int
-  @shadow def toString: String =
+  def toString: String =
     match this
       case s: String => s
       case x: Int => x.toString
 
 class Box[T](value: T)
   def toString(auto show: Show[T] with [[T].toString]): String =
-    "Box(" + show(value) + ")"
+    "Box(" + show.show(value) + ")"
 end
 
 val box: Box[StringOrInt] = Box(10)

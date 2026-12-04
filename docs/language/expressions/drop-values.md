@@ -1,6 +1,6 @@
 # Dropping Values
 
-An expression produces a value, It is a common programming mistake to silently
+An expression produces a value. It is a common programming mistake to silently
 drop a value. The compiler warns if a non-Unit value is silently dropped:
 
 ```jo
@@ -28,12 +28,12 @@ class AgentBuilder
 end
 
 // statement style
-builder.maxTokens(200)    // OK, marked as @discardableResult
+builder.maxTokens(200)    // ok: marked as @discardableResult
 builder.model("gpt-5.6")
 val agent = builder.build
 
 // chaining style
-val agent= builder
+val agent = builder
   .maxTokens(200)
   .model("gpt-5.6")
   .build

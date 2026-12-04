@@ -1,23 +1,23 @@
 # Pattern-Oriented Programming
 
-Jo elevates pattern matching from a simple control structure to a core programming paradigm.
+In Jo a pattern can be defined once, given a name, combined with other patterns and used wherever a value is tested, not only inside `match`.
 
 ## Why Patterns Matter
 
-Traditional pattern matching in functional languages is powerful but limited: patterns are syntactic constructs tied to `match` expressions. Jo breaks this limitation by making patterns first-class citizens:
+In many functional languages a pattern is syntax tied to a `match` expression and cannot be named or reused. Jo patterns are:
 
 - **Reusable** - Define patterns once, use them everywhere
 - **Composable** - Combine patterns with `&` (and), `|` (or), and `!` (not)
 - **Expressive** - Sequence patterns match variable-length data with guards
 
-This enables a declarative style where complex conditions become clear, readable patterns.
+A complex condition can then be written as a named pattern and read by its name.
 
 ## Pattern Definitions
 
-Define reusable pattern predicates that encapsulate matching logic:
+A pattern definition gives a name to matching logic so that it can be reused:
 
 ```jo
-pattern Positive: Partial[Int] = case x if x > 0 // (1)!
+pattern Positive: Partial[Int] = case x if x > 0 // (1)
 pattern Even: Partial[Int] = case x if x % 2 == 0
 
 match n
@@ -25,21 +25,21 @@ match n
   case Even => "even"
   case _ => "other"
 
-if n is Positive then println "n is positive" // (2)!
+if n is Positive then println "n is positive" // (2)
 ```
 
 1. `Partial[Int]` - a pattern that may not match all `Int` values (a partial function)
 2. `is` tests if a value matches a pattern, with flow typing for bound variables
 
-Pattern predicates can also extract values through parameters:
+Pattern definitions can also extract values through parameters:
 
 ```jo
-pattern Name(name: String): Student = // (1)!
-  case s then name = s.name // (2)!
+pattern Name(name: String): Student = // (1)
+  case s then name = s.name // (2)
 
 pattern Len(n: Int): List[Int] =
   case [] then n = 0
-  case [_, ..xs] if xs is Len(acc) then n = 1 + acc // (3)!
+  case [_, ..xs] if xs is Len(acc) then n = 1 + acc // (3)
 
 match student case Name(n) => println "Name: \{n}"
 match myList case Len(size) => println "Size: \{size}"
@@ -51,7 +51,7 @@ match myList case Len(size) => println "Size: \{size}"
 
 ## Pattern Composition
 
-Patterns compose naturally with logical operators, enabling expressive conditions:
+Patterns combine with the operators `&`, `|` and `!`:
 
 ```jo
 pattern Positive: Partial[Int] = case x if x > 0
@@ -70,7 +70,7 @@ classify(-2)  // => "non-positive even"
 classify(-1)  // => "non-positive odd"
 ```
 
-Pattern operators follow intuitive semantics:
+The operators mean:
 
 - `p1 & p2` - Matches when both patterns match
 - `p1 | p2` - Matches when either pattern matches
@@ -78,7 +78,7 @@ Pattern operators follow intuitive semantics:
 
 ## Sequence Patterns
 
-Sequence patterns match lists and arrays with powerful features for handling variable-length data:
+Sequence patterns match lists and arrays, including data of variable length:
 
 ```jo
 match list
@@ -96,7 +96,7 @@ Match elements while a condition holds:
 pattern Positive: Partial[Int] = case x if x > 0
 
 match numbers
-  case [..positives while Positive, ..rest] => // (1)!
+  case [..positives while Positive, ..rest] => // (1)
     println "positives = \{positives}, rest = \{rest}"
 ```
 
@@ -106,7 +106,7 @@ For `[1, 2, 3, -1, 4]`, this binds `positives = [1, 2, 3]` and `rest = [-1, 4]`.
 
 ## Regex Patterns
 
-Regex patterns excel at text parsing:
+A regex literal can be used as a pattern, which suits text parsing:
 
 ```jo
 // dotall flag: . also matches newline
@@ -118,7 +118,7 @@ The named group `prog` in the regex pattern becomes a variable of the type `Stri
 
 ## The `is` Expression
 
-The `is` expression brings pattern matching into boolean contexts with flow typing - variables bound by the pattern become available in subsequent code:
+The `is` expression brings pattern matching into boolean contexts with flow typing: variables bound by the pattern become available in subsequent code:
 
 ```jo
 // Extract and validate in one expression
@@ -143,11 +143,11 @@ val isPositive = match x
   case Some(v) => v > 0
   case None => false
 
-// With is - concise and clear
+// With is - concise
 val isPositive = x is Some(v) && v > 0
 ```
 
-Combined with pattern definitions, `is` expressions become even more powerful:
+`is` also works with pattern definitions:
 
 ```jo
 pattern Positive(x: Int): Partial[Option[Int]] =
@@ -174,7 +174,7 @@ match list
 
 ## Further Reading
 
-- [Pattern Language Reference](../language/patterns/overview.md) - Complete pattern syntax
-- [Pattern Definitions](../language/definitions/pattern-definitions.md) - Defining reusable patterns
-- [Sequence Patterns](../language/patterns/sequence-patterns.md) - Matching variable-length data
-- [Is Expression](../language/expressions/is-expression.md) - Flow typing with patterns
+- [Pattern Language Reference](../language/patterns/overview.md): Complete pattern syntax
+- [Pattern Definitions](../language/definitions/pattern-definitions.md): Defining reusable patterns
+- [Sequence Patterns](../language/patterns/sequence-patterns.md): Matching variable-length data
+- [Is Expression](../language/expressions/is-expression.md): Flow typing with patterns

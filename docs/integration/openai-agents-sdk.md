@@ -194,7 +194,7 @@ the example API from your project root, run
 `jo compile --query docs.api.DB jo_tools/data/DatabaseAPI.jo`.
 
 For faster compiler startup, see the
-[native launcher instructions](../usage/install.md#pro-tip-native-launcher-for-faster-startup).
+[native launcher instructions](../usage/install.md#native-launcher-for-faster-startup).
 
 ## Run the standalone demo
 

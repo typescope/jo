@@ -1,8 +1,18 @@
 # Install
 
+This page installs the `jo` command, which contains the compiler and the project tool.
+
 ::: info
 Jo currently supports **Linux** and **macOS** only. Windows is not supported.
 :::
+
+## Prerequisites
+
+- `java` on your `PATH`. The compiler is distributed as a jar built for Java 17, so use Java 17 or later.
+- `curl` and `tar`, which the installer uses to download and unpack the release.
+- Python or Ruby to run the programs you compile, depending on the platform you target.
+
+## Install the compiler
 
 ```sh
 curl -sSf https://jo-lang.org/install.sh | sh
@@ -22,7 +32,7 @@ Verify the installation:
 jo --version
 ```
 
-## Pro tip: native launcher for faster startup
+## Native launcher for faster startup
 
 The default launcher runs `jo.jar` on the JVM, paying a cold-start cost on every call.
 Compiling the jar to a native binary makes startup near-instant.

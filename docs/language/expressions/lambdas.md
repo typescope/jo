@@ -1,8 +1,8 @@
 # Lambdas
 
-`(lambda_param_section | name) "=>" block`
-
 Lambdas are anonymous functions that can be passed as values.
+
+`(lambda_param_section | name) "=>" block`
 
 The single-`name` form and `lambda_param_section` (parenthesised parameter list with optional type annotations) are both supported.
 

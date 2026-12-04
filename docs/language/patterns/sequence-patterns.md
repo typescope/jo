@@ -135,18 +135,18 @@ end
 
 // Guarded: strict, follows the guard
 match [1, 2, 3, 4]
-case [.. while x > 0, 4] =>
+case [.. while (x if x > 0), 4] =>
   // ✗ Fails: guard matches all elements [1,2,3,4], nothing left for 4
 end
 
 match [1, 2, 3, 0]
-case [.. while x > 0, rest] =>
+case [.. while (x if x > 0), rest] =>
   // ✓ Matches: guard matches [1,2,3], stops at 0, rest = 0
   // Note: rest is an atom pattern matching single element 0
 end
 
 match [1, 2, 3, 0]
-case [.. while x > 0, 0] =>
+case [.. while (x if x > 0), 0] =>
   // ✓ Matches: guard matches [1,2,3], then 0 matches
 end
 ```
@@ -161,22 +161,22 @@ A repeat pattern (guarded or unguarded) is deterministic if one of the following
 
 1. **It is the last pattern** in the sequence
    ```jo
-   [x, y, ..]              // ✓ Deterministic
-   [x, ..xs]               // ✓ Deterministic
+   [x, y, ..]              // ok
+   [x, ..xs]               // ok
    ```
 
 2. **It is followed only by atom patterns** (no other repeats)
    ```jo
-   [.., x, y]              // ✓ Deterministic
-   [..xs, 1, 2, 3]         // ✓ Deterministic
-   [..xs, Some(y), z]      // ✓ Deterministic
+   [.., x, y]              // ok
+   [..xs, 1, 2, 3]         // ok
+   [..xs, Some(y), z]      // ok
    ```
 
 3. **It is explicitly guarded**
    ```jo
-   [.. while p, ..rest]            // ✓ Deterministic (both rules apply)
-   [..xs while x > 0, ..ys]        // ✓ Deterministic
-   [.. while even, .. while odd]   // ✓ Deterministic
+   [.. while p, ..rest]              // ok: both rules apply
+   [..xs while (x if x > 0), ..ys]   // ok
+   [.. while even, .. while odd]     // ok
    ```
 
 ### Invalid Patterns (Non-deterministic)
@@ -184,16 +184,16 @@ A repeat pattern (guarded or unguarded) is deterministic if one of the following
 Patterns that violate determinism are rejected:
 
 ```jo
-// ❌ Error: First repeat not deterministic
+// error: the first repeat is not deterministic
 // (not last, not only atoms follow, not guarded)
 case [.., ..] => ...
 case [..xs, ..ys] => ...
 case [..xs, y, ..zs] => ...
 
-// ❌ Error: First repeat not deterministic
+// error: the first repeat is not deterministic
 case [.., .. while p] => ...
 
-// ✓ OK: First repeat is guarded
+// ok: the first repeat is guarded
 case [.. while p, ..] => ...
 case [.. while p, ..xs] => ...
 case [.. while p, y, ..zs] => ...
@@ -211,7 +211,7 @@ When a pattern is deterministic, matching proceeds left-to-right:
 
 2. **Guarded repeat**: Match strictly according to the guard
    ```jo
-   [.. while x > 0, ..rest]  // Matches while x > 0, stops at first x <= 0
+   [.. while (x if x > 0), ..rest]  // stops at the first x <= 0
    ```
    The guard defines the boundary explicitly. If the guard consumes all elements, following patterns will fail to match.
 
@@ -250,7 +250,7 @@ Guarded repeat patterns can also bind the matched subsequence:
 
 ```jo
 match numbers
-case [..positives while x > 0, ..rest] =>
+case [..positives while (x if x > 0), ..rest] =>
   // positives: List[Int] - all leading positive numbers
   // rest: List[Int] - remaining numbers
   "Found " + positives.length + " positive numbers"
@@ -269,13 +269,16 @@ case [..matched while Some(x), ..rest] =>
 end
 
 match pairs
-case [..pairs while (a, b), singleton] =>
-  // pairs: List[(T1, T2)] - matched pairs
+case [..small while (a ~ b if a < 5), next] =>
+  // small: List[Int ~ Int] - the leading pairs whose first component is below 5
   // a, b: NOT available - only used during guard matching
-  // singleton: (T1, T2) - the next element
-  pairs.length
+  // next: Int ~ Int - the one element that follows
+  small.length
 end
 ```
+
+A guarded repeat takes every leading element its guard accepts and gives none back.
+A pattern that follows it matches only if the guard fails on that element. With the guard `(a ~ b)`, which accepts every pair, nothing would be left for `next`.
 
 ## See Also
 

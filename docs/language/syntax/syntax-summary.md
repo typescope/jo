@@ -70,15 +70,15 @@ See [Regular Expressions](../expressions/regular-expressions.md).
 The following words are reserved and cannot be used as identifiers:
 
 ```
-allow       annotation  auto        as          case
-break       class       continue    def         defer
-do          else
-end         extension   false       for
-if          import      in          interface   is
-like        match       namespace   new         object
-param       pattern     private     receives    return
-section     then        true        type        union
-val         var         view        while       with
+allow       annotation  as          auto        begin
+break       case        class       continue    def
+defer       do          else        end         extension
+false       for         if          import      in
+interface   is          match       namespace   new
+object      param       pattern     private     receives
+rescue      return      section     then        this
+true        type        union       val         var
+view        while       with
 ```
 
 Additionally,
@@ -175,10 +175,10 @@ simple_expr = words
 expr = simple_expr | inline_colon_call
 
 (* phrase: an expr, or a phrase-only statement. a block is a run of phrases   *)
-(* only a definition "=", "=>", and the keywords then/else/do/in open a block.  *)
-(* an assignment and a return take a single expr, never a multi-phrase block.    *)
+(* "=", "=>", and the keywords then/else/do/in open a block.                    *)
+(* a return takes a single expr, never a multi-phrase block.                     *)
 phrase = expr
-       | (name | select | bracket_apply) "=" expr           -- assign
+       | (name | select | bracket_apply) "=" block          -- assign
        | "return" [expr]
        | "break"
        | "continue"
@@ -254,7 +254,7 @@ sequence_item = pattern
 type = simple_type {"|" simple_type}                        -- union_type
      | simple_type ":-" "[" adapter_list "]"                -- duck_type
      | simple_type ":+" "[" method_ref_list "]"             -- extension_type
-     | simple_type {simple_type}                            -- expr_type
+     | simple_type operator simple_type {operator simple_type} -- infix_type
      | param_types "=>" type [receive_params]               -- lambda_type
 
 simple_type = atom_type
@@ -273,7 +273,7 @@ method_ref_list = method_ref {"," method_ref}
 method_ref = qualid ["!"]                                   -- "!" marks intentional shadowing
 
 param_types = simple_type | "()" | "(" type {"," type} ")"
-receive_params = "receives" qualid {"," qualid}
+receive_params = "receives" (qualid {"," qualid} | "none")
 
 (*================================ definitions ===============================*)
 

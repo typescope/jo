@@ -35,8 +35,8 @@ val os:   py.Dynamic = py.module("os")
 | `x[k]`          | `x[k]`              | `getDynamic(k)`              |
 | `x[k] = v`      | `x[k] = v`          | `setDynamic(k, v)`           |
 
-The Python backend recognize the method calls `selectDynamic/callDynamic/etc` on
-`py.Dynamic` and issue the corresponding Python code.
+The Python backend recognizes these method calls on `py.Dynamic` and emits the
+corresponding Python code.
 
 The member name must be a **string literal** and a valid Python member identifier. This is enforced at compile time.
 
@@ -108,7 +108,7 @@ val b: Bool   = v.asBool
 
 Each shortcut checks that the value has exactly the corresponding Python type and aborts with a descriptive error if it does not. `asInt`, `asLong`, and `asInteger` require Python `int` and reject Python `bool` values even though Python treats `bool` as a subclass of `int`. The generic `cast[T]` remains an unchecked reinterpretation for typed wrappers and other advanced uses.
 
-Python uses the same arbitrary-size `int` type for both Jo integer types. Callers must ensure that values passed to `asInt` are in [-2^31, 2^31 - 1], and values passed to `asLong` are in [-2^63, 2^63 - 1]. These accessors perform no range check or numeric conversion; values outside the target range have undefined behavior. Use `asLong` to receive Python integers beyond the signed 32-bit range.
+Python uses the same arbitrary-size `int` type for both Jo integer types. Callers must ensure that values passed to `asInt` are in [-2^31, 2^31 - 1], and values passed to `asLong` are in [-2^63, 2^63 - 1]. These accessors perform no range check or numeric conversion. Values outside the target range have undefined behavior. Use `asLong` to receive Python integers beyond the signed 32-bit range.
 
 Use `asString` when you know the value is already a Python `str`. Use `toString` (see below) when you want a human-readable representation of an arbitrary value.
 
@@ -132,7 +132,7 @@ Jo range described above.
 
 `py.float(value)` returns a Jo `Float`. `py.bool(value)` returns a Jo `Bool` using
 Python truthiness: `None`, numeric zero, empty strings, and empty containers are
-false; a nonempty string such as `"false"` is true.
+false. A nonempty string such as `"false"` is true.
 
 Python exceptions from conversions propagate and can be caught with `py.try`:
 
@@ -179,13 +179,13 @@ string.
 
 For example, `py.int(-7).floorDiv(2)` is `-4`, and `py.int(-7) % 2` is `1`.
 These follow Python's rules, which differ from Jo `Int` and `Long` division and
-remainder. Division or remainder by zero raises Python `ZeroDivisionError`;
-negative shift counts raise `ValueError`. True division and `.toFloat` can raise
+remainder. Division or remainder by zero raises Python `ZeroDivisionError`.
+Negative shift counts raise `ValueError`. True division and `.toFloat` can raise
 `OverflowError` for values too large to represent as a float. Catch these with
 `py.try`.
 
 `.asInt` and `.asLong` reinterpret the value within the signed ranges documented
-above; values outside those ranges have undefined behavior. `.toFloat` performs
+above. Values outside those ranges have undefined behavior. `.toFloat` performs
 Python float conversion, and `.toString` returns a decimal representation without
 a fixed-width limit.
 
@@ -205,7 +205,7 @@ println result                    // works directly
 
 ```jo
 val lst: py.List = py.list(1, 2, 3)
-py.dynamic(lst).reverse()           // reverse() not in py.List, call dynamically
+py.dynamic(lst).reverse()   // reverse() not in py.List, call dynamically
 ```
 
 ## Calling Conventions
@@ -236,15 +236,15 @@ For typed wrappers, use `@py.keyword("rename")` on the parameter type instead �
 When the arguments are known individually, pass them directly — no splicing needed:
 
 ```jo
-val subprocess: py.Dynamic = py.module("subprocess")
-subprocess.check_output("ls", "--verbose", "--output", "out.txt")
+val path: py.Dynamic = py.module("os").path
+path.join("usr", "local", "bin")   // "usr/local/bin"
 ```
 
 When the arguments are held in a list at runtime, use Jo's native splice syntax `..xs` to expand them as positional arguments:
 
 ```jo
-def run(cmd: String, args: List[String]): Unit =
-  subprocess.check_output(cmd, ..args)
+def join(root: String, parts: List[String]): String =
+  path.join(root, ..parts).asString
 ```
 
 ### Keyword arguments
@@ -262,7 +262,7 @@ f.open(encoding = "utf-8", errors = "strict")
 `py.none` is Python's `None` value. Test for it with `py.isNone` or the `isNone` method on `py.Dynamic`:
 
 ```jo
-val result: py.Dynamic = mapping["missing_key"]
+val result: py.Dynamic = mapping.get("missing_key")
 
 if result.isNone then
   println "not found"
@@ -273,7 +273,8 @@ else
 `py.isIdentical(a, b)` maps to Python's `is` operator — identity comparison, not equality:
 
 ```jo
-if py.isIdentical(result, py.none) then ...   // equivalent to result is None in Python
+// Equivalent to `result is None` in Python
+if py.isIdentical(result, py.none) then ...
 ```
 
 `py.isInstance(obj, cls)` maps to Python's `isinstance`:
@@ -336,7 +337,7 @@ val size: Int  = d.size
 
 val keys:   py.Dynamic = d.keys()
 val values: py.Dynamic = d.values()
-val items:  py.Dynamic = d.items()
+val items:  py.Dynamic = py.dynamic(d).items()   // items() not in py.Dict
 
 d.update(py.dict("a" ~ 1))
 val copy: py.Dict = d.copy()
@@ -349,10 +350,14 @@ d.clear()
 `py.try` wraps an expression in a Python `try/except` block and returns `Ok(result)` on success or `Err(error)` on a Python exception:
 
 ```jo
-match py.try(py.module("numpy"))
-  case Ok(np)  => println "numpy available"
-  case Err(e)  => println("numpy not found: " + e.message)
+match py.try(py.open("settings.ini"))
+  case Ok(f)  => f.close()
+  case Err(e) => println("cannot open: " + e.message)
 ```
+
+`py.try` cannot guard a missing module. The backend emits one `import` statement at the
+top of the generated file for each `py.module` call, so a failed import stops the program
+before any Jo code runs.
 
 `py.Error` exposes three fields:
 
@@ -375,35 +380,34 @@ match py.try(py.module("json").loads("[bad"))
 
 ## Iteration
 
-Use `py.iter(obj)` to obtain a typed iterator. Call `.next()` to advance it — `py.none` is the default sentinel, so `item.isNone` detects exhaustion:
+`py.iter(obj)` wraps any Python iterable as a Jo `Iterator[py.Dynamic]`, so it works in
+a `for` loop:
 
 ```jo
-val it: py.Iter = py.iter(collection)
-var item = it.next()
-while !item.isNone do
-  // ... use item ...
-  item = it.next()
-end
-```
-
-`py.next(it)` is the equivalent top-level form, useful when working with a raw `py.Dynamic` iterator:
-
-```jo
-val it: py.Dynamic = py.module("os").scandir(".")
-var entry = py.next(it)
-while !entry.isNone do
+for entry in py.iter(py.module("os").scandir(".")) do
   println(entry.name)
-  entry = py.next(it)
+```
+
+`py.List` and `py.Dict` define `iterator` and can be used in `for` directly. A `py.Dict`
+yields key and value pairs:
+
+```jo
+for x in py.list(1, 2, 3) do println x
+for k ~ v in py.dict("a" ~ 1, "b" ~ 2) do println "\{k} = \{v}"
+```
+
+The iterator can also be driven by hand with `hasNext` and `next`:
+
+```jo
+val it = py.iter(collection)
+while it.hasNext do
+  val item = it.next
+  // ... use item ...
 end
 ```
 
-Both default to `py.none` as the sentinel. Pass an explicit value when `None` could be a legitimate item in the sequence:
-
-```jo
-val sentinel = py.list()
-var item = it.next(sentinel)
-while !py.isIdentical(item, sentinel) do ...
-```
+The iterator detects exhaustion with a private sentinel object, so `None` can be a
+legitimate item in the sequence.
 
 ## File I/O
 
@@ -411,9 +415,9 @@ while !py.isIdentical(item, sentinel) do ...
 
 ```jo
 // Writing
-val f = py.open("output.txt", "w")
-f.write("hello\n")
-f.close()
+val out = py.open("output.txt", "w")
+out.write("hello\n")
+out.close()
 
 // Reading with system encoding
 val f = py.open("data.txt")
@@ -421,9 +425,9 @@ val content: String = f.read().asString
 f.close()
 
 // Reading with explicit encoding
-val f = py.open("data.txt", "r", "utf-8")
-val content: String = f.read().asString
-f.close()
+val g = py.open("data.txt", "r", "utf-8")
+val text: String = g.read().asString
+g.close()
 ```
 
 ## Debugging
@@ -506,9 +510,9 @@ interface Path
   def write_text(data: String, encoding: Any @py.keyword): Int
 end
 
-// Both call styles work correctly:
-path.write_text(data, encoding = "utf-8")   // named      → write_text(data, encoding="utf-8")
-path.write_text(data, "utf-8")              // positional → write_text(data, encoding="utf-8")
+// Both call styles emit: path.write_text(data, encoding="utf-8")
+path.write_text(data, encoding = "utf-8")   // named
+path.write_text(data, "utf-8")              // positional
 ```
 
 When the keyword-only parameter has a sensible default, declare it on the Jo side. The backend forwards the synthesized default as a keyword argument too:
@@ -531,8 +535,11 @@ interface TextIOWrapper
   def writeLine(value: Any, suffix: String @py.keyword("end") = "\n"): Unit
 end
 
-wrapper.writeLine("hello")             // emits: wrapper.writeLine("hello", end="\n")
-wrapper.writeLine("hello", suffix = "") // emits: wrapper.writeLine("hello", end="")
+// emits: wrapper.writeLine("hello", end="\n")
+wrapper.writeLine("hello")
+
+// emits: wrapper.writeLine("hello", end="")
+wrapper.writeLine("hello", suffix = "")
 ```
 
 **Positional-only parameters.** Some Python methods reject keyword arguments entirely (e.g. `list.pop()`). Annotate the parameter type with `@py.positional` so the Python backend strips any named-argument key and always forwards the value positionally:
@@ -540,7 +547,8 @@ wrapper.writeLine("hello", suffix = "") // emits: wrapper.writeLine("hello", end
 ```jo
 @py.interop
 interface MyList
-  def pop(i: Int @py.positional = -1): py.Dynamic   // emits: lst.pop(-1), never lst.pop(i=-1)
+  // emits: lst.pop(-1), never lst.pop(i=-1)
+  def pop(i: Int @py.positional = -1): py.Dynamic
 end
 ```
 
@@ -580,7 +588,7 @@ end
 section subprocess
   def run(args: ..String): CompletedProcess =
     subprocessModule.run(
-      py.list(args),
+      py.list(..args),
       capture_output = true,
       text = true
     ).cast[CompletedProcess]
@@ -589,9 +597,8 @@ end
 
 User code then uses it as follows:
 
-```
-// Usage:
-val proc = subprocess.run(py.list("git", "log", "--oneline"))
+```jo
+val proc = subprocess.run("git", "log", "--oneline")
 println(proc.stdout)
 println(proc.returncode)
 ```
@@ -645,8 +652,11 @@ interface BuiltinsMod
   def print(args: ..Mixed[Any]): Unit
 end
 
-bm.print("hello", "world", sep = "|")  // emits: print("hello", "world", sep="|")
-bm.print(..words)                       // emits: print(*words)
+// emits: print("hello", "world", sep="|")
+bm.print("hello", "world", sep = "|")
+
+// emits: print(*words)
+bm.print(..words)
 ```
 
 **`..Named[T]` — keyword-only.** Use when the Python function accepts only `**kwargs`. Import `jo.compile.Named` to use this type:

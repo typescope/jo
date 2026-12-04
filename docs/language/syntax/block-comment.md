@@ -7,7 +7,7 @@ Block comments are delimited by `//[` and `//]`:
   !
   ! `n` must not be negative.
 //]
-def fact(n: Int) = if n == 0 then 1 else n * fact(n - 1)
+def fact(n: Int): Int = if n == 0 then 1 else n * fact(n - 1)
 ```
 
 It's Jo's convention to use `!` for document comments.

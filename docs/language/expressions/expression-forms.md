@@ -38,17 +38,17 @@ Expressions are sequences of one or more words, plus a few extended forms:
 
 | Form | Example |
 |---|---|
-| Word sequence | `add 1 2`, `List.map f xs` |
+| Word sequence | `add 1 2`, `println "hello"` |
 | Lambda | `x => x + 1`, `(x, y) => x + y` |
 | If expression | `if x > 0 then "pos" else "neg"` |
 | Inline colon call | `println: "hello"`, `send: to, subject` |
 | Indented colon call | `send:`<br>&nbsp;&nbsp;`to = "alice"`<br>&nbsp;&nbsp;`subject = "Hi"` |
-| Dot chain | `[1,2,3]`<br>&nbsp;&nbsp;`.exclude(x => x % 2 == 0)`<br>&nbsp;&nbsp;`.materialize` |
+| Dot chain | `[1,2,3]`<br>&nbsp;&nbsp;`.exclude(x => x % 2 == 0)`<br>&nbsp;&nbsp;`.map(x => x * 10)` |
 | Match | `match x`<br>`case Some(n) => n`<br>`case None => 0` |
 | Rescue | `opt rescue None => "default"` |
 | Allow / with | `allow IO in ...`, `with logger = f in ...` |
 
-Every one of these forms may appear in essentially any position — a call argument, a list element, a condition, or a block phrase. The single exception is the **inline colon call**, whose arguments are separated by commas on the `:` line. It may not appear directly inside a comma-separated list, because its commas would merge with the list's own (`f(foo: 1, 2)` is ambiguous). Parenthesize it — `f((foo: 1, 2))` — or use the indented colon form, whose arguments carry no comma. See [One restriction: commas do not nest](overview.md#one-restriction-commas-do-not-nest).
+Every one of these forms may appear in essentially any position — a call argument, a list element, a condition, or a block phrase. The single exception is the **inline colon call**, whose arguments are separated by commas on the `:` line. It may not appear directly inside a comma-separated list, because its commas would merge with the list's own (`f(foo: 1, 2)` is ambiguous). To pass one as an argument, parenthesize it and write it after the function with a space: `f (foo: 1, 2)`. The indented colon form, whose arguments carry no comma, also works. See [Restrictions](applications.md#restrictions).
 
 See [Applications](applications.md) for colon call and dot chain syntax, [Control Flow](control-flow.md) for `if`, `match`, and `rescue`, [Lambdas](lambdas.md) for lambda syntax.
 
@@ -97,11 +97,11 @@ A phrase is anything that can appear in a block. Every expression is a valid phr
 | For loop | `for x in xs do ...` |
 | Value definition | `val x = 10`, `var count = 0` |
 | Auto definition | `auto eq: Eq[Int] = (x, y) => x == y` |
-| Pattern definition | `pattern Even = case x if x % 2 == 0` |
+| Pattern definition | `pattern Even: Partial[Int] = case x if x % 2 == 0` |
 | Function definition | `def f(x: Int): Int = x + 1` |
 
 See [Phrases](phrases.md) and [Control Flow](control-flow.md).
 
 ## Blocks
 
-A block is a vertically aligned sequence of phrases, introduced by a definition's `=`, by `=>`, or by `then`, `else`, `do`, `in`, or `case =>`. An assignment's `=` and a `return` take a single expression, not a block. See [Blocks](blocks.md).
+A block is a vertically aligned sequence of phrases, introduced by the `=` of a definition or an assignment, by `=>`, or by `then`, `else`, `do`, `in`, or `case =>`. A `return` takes a single expression, not a block. See [Blocks](blocks.md).

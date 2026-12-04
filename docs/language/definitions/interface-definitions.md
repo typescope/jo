@@ -47,21 +47,21 @@ interface Container[T]
 // Each instantiation is a distinct type
 ```
 
-::: info Design Rationale
+::: info Design rationale
 
 Invariance is simpler and always type-safe. Variance annotations on type parameters would add significant complexity to type checking without a big improvement in expressiveness and usability.
 :::
 ### Interface Type Equality
 
-::: info Restriction: Interface Type Equality Not Supported
+::: info Restriction: interface type equality not supported
 Jo does not support equality for interface types. Similar to how function equality is not supported in many FP languages, interface types do not have equality defined:
 
 ```jo
-val r = new Range(0, 10)
-val iter1: Iterator[Int] = r.Iterator
-val iter2: Iterator[Int] = r.Iterator
+val xs = [1, 2, 3]
+val iter1: Iterator[Int] = xs.iterator
+val iter2: Iterator[Int] = xs.iterator
 
-iter1 == iter2  // Error: equality not defined for interface types
+iter1 == iter2  // error: equality not defined for interface types
 ```
 
 This applies to all interface-typed values, regardless of how they were obtained (type adaptation or direct interface-typed expressions).
@@ -92,13 +92,14 @@ Concrete methods (methods with implementations in interfaces) **cannot be overri
 class BadCounter1(count: Int)
   def equal(c1: BadCounter1, c2: BadCounter1): Bool = c1.count == c2.count
 
-  // ERROR: Cannot override concrete method
+  // error: cannot override concrete method
   def notEqual(c1: BadCounter1, c2: BadCounter1): Bool = c1.count != c2.count
 
   view Eq[BadCounter1]
 end
 
-class BadCounter2(count: Int, notEqual: Bool)  // ERROR: Field conflicts with concrete method
+// error: field conflicts with concrete method
+class BadCounter2(count: Int, notEqual: Bool)
   def equal(c1: BadCounter2, c2: BadCounter2): Bool = c1.count == c2.count
 
   view Eq[BadCounter2]
@@ -118,9 +119,9 @@ val counter = new Counter(42)
 testEquality(counter, counter, counter)  // Works correctly due to subtyping
 ```
 
-::: info Design Rationale
+::: info Design rationale
 
-**Concrete methods are final for predictability**: When you call a concrete method from an interface, you know exactly which implementation executes—the one defined in the interface. The restriction prevents:
+**Concrete methods are final for predictability**: When you call a concrete method from an interface, you know exactly which implementation executes: the one defined in the interface. The restriction prevents:
 
 - **Behavioral inconsistency**: Different behavior depending on whether you access via class type `C` or interface type `I`
 - **Violation of LSP**: Subtypes behaving unexpectedly when substituted for the interface
@@ -176,7 +177,7 @@ class C
   def foo(): Int receives none = 10
 ```
 
-We do not follow the alternative design that blindly materialize context
+We do not follow the alternative design that blindly materializes context
 parameters for deferred interface methods because that would complicate language
 interoperability.
 

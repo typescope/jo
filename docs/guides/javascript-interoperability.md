@@ -63,7 +63,7 @@ val math:     js.Dynamic = js.global.Math
 | `x[k]`          | `x[k]`                | `getDynamic(k)`              |
 | `x[k] = v`      | `x[k] = v`            | `setDynamic(k, v)`           |
 
-The JavaScript backend recognises these method calls on `js.Dynamic` and emits the corresponding JavaScript code.
+The JavaScript backend recognizes these method calls on `js.Dynamic` and emits the corresponding JavaScript code.
 
 The member name must be a **string literal** and a valid JavaScript identifier. This is enforced at compile time.
 
@@ -119,7 +119,7 @@ println result                   // works directly
 
 ```jo
 val xs: js.Array = js.array(3, 1, 4, 1, 5)
-js.dynamic(xs).sort()   // sort() not in js.Array, call dynamically via js.Dynamic
+js.dynamic(xs).sort()   // sort() not in js.Array, call dynamically
 ```
 
 ## Calling Conventions
@@ -137,15 +137,15 @@ https.get(opts, callback)
 When the arguments are known individually, pass them directly — no spreading needed:
 
 ```jo
-val child_process: js.Dynamic = js.require("child_process")
-child_process.execSync("ls", "--verbose", "--output", "out.txt")
+val path: js.Dynamic = js.require("path")
+path.join("usr", "local", "bin")   // "usr/local/bin"
 ```
 
 When the arguments are held in a `List` at runtime, use `..xs` splice syntax to expand them as positional arguments:
 
 ```jo
-def run(cmd: String, args: List[Any]): Unit =
-  child_process.callDynamic("execSync", cmd, ..args)
+def join(root: String, parts: List[Any]): String =
+  path.callDynamic("join", root, ..parts).asString
 ```
 
 The `..xs` splice works in `callDynamic`, `call`, and `js.init`. It converts a Jo `List[T]` to a JavaScript spread (`...js.list(xs)`).
@@ -174,7 +174,7 @@ if result.isNullish then println "absent"
 ```jo
 if result === js.undefined then ...   // identity check
 if result === js.null then ...
-if result === false then ...           // distinguishes false from other falsy values
+if result === false then ...           // false only, not other falsy values
 ```
 
 `isInstance(cls)` maps to JavaScript's `instanceof`:
@@ -285,7 +285,9 @@ values as `Any` so you can cast only where needed.
 ```jo
 val fs: js.Dynamic = js.require("fs").promises
 
-fs.readFile("package.json", js.obj("encoding" ~ "utf-8")).cast[js.Promise]
+val opts = js.obj("encoding" ~ "utf-8")
+
+val _ = fs.readFile("package.json", opts).cast[js.Promise]
   .success((text: Any) =>
     println("bytes = " + js.dynamic(text).asString.size)
   )
@@ -467,13 +469,13 @@ If the wrapper accepts the options as `js.Dynamic` or `Any`, the call-site is re
 ```jo
 @js.interop
 interface FS
-  def readFile(path: String, options: js.Dynamic): String
+  def readFileSync(path: String, options: js.Dynamic): String
 end
 
 val fs: FS = js.require("fs").cast[FS]
 
 // Call site:
-fs.readFile("data.txt", js.obj("encoding" ~ "utf-8"))
+fs.readFileSync("data.txt", js.obj("encoding" ~ "utf-8"))
 ```
 
 If the wrapper exposes individual named parameters, a concrete body is required to build the options object. Other methods in the same interface that need no adaptation still have no body:

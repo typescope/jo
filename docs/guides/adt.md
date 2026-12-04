@@ -39,7 +39,7 @@ match divide(10, 2)
 end
 ```
 
-Omitting a branch is a compile-time error.
+Omitting a branch is reported at compile time with a warning that names the missing case.
 
 ## Methods
 
@@ -86,7 +86,7 @@ union Tree[T] = Leaf(value: T) | Branch(left: Tree[T], right: Tree[T])
     end
 end
 
-val tree = Branch(Leaf(1), Branch(Leaf(2), Leaf(3)))
+val tree: Tree[Int] = Branch(Leaf(1), Branch(Leaf(2), Leaf(3)))
 tree.size              // 3
 tree.map(n => n * 2)  // Branch(Leaf(2), Branch(Leaf(4), Leaf(6)))
 ```
@@ -96,7 +96,7 @@ separate functions:
 
 ```jo
 union Expr =
-  | Const(value: Int)
+    Const(value: Int)
   | Var(name: String)
   | Add(left: Expr, right: Expr)
   | Mul(left: Expr, right: Expr)
@@ -104,7 +104,7 @@ union Expr =
 def eval(expr: Expr, env: Map[String, Int]): Int =
   match expr
     case Const(n)    => n
-    case Var(name)   => Map.get(env, name).getOrElse(0)
+    case Var(name)   => env.getOrElse(name, 0)
     case Add(l, r)   => eval(l, env) + eval(r, env)
     case Mul(l, r)   => eval(l, env) * eval(r, env)
   end
@@ -118,8 +118,8 @@ def show(expr: Expr): String =
   end
 
 val expr = Add(Const(5), Mul(Var("x"), Const(3)))
-show(expr)                              // "(5 + (x * 3))"
-eval(expr, Map.from([("x", 4)]))        // 17
+show(expr)                 // "(5 + (x * 3))"
+eval(expr, Map("x" ~ 4))   // 17
 ```
 
 ## Composing Unions
@@ -200,4 +200,4 @@ val c2: Color = c1    // type alias
 
 ## See Also
 
-- [Union Definitions](../language/definitions/union-definition.md) — formal specification
+- [Union Definitions](../language/definitions/union-definition.md): formal specification

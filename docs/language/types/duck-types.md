@@ -55,10 +55,10 @@ type NumericString = String :- [intToStr, floatToStr, byteToStr]
 **Examples:**
 
 ```jo
-def intToStr(x: Int): String = ...                     // Valid
-def showInt(x: Int): String receives printer = ...     // Valid (context parameter OK)
-def badAdapter(x: Int, y: Int): String = ...           // Invalid (2 parameters)
-def badAdapter[T](x: T): String = ...                  // Invalid (type parameter)
+def intToStr(x: Int): String = ...                  // ok
+def showInt(x: Int): String receives printer = ...  // ok: context parameter
+def badAdapter(x: Int, y: Int): String = ...        // error: 2 parameters
+def badAdapter[T](x: T): String = ...               // error: type parameter
 ```
 
 ### Member Adapters
@@ -128,10 +128,10 @@ def foo(s: String): Unit = ...
 def bar(s: StringLike): Unit = ...
 
 val x: StringLike = "hello"
-foo(x)  // ✓ StringLike conforms to String
+foo(x)  // ok: StringLike conforms to String
 
 val y: String = "world"
-bar(y)  // ✓ String conforms to StringLike
+bar(y)  // ok: String conforms to StringLike
 ```
 
 ### Duck Type Behavior
@@ -158,18 +158,18 @@ type StringLike = String :- [intToStr, .toString]
 
 // Parameter position
 def println(s: StringLike): Unit = ...
-println(42)  // OK: intToStr(42) applied
+println(42)  // ok: intToStr(42) applied
 
 // Variable assignment
-val x: StringLike = 42  // OK: intToStr(42) applied
-val y: StringLike = "hello"  // OK: Direct match, no adapter needed
+val x: StringLike = 42  // ok: intToStr(42) applied
+val y: StringLike = "hello"  // ok: direct match, no adapter needed
 
 // Return type
-def getNumber(): StringLike = 42  // OK: intToStr(42) applied
+def getNumber(): StringLike = 42  // ok: intToStr(42) applied
 
 // Field initialization
 class Example
-  val msg: StringLike = 42  // OK: intToStr(42) applied
+  val msg: StringLike = 42  // ok: intToStr(42) applied
 end
 ```
 
@@ -245,7 +245,7 @@ For function adapters `[..., ai, ..., aj, ...]` where `j > i`, the argument type
 def intToStr(x: Int): String = ...
 def anotherIntToStr(x: Int): String = ...
 
-// Error: anotherIntToStr shadowed by intToStr
+// error: anotherIntToStr is shadowed by intToStr
 type StringLike = String :- [intToStr, anotherIntToStr]
 ```
 
@@ -255,7 +255,7 @@ type StringLike = String :- [intToStr, anotherIntToStr]
 def intToStr(x: Int): String = ...
 def charToStr(x: Char): String = ...
 
-// OK: Different argument types
+// ok: different argument types
 type StringLike = String :- [intToStr, charToStr]
 ```
 
@@ -264,7 +264,7 @@ type StringLike = String :- [intToStr, charToStr]
 Member adapters with the same member name are redundant.
 
 ```jo
-// Error: .toString appears twice
+// error: .toString appears twice
 type Printable = String :- [.toString, .toString]
 ```
 
@@ -275,11 +275,14 @@ A member adapter shadows a later function adapter if the function's argument typ
 ```jo
 def intToStr(x: Int): String = ...
 
-// Error: intToStr shadowed by .toString (Int has toString: String)
+// error: intToStr is shadowed by .toString (Int has toString: String)
 type Printable = String :- [.toString, intToStr]
 
-// OK: Char doesn't have toString: String (if it doesn't)
-type Display = String :- [.toString, charToStr]
+class Token(text: String)
+def tokenToStr(t: Token): String = t.text
+
+// ok: Token has no toString member
+type Display = String :- [.toString, tokenToStr]
 ```
 
 #### Function Adapter Before Member Adapter (OK)
@@ -289,7 +292,7 @@ Function adapters don't shadow member adapters. The function adapter handles a c
 ```jo
 def intToStr(x: Int): String = ...
 
-// OK: intToStr handles Int, .toString handles other types
+// ok: intToStr handles Int, .toString handles other types
 type Printable = String :- [intToStr, .toString]
 ```
 
@@ -299,7 +302,7 @@ The base type in a duck type definition must be a plain type, not another duck t
 
 ```jo
 type A = String :- [intToStr]
-type B = A :- [charToStr]  // Error: A is already a duck type
+type B = A :- [charToStr]  // error: A is already a duck type
 ```
 
 **Rationale:** Prevents confusing nested adapter semantics and unclear precedence rules.
@@ -308,7 +311,7 @@ type B = A :- [charToStr]  // Error: A is already a duck type
 
 ```jo
 type A = String :- [intToStr]
-type B = String :- [intToStr, charToStr]  // OK: Independent definition
+type B = String :- [intToStr, charToStr]  // ok: independent definition
 ```
 
 ### Polymorphism Restrictions
@@ -316,9 +319,9 @@ type B = String :- [intToStr, charToStr]  // OK: Independent definition
 Adapter functions cannot have type parameters:
 
 ```jo
-// Invalid - adapter has type parameter
 def genericAdapter[T](x: T): String = ...
-type Display = String :- [genericAdapter]  // Error
+// error: Adapter cannot have type parameters
+type Display = String :- [genericAdapter]
 ```
 
 **Rationale:** Simplifies type checking and avoids type inference ambiguity.
@@ -331,10 +334,13 @@ Adapters are not chained or composed. Each adapter must directly produce the tar
 def intToBool(x: Int): Bool = x != 0
 def boolToStr(b: Bool): String = if b then "true" else "false"
 
+// error: Adapter return type Bool does not conform to parameter type String
 type Display = String :- [intToBool, boolToStr]
 
-def process(s: Display): Unit = ...
+type BoolDisplay = String :- [boolToStr]
 
-process(5)  // Error: intToBool(5) returns Bool, not String
+def process(s: BoolDisplay): Unit = ...
+
+process(5)  // error: intToBool is not applied first to reach boolToStr
 ```
 

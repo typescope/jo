@@ -43,7 +43,7 @@ val b = answer2     // treated as answer2()
 log()               // required
 ```
 
-::: info Why Mandatory () for Unit-returning functions
+::: info Why `()` is mandatory for Unit-returning functions
 
 Requiring `()` for `Unit`-returning nullary functions makes effectful
 calls explicit.
@@ -107,7 +107,7 @@ def (c1: Complex) - (c2: Complex): Complex = ...
 def (c1: Complex) * (c2: Complex): Complex = ...
 ```
 
-An operator function may have at most 1 pre/post parameters. Postfix operators
+An operator function may have at most one pre-parameter and at most one post-parameter. Postfix operators
 that only have pre-parameters are not supported.
 
 Precedence and associativity of operators often confuse programmers. Jo intentionally disallows specifying precedence and associativity:
@@ -117,7 +117,7 @@ Precedence and associativity of operators often confuse programmers. Jo intentio
 
 All other operators have the same precedence. See [expression syntax](../syntax/expression-syntax.md).
 
-::: info Precedence and Associativity
+::: info Precedence and associativity
 
 Precedence and associativity are useful mathematical and programming
 conventions. However, custom operators with arbitrary precedence and
@@ -156,7 +156,7 @@ connect("localhost", 5433, 60)  // all explicit
 **Trailing suffix** — once a parameter has a default, every subsequent parameter in the same section must also have a default:
 
 ```jo
-def foo(x: Int = 1, y: Int): Int = x + y   // ❌ error: y must have a default
+def foo(x: Int = 1, y: Int): Int = x + y   // error: y must have a default
 ```
 
 **Allowed default expressions** — a default must be a literal or a qualified identifier that refers to a top-level value or a top-level parameterless, non-polymorphic function with no auto parameters:
@@ -164,12 +164,13 @@ def foo(x: Int = 1, y: Int): Int = x + y   // ❌ error: y must have a default
 ```jo
 def LIMIT = 100
 
-def take(xs: List[Int], n: Int = LIMIT): List[Int] = ...  // ✓ qualid default
-def add(x: Int, y: Int = 1 + 2): Int = x + y             // ❌ error: expression not allowed
+def take(xs: List[Int], n: Int = LIMIT): List[Int] = ...  // ok: qualid default
+def add(x: Int, y: Int = 1 + 2): Int = x + y  // error: expression not allowed
 
 def outer(): Int =
   def localHelper = 1
-  def inner(x: Int = localHelper): Int = x  // ❌ error: localHelper is not top-level
+  // error: localHelper is not top-level
+  def inner(x: Int = localHelper): Int = x
   inner()
 ```
 
@@ -192,12 +193,12 @@ def greet(name: String) = "Hello, " + name
 Recursive functions must have explicit return types:
 
 ```jo
-// ✓ OK - explicit return type
+// ok: explicit return type
 def factorial(n: Int): Int =
   if n <= 1 then 1
   else n * factorial(n - 1)
 
-// ❌ Error - recursive function needs explicit return type
+// error: recursive function needs explicit return type
 def factorial(n: Int) =
   if n <= 1 then 1
   else n * factorial(n - 1)
@@ -208,7 +209,7 @@ def factorial(n: Int) =
 ### Implicit Return
 
 Jo is expression-oriented. The value of the last expression in a function body is
-its return value — no `return` keyword is needed:
+its return value. No `return` keyword is needed:
 
 ```jo
 def add(x: Int, y: Int): Int =
@@ -245,11 +246,11 @@ def printPositive(n: Int): Unit =
 return type annotation. Return type inference does not work across `return` sites:
 
 ```jo
-def repeat(n: Int): String =   // ✓ explicit return type
+def repeat(n: Int): String =   // ok: explicit return type
   if n <= 0 then return ""
   "*" + repeat(n - 1)
 
-def repeat(n: Int) =           // ❌ error: explicit return type required with return
+def repeat(n: Int) =           // error: return requires an explicit return type
   if n <= 0 then return ""
   "*" + repeat(n - 1)
 ```
@@ -259,8 +260,9 @@ Using `return` inside a lambda is a compile error:
 
 ```jo
 def findFirst(xs: List[Int], pred: Int => Bool): Int =
-  xs.each(x =>
-    if pred(x) then return x   // ❌ error: return not allowed in lambda
+  val found = xs.exists(x =>
+    if pred(x) then return x   // error: return is not allowed inside a lambda
+    false
   )
   -1
 ```
@@ -271,13 +273,13 @@ path:
 
 ```jo
 def f(n: Int): String =
-  if n < 0 then return n   // ❌ error: Int does not conform to String
+  if n < 0 then return n   // error: expect type String, found Int
   n.toString
 ```
 
 ## Varargs
 
-For auto parameters, see [Varargs](varargs.md).
+For variable arguments, see [Varargs](varargs.md).
 
 ## Auto Parameters
 

@@ -25,8 +25,8 @@ type Shape = Circle | Rectangle
 type Result = Success | Warning | Error
 
 // Nested unions (flattened automatically)
-type Number = Int | Float
-type Value = Number | String  // Equivalent to: Int | Float | String
+type Id = Int | String
+type Value = Id | Circle  // Equivalent to: Int | String | Circle
 
 // Union as return type
 def parse(s: String): Int | Error =
@@ -107,7 +107,8 @@ conforms to the pattern type:
 ```jo
 def run(h: String | (Int => Int)): Int =
   match h
-    case f: (String => Int) => 1   // Error: Int => Int does not conform to String => Int
+    // error: the lambda branch Int => Int does not conform to String => Int
+    case f: (String => Int) => 1
     case _ => 0
   end
 end
@@ -127,8 +128,7 @@ A union type `T1 | T2 | ... | Tn` is well-formed if:
 
 2. **No type parameters**: Branches cannot contain type parameters:
    ```jo
-   // Invalid
-   def foo[T](x: T | Int): Unit = ...  // Error: T is a type parameter
+   def foo[T](x: T | Int): Unit = ...  // error: T is a type parameter
    ```
 
 3. **No interface types**: Branches cannot be interface types:
@@ -137,30 +137,28 @@ A union type `T1 | T2 | ... | Tn` is well-formed if:
      def log(msg: String): Unit
    end
 
-   // Invalid
-   type LoggerOrInt = Logger | Int  // Error: Logger is an interface type
+   type LoggerOrInt = Logger | Int  // error: Logger is an interface type
    ```
 
 4. **All branches statically known**: The complete set of alternatives must be determined at compile time
 
 5. **No duplicate branches**: After normalization, each class type appears at most once:
    ```jo
-   // Invalid
-   type Foo = Int | String | Int  // Error: Int appears twice
+   type Foo = Int | String | Int  // error: Branch Int already defined
    ```
 
-6. **No multiple numeric branches**. A union type cannot contain multiple numeric types (Int, Byte, Char, Float).
+6. **No multiple numeric branches**. A union type cannot contain more than one of the numeric and boolean types (`Int`, `Long`, `Byte`, `Char`, `Float`, `Bool`).
 
     ```jo
-    // ❌ Invalid - multiple numeric types
-    type BadUnion = Int | Float      // Compile error
-    type BadUnion2 = Char | Byte     // Compile error
+    // Multiple numeric types
+    type BadUnion = Int | Float        // error
+    type BadUnion2 = Char | Byte       // error
 
-    // ✓ Valid - single numeric type
-    type GoodUnion = Float | String  // OK
-    type GoodUnion2 = Int | List[T]  // OK
+    // A single numeric type
+    type GoodUnion = Float | String    // ok
+    type GoodUnion2 = Int | List[Int]  // ok
 
-    // ✓ Use tagged unions instead for multiple numeric variants
+    // Use tagged unions instead for multiple numeric variants
     union NumericValue =
       IntValue(n: Int) |
       DoubleValue(d: Float)
@@ -169,14 +167,14 @@ A union type `T1 | T2 | ... | Tn` is well-formed if:
 7. **No multiple lambda branches**. After flattening, a union type contains at most one lambda type.
 
     ```jo
-    // ❌ Invalid - multiple lambda types
-    type BadHandler = (Int => Int) | (String => Int)   // Compile error
+    // Multiple lambda types
+    type BadHandler = (Int => Int) | (String => Int)   // error
 
     type Handler = String | (Int => Int)
-    type BadHandler2 = Handler | (Bool => Bool)        // Compile error
+    type BadHandler2 = Handler | (Bool => Bool)        // error
 
-    // ✓ Valid - single lambda type
-    type Lazy = Int | (() => Int)                      // OK
+    // A single lambda type
+    type Lazy = Int | (() => Int)                      // ok
     ```
 
 
@@ -200,16 +198,16 @@ def makeFailure(): Result = new Failure("oops")  // Failure <: Result
 
 ```jo
 type Small = Int | String
-type Large = Int | String | Bool
+type Large = Int | String | Failure
 
 // Small <: Large (all branches of Small are in Large)
 
-def foo(x: Small): Large = x  // Valid: implicit widening
+def foo(x: Small): Large = x  // ok: implicit widening
 ```
 
 ### Exhaustiveness Checking
 
-Pattern matching on union types must be exhaustive:
+The compiler checks that pattern matching on a union type is exhaustive and warns about a missing case:
 
 ```jo
 type Result = Success | Warning | Failure
@@ -218,7 +216,7 @@ def process(r: Result): String =
   match r
     case s: Success => "ok"
     case w: Warning => "warning"
-    // Error: Missing case for Failure
+    // warning: The match will fail for the case: Failure
   end
 end
 ```
@@ -232,7 +230,7 @@ def process(r: Success | Failure): String =
   match r
     case s: Success => "ok"
     case f: Failure => "error"
-    case x: Success => "redundant"  // Warning: Redundant case (Success already covered)
+    case x: Success => "redundant"  // warning: The case is not reachable
   end
 end
 ```
@@ -277,7 +275,7 @@ Direct member selection is prohibited on union types:
 
 ```jo
 val s: Circle | Rectangle = ...
-val x = s.width  // Error: Cannot access member on union type
+val x = s.width  // error: The prefix does not contain the member width
 ```
 
 **Rationale:**
@@ -304,8 +302,7 @@ end
 ### Why Prohibit Type Parameters in Branches?
 
 ```jo
-// Invalid
-def foo[T](x: T | Int): Unit = ...
+def foo[T](x: T | Int): Unit = ...  // error
 ```
 
 This is prohibited because:

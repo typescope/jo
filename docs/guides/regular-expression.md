@@ -49,7 +49,7 @@ println ms[0].length  // 2     (length, code points)
 println ms[1].text    // "34"
 
 // Extract all words
-val words = `\b\w+\b`.matchAll("one two three").map(_.text)
+val words = `\b\w+\b`.matchAll("one two three").map(m => m.text)
 // ["one", "two", "three"]
 ```
 
@@ -57,17 +57,20 @@ val words = `\b\w+\b`.matchAll("one two three").map(_.text)
 
 ```jo
 // Replace all: callback receives each Match, returns the replacement
-"a1b22c333".replaceAll(`\d+`, _ => "N")                              // "aNbNcN"
+"a1b22c333".replaceAll(`\d+`, _ => "N")   // "aNbNcN"
 
 // Replace first: swap two words
-"hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1]) // "world hello"
+"hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1])
+// "world hello"
 ```
 
 ## Splitting
 
 ```jo
 "a:b:c".splitBy(`:`)       // ["a", "b", "c"]
-"a  b   c".splitBy(`\s+`)  // ["a", "b", "c"]  (runs of whitespace as one delimiter)
+
+// A run of whitespace is one delimiter
+"a  b   c".splitBy(`\s+`)  // ["a", "b", "c"]
 ```
 
 ## Whole-Word Matching
@@ -118,9 +121,12 @@ if input is m @ `^(?<name>\w+)(?:-(?<tag>\w+))?$` then
 
 ## Building Regexes Dynamically
 
-When the pattern is not known at compile time, use `Regex.compile`:
+When the pattern is not known at compile time, use `Regex.compile`. The `Regex` type
+lives in the `jo.regex` namespace and needs an import:
 
 ```jo
+import jo.regex.Regex
+
 match Regex.compile(source)
 case Ok(r) =>
     "name_42".exists(r)      // true if source matches
@@ -137,5 +143,5 @@ val r = Regex.compile("^" + Regex.escape(key) + "$") rescue Err(m) => abort m
 
 ## See Also
 
-- [Regular Expressions](../language/expressions/regular-expressions.md) — Literal syntax, flags, supported subset
-- [Regex Patterns](../language/patterns/regex-patterns.md) — Spec for regex in `match`/`is`
+- [Regular Expressions](../language/expressions/regular-expressions.md): Literal syntax, flags, supported subset
+- [Regex Patterns](../language/patterns/regex-patterns.md): Spec for regex in `match`/`is`

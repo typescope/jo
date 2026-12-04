@@ -57,7 +57,7 @@ result =
 
 ## Control Flow
 
-`if` and `while` are as most languages:
+`if` and `while` work as in most languages:
 
 ```jo
 if x > 0 then
@@ -112,7 +112,7 @@ val Point(x, y) = origin     // pattern value definition
 ### Pattern Definitions
 
 ```jo
-pattern Even: Int =
+pattern Even: Partial[Int] =
   case x if x % 2 == 0
 
 pattern Size[T](n: Int): List[T] =

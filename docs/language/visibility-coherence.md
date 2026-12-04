@@ -16,7 +16,7 @@ However, it alone can lead to unintended errors. Consider:
 section Internal
   private type Secret = Int
 
-  // Error: private type Secret leaks into public function
+  // error: the private symbol Secret is leaked by the type of process
   def process(x: Secret): Int = x + 1
 end
 ```
@@ -53,7 +53,7 @@ section A
   private def helper(): Int = 42
 end
 
-def test() = A.helper()  // Error: cannot access private member helper
+def test() = A.helper()  // error: cannot access the private member helper
 ```
 
 **Coherence Check** verifies that symbols in a definition's signature are at least as visible as the definition itself.
@@ -64,10 +64,10 @@ A symbol `X` appearing in definition `Y`'s signature is coherent if `X`'s visibl
 section A
   private type Internal = Int
 
-  // Error: Internal's scope (section A) does not contain publicFun's scope (global)
+  // error: Internal's scope (section A) does not contain publicFun's scope (global)
   def publicFun(x: Internal): Int = x
 
-  // OK: Internal's scope contains privateFun's scope
+  // ok: Internal's scope contains privateFun's scope
   private def privateFun(x: Internal): Int = x
 end
 ```
@@ -83,20 +83,20 @@ section Outer
   private[Outer] def visibleInOuter(): Int = 100
 
   section Inner
-    // OK: can access private[Outer] from within Outer
+    // ok: can access private[Outer] from within Outer
     def useOuter(): Int = visibleInOuter()
 
     private[Inner] def visibleInInner(): Int = 200
   end
 
-  // OK: can access private[Outer] within Outer
+  // ok: can access private[Outer] within Outer
   def test1(): Int = visibleInOuter()
 
-  // Error: cannot access private[Inner] from outside Inner
+  // error: cannot access private[Inner] from outside Inner
   def test2(): Int = Inner.visibleInInner()
 end
 
-// Error: cannot access private[Outer] from outside Outer
+// error: cannot access private[Outer] from outside Outer
 def test3(): Int = Outer.visibleInOuter()
 ```
 
@@ -110,8 +110,8 @@ Function adapters must be coherent with the defining function:
 section A
   private def secretConv(x: Int): String = "secret"
 
-  def show(s: String :- [secretConv]): Unit = println s     // Error
-  private def show2(s: String :- [secretConv]): Unit = println s  // OK
+  def show(s: String :- [secretConv]): Unit = println s           // error
+  private def show2(s: String :- [secretConv]): Unit = println s  // ok
 end
 ```
 
@@ -125,8 +125,13 @@ type Eq[T] = (T, T) => Bool
 section A
   private def eqSecret: Eq[Int] = (a, b) => a == b
 
-  def compare(x: Int, y: Int)(auto eq: Eq[Int] with [eqSecret]): Bool = eq(x, y)         // Error
-  private def compare2(x: Int, y: Int)(auto eq: Eq[Int] with [eqSecret]): Bool = eq(x, y) // OK
+  // error: the private symbol eqSecret is leaked by the type of compare
+  def compare(x: Int, y: Int)(auto eq: Eq[Int] with [eqSecret]): Bool =
+    eq(x, y)
+
+  // ok
+  private def compare2(x: Int, y: Int)(auto eq: Eq[Int] with [eqSecret]): Bool =
+    eq(x, y)
 end
 ```
 
@@ -136,7 +141,8 @@ Member candidates check the type in bracket notation:
 section A
   private type Secret = Int
 
-  def areEqual(x: Secret, y: Secret)(auto eq: Eq[Secret] with [[Secret].==]): Bool = ...  // Error
+  // error: the private symbol Secret is leaked by the type of areEqual
+  def areEqual(x: Secret, y: Secret)(auto eq: Eq[Secret] with [[Secret].==]): Bool = ...
 end
 ```
 
@@ -145,9 +151,10 @@ Types in auto parameters are checked like regular parameter types:
 ```jo
 section A
   private type Internal = String
-  def eqInternal: Eq[Internal] = (a, b) => a == b
+  private def eqInternal: Eq[Internal] = (a, b) => a == b
 
-  def process(x: Internal)(auto eq: Eq[Internal] with [eqInternal]): Bool = ...  // Error
+  // error: the private symbol Internal is leaked by the type of process
+  def process(x: Internal)(auto eq: Eq[Internal] with [eqInternal]): Bool = ...
 end
 ```
 
@@ -159,8 +166,8 @@ Context parameter symbols in `receives` clause must be coherent:
 section A
   private param secret: String
 
-  def getSecret(): String receives secret = secret         // Error
-  private def getSecret2(): String receives secret = secret  // OK
+  def getSecret(): String receives secret = secret           // error
+  private def getSecret2(): String receives secret = secret  // ok
 end
 ```
 
@@ -170,8 +177,8 @@ Types in context parameter declarations must be coherent:
 section A
   private type Config = Int
 
-  param cfg: Config          // Error
-  private param cfg2: Config  // OK
+  param cfg: Config           // error
+  private param cfg2: Config  // ok
 end
 ```
 

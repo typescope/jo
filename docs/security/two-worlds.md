@@ -7,11 +7,11 @@ capability objects that cross the boundary.
 
 ## Structure
 
-The confined world contains the libraries that AI code can depend on — no FFI, no system access. The trusted world contains platform code with full FFI access. Capabilities cross the boundary at link time, flowing from the trusted to the confined world.
+The confined world contains the libraries that AI code can depend on — no FFI, no system access. The trusted world contains the harness, which is the trusted implementation of the interface library and has full FFI access. Capabilities cross the boundary at run time: the harness passes them to confined code when it calls it.
 
 <img src="/img/two-worlds.svg" alt="Two-world architecture: capabilities flow from the trusted world to the confined world, linked after type checking" style="max-width:100%;height:auto" />
 
-The `link` connection is resolved at **link time, after type checking**. There are no
+The `link` connection binds a `defer def` to its implementation at **link time, after type checking**. There are no
 dynamic imports, no reflection, and no runtime class loading across the boundary.
 
 ::: info Transitive closure
@@ -80,7 +80,7 @@ At runtime the harness constructs an attenuated capability, invokes confined cod
 
 ## Linking Mechanism
 
-`defer def` and `--link` work together to cross the boundary at compile time.
+`defer def` and `--link` work together to connect the two worlds at link time, as part of the build. No capability value exists at that point. Capabilities are passed at run time, when the harness calls the linked function.
 
 **`defer def` — the contract (in the interface library, confined):**
 
@@ -98,10 +98,10 @@ def aiMain(): Unit receives ordersApi, IO.stdout =
   printOrders: data.select(o => o.state == "open")
 ```
 
-**`--link` wires the implementation at compile time (harness build step):**
+**`--link` wires the implementation at link time (harness build step):**
 
 ```bash
-bin/jo compile --python harness.jo --lib lib/ \
+jo compile --python harness.jo --lib lib/ \
   --link Framework.aiMain=MyAI.aiMain \
   -o app.py
 ```
@@ -127,7 +127,10 @@ defer def aiMain(): Unit receives ordersApi, IO.stdout  // (2)
 //------------------ Harness (Trusted) --------------------------------------
 class UserScopedOrders(userId: Int, db: Database)    // (3)
   def query(lastDays: Int): List[Order] =
-    db.query("SELECT * FROM orders WHERE user_id = ? AND date > CURRENT_DATE - ?", userId, lastDays)
+    db.query:
+      "SELECT * FROM orders WHERE user_id = ? AND date > CURRENT_DATE - ?"
+      userId
+      lastDays
 
   view OrdersApi
 end
@@ -153,10 +156,10 @@ def aiMain(): Unit receives ordersApi, IO.stdout =   // (6)
 2. The `defer def` contract: declares what AI code must implement and which capabilities it may use.
 3. Trusted implementation captures `userId` — untrusted code cannot access or inspect it.
 4. Capability attenuated: full DB access → user-scoped, read-only.
-5. `allow none` proves at compile time that `aiMain()` uses no capabilities beyond `ordersApi` and `IO.stdout`.
+5. `allow none` checks at compile time that `aiMain()` uses no capabilities beyond `ordersApi` and `IO.stdout`.
 6. AI-generated code is type-checked against the interface library only, then linked with the harness.
 
 ## See Also
 
-- [Popular languages are unsafe](security-problem.md) — Why generated code needs a bounded interface
+- [Popular Languages Are Unsafe for AI](security-problem.md) — Why generated code needs a bounded interface
 - [Language Design](language-design.md) — The language facilities that operate within this architecture

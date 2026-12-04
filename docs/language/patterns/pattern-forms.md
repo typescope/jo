@@ -234,11 +234,11 @@ case Size(n) => "small list"
 ### Multiple Assignments
 
 ```jo
-pattern Stats[T](count: Int, sum: Int): List[Int] =
+pattern Stats(count: Int, sum: Int): List[Int] =
   case Nil then count = 0, sum = 0
-  case Cons(x, tail) then
-    count = 1 + tail.count,
-    sum = x + tail.sum
+  case Cons(x, Stats(c, s)) then
+    count = 1 + c,
+    sum = x + s
 end
 
 match numbers
@@ -286,7 +286,7 @@ This pattern is particularly useful when you want to handle multiple cases unifo
 
 **Syntax:** `pattern₁ | pattern₂`
 
-Matches if either `pattern₁` or `pattern₂` matches. Both patterns must bind the same set of variables with compatible types.
+Matches if either `pattern₁` or `pattern₂` matches. A variable is available afterwards only if both patterns bind it, with compatible types.
 
 Defined in `Predef.jo` using the infix pattern operator `|[T]`.
 
@@ -302,27 +302,26 @@ case Ident(name) | Keyword(name) | Operator(name) =>
   println(name)
 ```
 
-### Uniform Binding Requirement
+### Variable Binding
 
-All branches must bind exactly the same set of variables:
+A variable is bound after an or-pattern only if every branch binds it. Branches may bind different variables. A variable that some branch does not bind is not available in the case body:
 
 ```jo
-// ✓ OK - both bind x
+// ok: both bind x
 match either
 case Left(x) | Right(x) => x
 
-// ❌ Error - Left binds x, Right binds y
-match result
-case Left(x) | Right(y) => ...
+// ok: x is bound in both branches, y is not available
+match shape
+case Two(x, y) | One(x) => x
 
-// ❌ Error - first binds x and y, second binds only x
-match result
-case Pair(x, y) | Single(x) => ...
+// error: x is not bound by the Right branch
+match either
+case Left(x) | Right(y) => x
 ```
 
-::: info Design Rationale: Uniform Binding Requirement
-OR-patterns require all branches to bind the same variables (not just a common subset) to prevent accidental errors. If we allowed different sets, forgetting to bind a variable in one branch would go unnoticed—the variable would simply be excluded from the common set. By requiring uniform bindings, the compiler catches these mistakes immediately.
-:::
+See [Flow Typing for Patterns](flow-typing.md) for the full rules.
+
 ## And Patterns
 
 **Syntax:** `pattern₁ & pattern₂`
@@ -343,10 +342,10 @@ case _ => "not positive"
 A variable is definitely bound if it is definitely bound in either `pattern₁` or `pattern₂`. It is an error if a variable is definitely bound in both patterns.
 
 ```jo
-// ✓ OK - x bound in first pattern, y in second
-case (x, _) & (_, y) => ...
+// ok: x bound in first pattern, y in second
+case (x ~ _) & (_ ~ y) => ...
 
-// ❌ Error - x bound in both patterns
+// error: The pattern variable x is already bound
 case Some(x) & Just(x) => ...
 ```
 
@@ -373,10 +372,10 @@ case None => "no value"
 Variables bound within a not-pattern are **not available** in the match branch, since the pattern succeeds only when the nested pattern fails to match.
 
 ```jo
-// ✓ OK - no variables bound
+// ok: no variables bound
 case !Positive => "not positive"
 
-// ❌ Error - x would be bound when pattern fails
+// error: x would be bound when pattern fails
 case !(Some(x)) => x  // x is not bound here
 ```
 
@@ -407,7 +406,7 @@ case _ => "positive and even"
 
 Groups a pattern. Useful for:
 
-- Controlling precedence
+- Controlling grouping
 - Adding guards to nested patterns
 - Splitting a pattern expression across lines
 
@@ -416,7 +415,7 @@ constructor-pattern arguments. Outside parentheses, a newline ends a pattern
 expression.
 
 ```jo
-// Control precedence
+// Control grouping
 match x
 case (0 | 1) & Positive => ...  // (0 | 1) grouped
 
@@ -454,10 +453,10 @@ case (Ok(x) | Err(x)) & (y if y.isValid) =>
 | Or | `p₁ \| p₂` | Match either pattern |
 | And | `p₁ & p₂` | Match both patterns |
 | Not | `!p` | Negate pattern |
-| Parenthesized | `(pattern)` | Group for precedence |
+| Parenthesized | `(pattern)` | Group patterns |
 
-Pattern composition (`|`, `&`, `!`) follows the same operator precedence rules as
-term expressions. Use parentheses to override. See
+Pattern composition with `|` and `&` is parsed left to right, without operator
+precedence. Use parentheses to group. See
 [Expression Syntax](../syntax/expression-syntax.md).
 
 ## See Also

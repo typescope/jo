@@ -79,7 +79,7 @@ ansi-v0.1.1.joy
     Ansi.sast        # one .sast per source file
 ```
 
-The `ansi` library has no package dependencies. A package with dependencies records them in a `[dependencies]` table; for example, `harpe` declares `harpe-caps = "0.14"`.
+The `ansi` library has no package dependencies. A package with dependencies records them in a `[dependencies]` table. For example, `harpe` declares `harpe-caps = "0.14"`.
 
 `.sast` files are target-independent in format, so the same `.joy` can serve
 multiple backends.

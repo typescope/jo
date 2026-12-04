@@ -14,7 +14,7 @@ Term names refer to runtime values and include:
 
 **Example:**
 ```jo
-def double(x: Int): Int = x + x   // 'double' is a term name, 'x' is a parameter (term name)
+def double(x: Int): Int = x + x   // 'double' and 'x' are term names
 
 val result = 10                   // 'result' is a term name
 ```
@@ -33,7 +33,7 @@ type MyInt = Int                  // 'MyInt' is a type name
 
 class Point(x: Int, y: Int)       // 'Point' is a type name
 
-def foo[T](x: T): T = x          // 'T' is a type name (type parameter)
+def foo[T](x: T): T = x           // 'T' is a type name (type parameter)
 ```
 
 ### 3. Pattern Names
@@ -47,7 +47,8 @@ Pattern names refer to pattern definitions that can be used in pattern matching:
 ```jo
 class Point(x: Int, y: Int)
 
-pattern Point(x: Int, y: Int): Point =  // 'Point', `x`, `y` are pattern names
+// 'Point', 'x' and 'y' are pattern names
+pattern Point(x: Int, y: Int): Point =
   case p then x = p.x, y = p.y
 ```
 
@@ -85,7 +86,8 @@ def main =
   val x = double 10          // 'double' resolved as term name
   println x                  // 'println' and 'x' resolved as term names
 
-  val list = Cons 1 Nil      // 'Cons' and 'Nil' resolved as term names (data constructors)
+  // 'Cons' and 'Nil' resolved as term names (data constructors)
+  val list = Cons 1 Nil
 ```
 
 ### Type Position
@@ -107,7 +109,7 @@ val list: List[Int] = ...               // 'List' and 'Int' resolved as type nam
 
 ### Pattern Position
 
-**Rule:** Names are resolved **pattern names**.
+**Rule:** Names are resolved as **pattern names**.
 
 A pattern position occurs in:
 
@@ -186,7 +188,9 @@ def main =
   A()        // target type is not selection, A is resolved as term name
 
   val C = A
-  C.c        // On first try C is a variable of a value type, thus it is resolved as a term name
+  // On first try C is a variable of a value type,
+  // thus it is resolved as a term name
+  C.x
 ```
 
 ### Selection Resolution
@@ -213,7 +217,7 @@ section Outer
 end
 
 def test1() =
-  Outer.Inner.helper()   // target type is selection, `Inner` is term name
+  Outer.Inner.helper()   // target type is selection, `Inner` is a container name
 
 def test2() =
   val x = Outer.Inner()  // target type is not selection, `Inner` is a term name
@@ -222,13 +226,13 @@ def test2() =
 ::: info Why not use lower-case/upper-case of the first letter as an indication?
 
 One design alternative is to use the lower/upper-case of the first letter as
-a suggestion whether a selection on a term or a container.
+a hint whether a selection is on a term or a container.
 
 However, case is a weak indication: namespaces are lower-case while sections
-are uppper-case by convention.
+are upper-case by convention.
 
-The design goal here is to avoid surprise for most use cases while enjoy
-fast implementation for common cases.
+The design goal here is to avoid surprise for most use cases while keeping
+the implementation fast for common cases.
 
 Term names with value types are the most common in term selection, and it is
 a more stable and neutral trait.

@@ -14,7 +14,10 @@ Escape sequences processed in single-line strings:
 
 | Sequence | Meaning |
 |---|---|
+| `\b` | backspace |
+| `\f` | form feed |
 | `\n` | newline |
+| `\r` | carriage return |
 | `\t` | horizontal tab |
 | `\"` | double quote |
 | `\\` | backslash |
@@ -95,7 +98,7 @@ error. To include a literal `\{`, write `\\{`.
 ### Type Conversion
 
 The interpolated expression must conform to `String` or be convertible via an adapter.
-The default adapter list is `[boolToStr, .toString]`. If no conversion is found, a
+The adapter list is that of `StringLike`, which is `[.toString]`. If no conversion is found, a
 compile-time error is reported.
 
 ### Desugaring
@@ -114,7 +117,7 @@ An interpolated string is desugared into string concatenations during type check
 
 | Feature | `"..."` | `"""..."""` |
 |---|---|---|
-| Escape sequences | All (`\n`, `\t`, `\"`, `\\`, `\u{...}`) | Only `\u{...}` |
+| Escape sequences | All (`\n`, `\t`, `\"`, `\\`, `\u{...}`, ...) | Only `\u{...}` |
 | Interpolation | Yes | Yes |
 | Indentation stripping | No | Yes |
 | Spans multiple lines | No | Yes |

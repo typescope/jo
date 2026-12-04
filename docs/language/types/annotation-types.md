@@ -17,7 +17,8 @@ Annotation types use the same `@name` syntax as [definition annotations](../defi
 
 ```
 simple_type = atom_type {"@" qualid ["(" annot_arg {"," annot_arg} ")"]}
-atom_type   = qualid | applied_type | fun_type | duck_type | extension_type | "(" type ")"
+atom_type   = qualid | applied_type | fun_type | duck_type | extension_type
+            | "(" type ")"
 ```
 
 ## Semantics
@@ -28,8 +29,8 @@ An annotation type `T @a` is identical to `T` for all type-system purposes:
 
 ```jo
 val x: String @annot = "hello"
-val y: String = x   // OK — String @annot conforms to String
-val z: String @annot = y   // OK — String conforms to String @annot
+val y: String = x           // ok: String @annot conforms to String
+val z: String @annot = y    // ok: String conforms to String @annot
 ```
 
 Annotations are stripped before conformance checking, unification, and type inference. They leave no trace at runtime.
@@ -44,7 +45,7 @@ type Keyword[T] = T @py.keyword
 
 // In a generic interface
 interface SortedApi
-  def sorted(iterable: Any, reverse: Keyword[Bool] = false): py.Value
+  def sorted(iterable: Any, reverse: Keyword[Bool] = false): py.Dynamic
 end
 
 // In a function type

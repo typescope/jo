@@ -42,5 +42,5 @@ Securing AI-generated code at the language level requires solving three problems
    cannot be recovered through the derived one. Reflection and object inspection, as
    in Java and JavaScript, break this guarantee.
 
-Jo is the first secure programming language to address these challenges. See
-[Two-world architecture](two-worlds.md) and [Secure language design](language-design.md).
+Jo addresses all three in one design. See
+[Two-World Architecture](two-worlds.md) and [Language Design](language-design.md).

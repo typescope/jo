@@ -56,7 +56,7 @@ var mutable = "can change"
 val Point(x, y) = getPoint()
 
 // Pattern definition
-pattern Positive: Int = case x if x > 0
+pattern Positive: Partial[Int] = case x if x > 0
 
 // Type definition
 type UserId = Int
@@ -74,7 +74,7 @@ defer def authenticate(token: String): User
 
 // Interface definition
 interface Logger
-  def log(message: String): Unit
+  def log(message: String): Unit receives IO.stdout
 end
 
 // Class definition

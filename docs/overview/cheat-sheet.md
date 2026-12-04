@@ -63,7 +63,9 @@ if "abc-42".matchFirst(`(?<w>\w+)-(?<n>\d+)`) is Some(m) then
   println m["w"]                                  // abc
 
 println "a1b22".replaceAll(`\d+`, _ => "N")    // aNbN
-println "hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1]) // world hello
+
+// swap two words: prints "world hello"
+println "hello world".replaceFirst(`(\w+)\s+(\w+)`, m => m[2] + " " + m[1])
 ```
 
 ## Variables
@@ -148,8 +150,8 @@ class Rectangle                       // explicit constructor
   val w: Int
   val h: Int
   def Rectangle(width: Int, height: Int) =
-    w = width
-    h = height
+    this.w = width
+    this.h = height
 end
 
 class Counter                         // with body
@@ -220,6 +222,7 @@ pattern Even: Partial[Int] = case x if x % 2 == 0
 match n
   case Positive & Even => "positive even"
   case !Positive => "non-positive"
+  case _ => "positive odd"
 
 // extracting pattern
 pattern Name(name: String): Student =
@@ -237,7 +240,10 @@ match list
   case [] => "empty"
   case [x] => "one"
   case [first, ..middle, last] => "many"
-  case [..positives while Positive, ..rest] => "guarded repeat"
+
+// repeat with a guard: binds the leading positive elements
+match list
+  case [..positives while Positive, ..rest] => positives
 
 // custom infix pattern
 pattern (head: T) :: [T](tail: List[T]): Partial[List[T]] =
@@ -267,7 +273,7 @@ x => x + 1
 ```jo
 // type alias
 type Name = String
-type Result[T] = Option[T]
+type Maybe[T] = Option[T]
 
 // function type
 type Transform = Int => String
@@ -278,7 +284,7 @@ type BinOp = (Int, Int) => Int
 
 ```jo
 type Shape = Circle | Rectangle
-type Result[T] = Ok(value: T) | Err(msg: String)
+type Id = Int | String
 
 // pattern match on union
 match shape
@@ -305,12 +311,12 @@ log 42                            // 42.toString applied automatically
 ```jo
 // define an extension
 extension ListOps[T] for List[T]
-  def isEmpty: Bool = xs is []
-  def head: T = match xs case [x, .._] => x
+  def isSingleton: Bool = this is [_]
+  def firstOr(default: T): T = if this is [x, .._] then x else default
 end
 
 // extension type
-type RichList[T] = List[T] :+ [ListOps.isEmpty, ListOps.head]
+type RichList[T] = List[T] :+ [ListOps.isSingleton, ListOps.firstOr]
 ```
 
 ## Typeclasses and Auto Parameters
@@ -352,11 +358,11 @@ with alpha = 3, beta = 6 in foo()
 ```jo
 // declare required capabilities
 def printOut(message: String): String receives IO.stdout = ...
-def pureFunction(x: Int): Int receives none = ...       // pure
+def noCapabilities(x: Int): Int receives none = ...     // takes no capabilities from the caller
 
 // control capabilities
 allow IO.stdout in baz()
-allow none in test()              // prove no effects
+allow none in test()              // check that test requires no capabilities
 
 // provision inside allow
 allow none in
@@ -368,8 +374,8 @@ allow none in
 ```jo
 namespace app.data
 
-import lib.List
-import lib.Map as HashMap
+import jo.List
+import jo.Map as HashMap
 ```
 
 ## Sections
@@ -393,5 +399,6 @@ private[App] def internal() = ... // private to App
 ## See Also
 
 - [Language Tour](language-tour.md) - Narrative introduction with explanations
-- [Get Started](../usage/getting-started.md) - Install and run Jo
+- [Install](../usage/install.md) - Install the `jo` command
+- [Getting Started](../usage/getting-started.md) - Create and run your first program
 - [Syntax Summary](../language/syntax/syntax-summary.md) - Formal grammar

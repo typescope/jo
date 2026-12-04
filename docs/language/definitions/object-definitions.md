@@ -6,7 +6,7 @@ Object definitions provide a convenient syntax for defining singleton values wit
 associated behavior. An object combines a value binding with a class definition,
 ensuring exactly one instance exists and is accessible through a named identifier.
 
-::: info When to Use Sections vs Objects
+::: info When to use sections vs objects
 If you need a **stateless** collection of functions that will **not** be used in union
 types or as interface implementations, prefer **section definitions** instead. Sections
 provide a simpler mechanism for grouping related functions without creating singleton
@@ -36,13 +36,13 @@ and direct views only:
 
 ```jo
 interface Logger
-  def log(msg: String): Unit
-  def error(msg: String): Unit
+  def log(msg: String): Unit receives IO.stdout
+  def error(msg: String): Unit receives IO.stderr
 end
 
 object ConsoleLogger
   def log(msg: String): Unit = println(msg)
-  def error(msg: String): Unit = eprintln(msg)
+  def error(msg: String): Unit = IO.stderr(msg + "\n")
 
   view Logger
 end
@@ -82,7 +82,7 @@ class instead if parameterized behavior is needed.
 Since delegate views (`view I = ref`) require a stable field reference, they are
 naturally unavailable in objects. Only direct views (`view I`) are supported.
 
-::: info Rationale: No Global Variables
+::: info Rationale: no global variables
 Jo does not support global variables. Since objects desugar to module-level definitions,
 allowing fields would introduce global state — even immutable `val` fields, which may
 reference mutable class instances or create initialization order problems between objects.
@@ -102,7 +102,7 @@ object Logger
 end
 
 Logger.log("hello")    // correct
-new Logger()           // Error: cannot instantiate object type
+new Logger()           // error: cannot create new instance of the object Logger
 ```
 
 **Top-level only** — object definitions must appear at the top level of a namespace,
@@ -119,21 +119,21 @@ interface Formatter
   def format(value: Int): String
 end
 
-object HexFormatter
-  def format(value: Int): String = "0x" + intToHexString(value)
+object PlainFormatter
+  def format(value: Int): String = value.toString
   view Formatter
 end
 
-object DecFormatter
-  def format(value: Int): String = value.toString()
+object BracketFormatter
+  def format(value: Int): String = "[" + value + "]"
   view Formatter
 end
 
 def display(value: Int, fmt: Formatter): Unit =
   println(fmt.format(value))
 
-display(255, HexFormatter)  // Prints: 0xFF
-display(255, DecFormatter)  // Prints: 255
+display(255, PlainFormatter)    // Prints: 255
+display(255, BracketFormatter)  // Prints: [255]
 ```
 
 ## Union Types
