@@ -35,7 +35,7 @@ class FileLogger(path: String)
   view Logger
 end
 
-val l: Logger = new FileLogger("/tmp/log")  // OK: FileLogger <: Logger
+val l: Logger = new FileLogger("/tmp/log")  // ok: FileLogger <: Logger
 ```
 
 **Delegate view** — the class forwards abstract interface methods to a held object:
@@ -45,7 +45,7 @@ class Service(logger: Logger)
   view Logger = logger
 end
 
-val l: Logger = new Service(someLogger)  // OK: Service <: Logger
+val l: Logger = new Service(someLogger)  // ok: Service <: Logger
 ```
 
 ### Class Types in Union Types
@@ -74,7 +74,7 @@ Each instantiation is a distinct type with no subtype relationship to other inst
 class Box[T](value: T)
 
 val intBox: Box[Int] = new Box(42)
-val anyBox: Box[Any] = intBox  // Error: Box[Int] is not a subtype of Box[Any]
+val anyBox: Box[Any] = intBox  // error: Expect type Box[Any], found = Box[Int]
 ```
 
 ## Interface Types
@@ -96,7 +96,7 @@ modules:
 type UserId = Int
 
 val id: UserId = 42
-val n: Int = id   // OK: UserId and Int are the same type
+val n: Int = id   // ok: UserId and Int are the same type
 ```
 
 Aliases are **substitutable** in both directions:
@@ -108,7 +108,7 @@ type UserName = String
 def sendEmail(to: EmailAddress): Unit = ...
 
 val name: UserName = "Alice"
-sendEmail(name)  // OK: UserName = String = EmailAddress
+sendEmail(name)  // ok: UserName = String = EmailAddress
 ```
 
 Aliases have **no runtime representation** and leave no trace after compilation. For a
@@ -119,7 +119,7 @@ class Temperature(value: Float)
 class Distance(value: Float)
 
 val t = Temperature(98.6)
-val d: Distance = t  // Error: different types
+val d: Distance = t  // error: Expect type Distance, found = Temperature
 ```
 
 ## Type Parameters

@@ -53,7 +53,7 @@ The starting point of a flow typing will create a flow scope `sc` which maintain
 - A map of introduced pattern name to their symbols
 
 Unlike traditional lexical scope, a flow scope creates bindings that
-progressively become available in typing latter parts of an expression in the
+progressively become available in typing later parts of an expression in the
 same lexical scope.
 
 The flow scope is flat -- pattern variables of a flow scope are not available in
@@ -74,7 +74,7 @@ Definitely bound pattern variables are available in the expression scope:
 There are several things that "flow" in flow typing:
 
 - The set of definitely bound variables in a flow scope may grow or shrink.
-- The set of available pattern variables grow as flow typing progresses.
+- The set of available pattern variables grows as flow typing progresses.
 
 A definitely bound pattern variable in a flow scope might become unbound as
 typing progresses. However, a pattern variable once created will always be
@@ -119,7 +119,7 @@ The following rules apply in flow typing an expression with a flow scope `sc`:
     ```jo
     // Both branches bind 'value'
     if x is Some(value) || default is Some(value) then
-      println(value)  // OK: value bound in both branches
+      println(value)  // ok: value bound in both branches
     ```
 
 - **`! e`:**

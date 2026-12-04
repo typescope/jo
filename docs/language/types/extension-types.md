@@ -59,10 +59,10 @@ When an extension method has the same name as a member of the base type, the com
 produces a warning. Append `!` to the method reference to suppress it:
 
 ```jo
-// Warning: .show shadows a member of Box[T]
+// warning: Extension method .show shadows a member of the base type
 type ExtBox[T] = Box[T] :+ [BoxOps.show]
 
-// OK: override intentional
+// ok: the override is intentional
 type ExtBox[T] = Box[T] :+ [BoxOps.show!]
 ```
 
@@ -87,8 +87,8 @@ An extension type `T :+ [m1, ...]` is equivalent to `T` for all purposes **excep
 type Option[T] = (Some[T] | None) :+ [OptionOps.isEmpty, OptionOps.getOrElse]
 
 // Subtyping works as for the base union type
-val a: Option[Int] = Some(42)    // OK: Some[Int] <: Option[Int]
-val b: Option[Int] = None        // OK: None <: Option[Int]
+val a: Option[Int] = Some(42)    // ok: Some[Int] <: Option[Int]
+val b: Option[Int] = None        // ok: None <: Option[Int]
 
 // Pattern matching works as for the base union type
 match a
@@ -98,7 +98,7 @@ end
 
 // Extension type is interchangeable with its base type
 def foo(x: Some[Int] | None): Unit = ...
-foo(a)  // OK: Option[Int] is equivalent to Some[Int] | None
+foo(a)  // ok: Option[Int] is equivalent to Some[Int] | None
 ```
 
 Extension types do not introduce new runtime representations. At runtime, an extension type value is indistinguishable from a value of the base type.

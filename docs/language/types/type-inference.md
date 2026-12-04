@@ -84,11 +84,11 @@ Some situations require explicit type annotations:
 Return type must be explicit for recursion:
 
 ```jo
-// ❌ Error - cannot infer recursive type
+// error: Recursive function needs explicit return type: factorial
 def factorial(n: Int) =
   if n <= 1 then 1 else n * factorial(n - 1)
 
-// ✓ OK - explicit return type
+// ok: explicit return type
 def factorial(n: Int): Int =
   if n <= 1 then 1 else n * factorial(n - 1)
 ```
@@ -98,7 +98,7 @@ def factorial(n: Int): Int =
 Explicit annotation clarifies intent:
 
 ```jo
-// Ambiguous - need explicit annotation
+// error: Cannot find common result type, tp1 = Int, tp2 = String
 val value = if condition then 42 else "hello"
 
 // Clear intent with annotation

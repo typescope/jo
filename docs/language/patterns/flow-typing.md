@@ -6,13 +6,13 @@ This document describes the flow typing rules that govern pattern matching in Jo
 
 Each case pattern forms a single flow typing scope.
 
-::: info Local Reasoning Design Principle
+::: info Local reasoning design principle
 Pattern matching uses a single flat flow typing scope per case. Nested patterns do not introduce nested scopes—all variables bound within a case pattern share the same scope and flow from left to right. This enables local reasoning by eliminating scope nesting complexity.
 
 Pattern parameters in pattern definitions are an exception: they are predefined in the flow scope for each case, allowing them to be referenced throughout the pattern body.
 :::
 
-The flow scope follow the following rules:
+The flow scope follows these rules:
 
 - The flow typing goes from left to right, inner to outer for complex patterns
 - A pattern variable may be bound at most once in a pattern
@@ -64,7 +64,7 @@ case Pair(x, y) =>
   x + y
 end
 
-// ❌ Error - x bound twice
+// error: The pattern variable x is already bound
 match pair
 case Pair(x, x) => ...
 ```
@@ -86,11 +86,11 @@ end
 A variable is definitely bound after the or-pattern if it is bound in all branches.
 
 ```jo
-// ✓ OK - both bind x
+// ok: both bind x
 match either
 case Left(x) | Right(x) => x
 
-// ✓ OK - but neither x nor y can be used in the branch
+// ok: but neither x nor y can be used in the branch
 match result
 case Left(x) | Right(y) => ...
 ```
@@ -100,10 +100,10 @@ case Left(x) | Right(y) => ...
 A variable is definitely bound if it is definitely bound in `p₁` or `p₂`. It is an error if a pattern variable is definitely bound in both `p₁` and `p₂`.
 
 ```jo
-// ✓ OK - x from first, y from second
+// ok: x from first, y from second
 case (x ~ _) & (_ ~ y) => ...
 
-// ❌ Error - x bound in both
+// error: The pattern variable x is already bound
 case Some(x) & Just(x) => ...
 ```
 
@@ -112,11 +112,11 @@ case Some(x) & Just(x) => ...
 No variables are bound. Variables bound in the nested pattern `p` are not accessible because the not-pattern succeeds only when `p` fails.
 
 ```jo
-// ✓ OK - no variables bound
+// ok: no variables bound
 match value
 case !Positive => "not positive"
 
-// ❌ Error - x is not available in the branch
+// error: x is not available in the branch
 match option
 case !(Some(x)) => x  // x not bound when Some(_) doesn't match
 ```

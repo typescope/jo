@@ -91,7 +91,7 @@ See [Duck Types](duck-types.md).
 
 A lambda may adapt to an interface with a single abstract method when the shapes are compatible.
 
-See [Lambda Types](lambda-types.md).
+See [Lambdas](../expressions/lambdas.md#lambda-interfaces).
 
 ## Adaptation Does Not Chain Arbitrarily
 

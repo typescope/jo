@@ -47,8 +47,11 @@ type Logger = String => Unit receives IO.stdout
 
 val log: Logger = msg => println("[LOG] " + msg)
 
-log("hello")                                      // IO.stdout from ambient scope
-with IO.stdout = customOutput in log("hello")     // IO.stdout overridden at call site
+// IO.stdout from ambient scope
+log("hello")
+
+// IO.stdout overridden at call site
+with IO.stdout = customOutput in log("hello")
 ```
 
 Context parameters **not** listed in `receives` are captured at lambda creation time,

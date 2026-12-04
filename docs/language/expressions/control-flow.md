@@ -1,6 +1,6 @@
 # Control Flow
 
-This section defines Jo’s control-flow constructs: `if`, `match`, `rescue`, `return`, `while`, `for`, `break`, and `continue`.
+This page defines Jo's control-flow constructs: `if`, `match`, `rescue`, `return`, `while`, `for`, `break`, and `continue`.
 
 ## If
 
@@ -179,17 +179,17 @@ end
 The pattern in a for loop must be exhaustive. The compiler warns about non-exhaustive patterns that could fail at runtime:
 
 ```jo
-// Warning: non-exhaustive pattern (missing None)
+// warning: The pattern value definition will fail for the case: None
 for Some(x) in optionList do
   println(x)
 end
 
-// OK: exhaustive pattern - all lists have elements
+// ok: the pattern is exhaustive
 for x in list do
   println(x)
 end
 
-// OK: filtering via guard condition
+// ok: filtering with a guard condition
 for Point(x, y) in points if x > 0 do
   println(x)
 end
@@ -201,7 +201,7 @@ end
 rescue ::= atom "rescue" simple_pattern "=>" block
 ```
 
-The rescue expression handles error branches of a union type inline. The pattern must match exactly one of the two branches of a two-branch union type. If the success branch type defines a parameterless `.success` method, the result is automatically unwrapped to the payload.
+The rescue expression handles error branches of a union type inline. The pattern must match exactly one of the two branches of a two-branch union type. If the union type defines a parameterless `.success` method, the result is automatically unwrapped to the payload.
 
 ```jo
 def parseWithFallback(s: String): Int =

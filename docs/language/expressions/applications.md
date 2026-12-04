@@ -55,7 +55,7 @@ Each inline argument is a closed expression (`expr`).
 Nested colon calls are not allowed inline:
 
 ```jo
-foo: bar: 1, 2, 3   // Invalid
+foo: bar: 1, 2, 3   // error
 ```
 
 Use regular delimited calls instead:
@@ -111,18 +111,19 @@ inline or multiline.
 
 ### Restrictions
 
-Inline colon syntax are not allowed in comma contexts, such as
+Inline colon calls are not allowed in comma contexts, such as
 parenthesis-call arguments, bracket arguments, or collection literals:
 
 ```jo
-(foo: 1, 2)     // Invalid
-bar(foo: 1, 2)  // Invalid
-[foo: 1, 2]     // Invalid
+(foo: 1, 2)     // error
+bar(foo: 1, 2)  // error
+[foo: 1, 2]     // error
 ```
 
 ## Named Arguments
 
 Explicit calls also support named arguments:
+
 ```jo
 Range(x, y, inclusive = true, step = 1)
 connect(host, port, timeout = 30)
@@ -137,8 +138,8 @@ add(a = 1, c = 3, b = 2)
 You can mix positional and named arguments, but positional arguments must come first:
 
 ```jo
-add(1, c = 3)      // OK
-add(c = 3, 1)      // Error
+add(1, c = 3)      // ok
+add(c = 3, 1)      // error: positional argument after a named one
 ```
 
 Named arguments also work with constructor calls:
@@ -165,7 +166,7 @@ Named arguments are not allowed in a regular vararg call:
 ```jo
 def sum(args: ..Int): Int = ...
 
-sum(x = 1, y = 2)   // Error: named arguments not supported for varargs
+sum(x = 1, y = 2)   // error: named arguments are not supported for varargs
 ```
 
 When the vararg element type is `Mixed[T]` (from `jo.compile`), named arguments are permitted and each one is wrapped as `namedArg("name", value)` in the list. This lets backends such as Python inspect the name and emit keyword arguments:
@@ -181,8 +182,8 @@ call("open", "data.txt", mode = "r", encoding = "utf-8")
 The same rule applies as for regular calls: positional arguments must come before named ones, and the same name may not appear twice:
 
 ```jo
-call("open", mode = "r", "data.txt")    // Error: positional after named
-call("open", mode = "r", mode = "w")    // Error: duplicate name
+call("open", mode = "r", "data.txt")    // error: positional after named
+call("open", mode = "r", mode = "w")    // error: duplicate name
 ```
 
 ## Type Application
@@ -229,9 +230,9 @@ inspects the type of the receiver at the call site:
 
 ```jo
 identity[Int](42)   // identity is polymorphic → type application
-array[0]            // array is not polymorphic → bracket application: array.get(0)
+array[0]            // array is not polymorphic → array.get(0)
 value.cast[String]  // cast is polymorphic → type application
-map["key"]          // map is not polymorphic → bracket application: map.get("key")
+map["key"]          // map is not polymorphic → map.get("key")
 ```
 
 ## Equality and Inequality

@@ -14,7 +14,10 @@ Escape sequences processed in single-line strings:
 
 | Sequence | Meaning |
 |---|---|
+| `\b` | backspace |
+| `\f` | form feed |
 | `\n` | newline |
+| `\r` | carriage return |
 | `\t` | horizontal tab |
 | `\"` | double quote |
 | `\\` | backslash |
@@ -114,7 +117,7 @@ An interpolated string is desugared into string concatenations during type check
 
 | Feature | `"..."` | `"""..."""` |
 |---|---|---|
-| Escape sequences | All (`\n`, `\t`, `\"`, `\\`, `\u{...}`) | Only `\u{...}` |
+| Escape sequences | All (`\n`, `\t`, `\"`, `\\`, `\u{...}`, ...) | Only `\u{...}` |
 | Interpolation | Yes | Yes |
 | Indentation stripping | No | Yes |
 | Spans multiple lines | No | Yes |

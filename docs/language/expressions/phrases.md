@@ -60,7 +60,7 @@ first.
 
 ## Control Flow
 
-`if` and `while` are as most languages:
+`if` and `while` work as in most languages:
 
 ```jo
 if x > 0 then

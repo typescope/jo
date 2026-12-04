@@ -64,7 +64,7 @@ val min: Char = 0           // U+0000
 val max: Char = 0x10FFFF    // U+10FFFF (highest valid Unicode code point)
 
 // Invalid: surrogate code points are rejected
-// val invalid: Char = 0xD800  // Error: surrogate code point
+// val invalid: Char = 0xD800  // error: surrogate code point
 ```
 
 ### Float

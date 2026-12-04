@@ -307,22 +307,23 @@ case Ident(name) | Keyword(name) | Operator(name) =>
 All branches must bind exactly the same set of variables:
 
 ```jo
-// ✓ OK - both bind x
+// ok: both bind x
 match either
 case Left(x) | Right(x) => x
 
-// ❌ Error - Left binds x, Right binds y
+// error: Left binds x, Right binds y
 match result
 case Left(x) | Right(y) => ...
 
-// ❌ Error - first binds x and y, second binds only x
+// error: first binds x and y, second binds only x
 match result
 case Pair(x, y) | Single(x) => ...
 ```
 
-::: info Design Rationale: Uniform Binding Requirement
+::: info Design rationale: uniform binding requirement
 OR-patterns require all branches to bind the same variables (not just a common subset) to prevent accidental errors. If we allowed different sets, forgetting to bind a variable in one branch would go unnoticed—the variable would simply be excluded from the common set. By requiring uniform bindings, the compiler catches these mistakes immediately.
 :::
+
 ## And Patterns
 
 **Syntax:** `pattern₁ & pattern₂`
@@ -343,10 +344,10 @@ case _ => "not positive"
 A variable is definitely bound if it is definitely bound in either `pattern₁` or `pattern₂`. It is an error if a variable is definitely bound in both patterns.
 
 ```jo
-// ✓ OK - x bound in first pattern, y in second
+// ok: x bound in first pattern, y in second
 case (x ~ _) & (_ ~ y) => ...
 
-// ❌ Error - x bound in both patterns
+// error: The pattern variable x is already bound
 case Some(x) & Just(x) => ...
 ```
 
@@ -373,10 +374,10 @@ case None => "no value"
 Variables bound within a not-pattern are **not available** in the match branch, since the pattern succeeds only when the nested pattern fails to match.
 
 ```jo
-// ✓ OK - no variables bound
+// ok: no variables bound
 case !Positive => "not positive"
 
-// ❌ Error - x would be bound when pattern fails
+// error: x would be bound when pattern fails
 case !(Some(x)) => x  // x is not bound here
 ```
 
