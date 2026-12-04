@@ -74,7 +74,7 @@ Function parameters (capabilities) are the only door to the outside world.
     </div>
     <div class="sbx-cell sbx-ct">
       <div class="sbx-item"><span class="sbx-ico sbx-yes">✓</span> Aware of business logic</div>
-      <div class="sbx-desc">Rules like "read only this user's rows" or "only these 5 narrowed REST APIs" are typed capabilities the compiler enforces.</div>
+      <div class="sbx-desc">Rules like "read only this user's rows" or "only these 2 narrowed REST APIs" are typed capabilities the compiler enforces.</div>
     </div>
   </div>
   <div class="sbx-row">
