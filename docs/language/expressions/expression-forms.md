@@ -104,4 +104,4 @@ See [Phrases](phrases.md) and [Control Flow](control-flow.md).
 
 ## Blocks
 
-A block is a vertically aligned sequence of phrases, introduced by a definition's `=`, by `=>`, or by `then`, `else`, `do`, `in`, or `case =>`. An assignment's `=` and a `return` take a single expression, not a block. See [Blocks](blocks.md).
+A block is a vertically aligned sequence of phrases, introduced by the `=` of a definition or an assignment, by `=>`, or by `then`, `else`, `do`, `in`, or `case =>`. A `return` takes a single expression, not a block. See [Blocks](blocks.md).

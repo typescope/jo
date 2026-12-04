@@ -24,12 +24,12 @@ The following tokens introduce a block after themselves:
 
 **Control flow:** `then`, `else`, `do` (in `while`/`for`), `case =>`, `in` (in `allow`/`with`)
 
-**Definitions:** `=` in `val`/`var`/`def`/`param`
+**Definitions and assignments:** `=` in `val`/`var`/`def`/`param`, and in an assignment `x = ...`
 
 **Lambdas:** `=>` (lambda body)
 
 ::: info
-An **assignment** (`x = ...`) and a **`return`** take a single expression, not a block. Only a *definition's* `=` opens a block, so a bare `=` after a plain name never begins a multi-phrase region.
+A **`return`** takes a single expression, not a block.
 
 Pattern definitions (`pattern ... =`) do not start blocks either. Their right-hand side consists of case clauses, which are not expressions.
 :::

@@ -175,10 +175,10 @@ simple_expr = words
 expr = simple_expr | inline_colon_call
 
 (* phrase: an expr, or a phrase-only statement. a block is a run of phrases   *)
-(* only a definition "=", "=>", and the keywords then/else/do/in open a block.  *)
-(* an assignment and a return take a single expr, never a multi-phrase block.    *)
+(* "=", "=>", and the keywords then/else/do/in open a block.                    *)
+(* a return takes a single expr, never a multi-phrase block.                     *)
 phrase = expr
-       | (name | select | bracket_apply) "=" expr           -- assign
+       | (name | select | bracket_apply) "=" block          -- assign
        | "return" [expr]
        | "break"
        | "continue"

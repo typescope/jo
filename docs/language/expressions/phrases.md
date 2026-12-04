@@ -16,7 +16,7 @@ if x > 0 then println x   // open if
 ## Assignment
 
 ```
-(name | select | bracket_apply) "=" expr
+(name | select | bracket_apply) "=" block
 ```
 
 Assignments are statements — they do not produce values.
@@ -47,16 +47,13 @@ matrix[i, j] = 0
 
 ### Block Assignment
 
-The right-hand side of an assignment is a single expression. It may start on the
-next line, but it does not open a block:
+The right-hand side of an assignment starts a block:
 
 ```jo
 result =
-  compute() * 2
+  val temp = compute()
+  temp * 2
 ```
-
-To assign the result of several phrases, bind the intermediate values with `val`
-first.
 
 ## Control Flow
 
