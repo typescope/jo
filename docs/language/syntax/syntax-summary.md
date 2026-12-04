@@ -70,16 +70,15 @@ See [Regular Expressions](../expressions/regular-expressions.md).
 The following words are reserved and cannot be used as identifiers:
 
 ```
-allow       annotation  auto        as          case
-break       class       continue    def         defer
-do          else
-end         extension   false       for
-if          import      in          interface   is
-match       namespace   new         object
-param       pattern     private     receives    rescue
-return      section     then        this        true
-type        union       val         var         view
-while       with
+allow       annotation  as          auto        begin
+break       case        class       continue    def
+defer       do          else        end         extension
+false       for         if          import      in
+interface   is          match       namespace   new
+object      param       pattern     private     receives
+rescue      return      section     then        this
+true        type        union       val         var
+view        while       with
 ```
 
 Additionally,
@@ -255,7 +254,6 @@ sequence_item = pattern
 type = simple_type {"|" simple_type}                        -- union_type
      | simple_type ":-" "[" adapter_list "]"                -- duck_type
      | simple_type ":+" "[" method_ref_list "]"             -- extension_type
-     | simple_type {simple_type}                            -- expr_type
      | param_types "=>" type [receive_params]               -- lambda_type
 
 simple_type = atom_type
