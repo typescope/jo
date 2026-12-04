@@ -641,6 +641,46 @@ html .vp-code span.jo-verdict-caution  { color: var(--jo-confined); }
   }
 }
 
+/* On a wide screen a section sets its text beside its diagram, so neither
+   leaves half the frame empty. The diagram drops its frame there, and the
+   cards run below at full width. */
+@media (min-width: 1280px) {
+  .integrations.split {
+    display: grid;
+    grid-template-columns: 344px minmax(0, 1fr);
+    grid-template-areas:
+      'head figure'
+      'more figure';
+    grid-template-rows: auto 1fr;
+    column-gap: 56px;
+  }
+
+  .integrations.split .integrations-head {
+    grid-area: head;
+  }
+
+  .integrations.split .integrations-more {
+    grid-area: more;
+  }
+
+  .integrations.split .integrations-figure {
+    grid-area: figure;
+    align-self: center;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+  }
+
+  .integrations.split .integrations-figure-scroll {
+    padding: 0;
+  }
+
+  .integrations.split .integration-grid {
+    grid-column: 1 / -1;
+    margin-top: 56px;
+  }
+}
+
 @media (max-width: 640px) {
   .integrations,
   .integrations + .integrations {
