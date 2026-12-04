@@ -88,7 +88,7 @@ val age  = 25
 
 ### Syntax
 
-```
+```ebnf
 interpolation ::= '\{' expression '}'
 ```
 

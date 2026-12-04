@@ -2,8 +2,133 @@ import { defineConfig } from 'vitepress'
 import { readFileSync } from 'fs'
 import { resolve, dirname } from 'path'
 import { fileURLToPath } from 'url'
+import githubLight from 'shiki/themes/github-light.mjs'
+import githubDark from 'shiki/themes/github-dark.mjs'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
+
+// Syntax colours. Green, amber and red mean granted, confined and rejected on
+// this site, and blue is a link, so ordinary tokens stay on the hues those
+// four leave free. Roles are told apart by hue and weight:
+//
+//   keyword     violet, hue 300
+//   type        teal, hue 205
+//   literal     plum, hue 350
+//   definition  ink, bold
+//   comment     the page's own grey
+//
+// Operators and plain names are ink. The three hues share one lightness, 46
+// in light mode and 80 in dark, as the colours in custom.css do. Every one
+// is at least 4.5:1 on the code background.
+const syntax = {
+  light: {
+    ink: '#221d17',
+    keyword: '#6b30af',
+    type: '#02646d',
+    string: '#8e2f63',
+    constant: '#8e2f63',
+    comment: '#6f685c',
+    added: '#21763c',
+    removed: '#9c443c',
+  },
+  dark: {
+    ink: '#ebe7e2',
+    keyword: '#c8aefa',
+    type: '#71cfd9',
+    string: '#eba6c6',
+    constant: '#eba6c6',
+    comment: '#908b84',
+    added: '#83d494',
+    removed: '#ffa196',
+  },
+}
+
+// GitHub's themes supply the scope rules. Their colours are swapped for the
+// roles above, and a few rules are added where GitHub gives two roles one
+// colour: a definition and a type, an operator and a keyword.
+function codeThemeFrom(base, name, from, c) {
+  return {
+    ...base,
+    name,
+    colorReplacements: {
+      [from.ink]: c.ink,
+      [from.keyword]: c.keyword,
+      [from.entity]: c.type,
+      [from.string]: c.string,
+      ...(from.regexp ? { [from.regexp]: c.string } : {}),
+      [from.constant]: c.constant,
+      [from.comment]: c.comment,
+      // Parameters and other variables. Orange would read as "confined".
+      [from.variable]: c.ink,
+      // What is left of GitHub's green and red after the rules below is diff
+      // output, where they do mean added and removed.
+      [from.green]: c.added,
+      [from.red]: c.removed,
+    },
+    tokenColors: [
+      ...base.tokenColors,
+      // A shell command name is scoped as a function call with a nested
+      // entity, so it is named here to take the whole style, not half of it.
+      { scope: ['entity.name.function', 'entity.name.command', 'support.function.builtin.shell'], settings: { foreground: c.ink, fontStyle: 'bold' } },
+      { scope: ['keyword.operator', 'punctuation.definition.list.begin.markdown'], settings: { foreground: c.ink } },
+      // In a shell command only quoted strings and comments are coloured.
+      // Flags and bare arguments are ink, so a command line reads as text.
+      { scope: ['string.unquoted.argument.shell', 'constant.other.option'], settings: { foreground: c.ink } },
+      // Operators that are words still read as keywords.
+      {
+        scope: ['keyword.operator.logical.python', 'keyword.operator.word', 'keyword.operator.new', 'keyword.operator.expression', 'entity.name.tag'],
+        settings: { foreground: c.keyword },
+      },
+      { scope: ['constant.character.escape', 'string.regexp constant.character.escape'], settings: { foreground: c.constant, fontStyle: 'bold' } },
+    ],
+  }
+}
+
+const codeTheme = {
+  light: codeThemeFrom(githubLight, 'jo-light', {
+    ink: '#24292e', keyword: '#d73a49', entity: '#6f42c1', string: '#032f62', constant: '#005cc5',
+    comment: '#6a737d', variable: '#e36209', green: '#22863a', red: '#b31d28',
+  }, syntax.light),
+  dark: codeThemeFrom(githubDark, 'jo-dark', {
+    ink: '#e1e4e8', keyword: '#f97583', entity: '#b392f0', string: '#9ecbff', constant: '#79b8ff',
+    comment: '#6a737d', variable: '#ffab70', green: '#85e89d', red: '#fdaeb7', regexp: '#dbedff',
+  }, syntax.dark),
+}
+
+// A comment that reports the compiler's verdict on its line takes the colour
+// of that verdict. The transformer only adds a class, so custom.css can give
+// it the right shade in light and dark.
+const verdicts = [
+  ['jo-verdict-rejected', /^(?:\/\/|#)\s*(?:[❌✗]|(?:error|invalid|rejected)\s*(?:$|[:,.!(—–-]))/i],
+  ['jo-verdict-granted', /^(?:\/\/|#)\s*(?:[✓✅]|(?:ok|valid)\s*(?:$|[:,.!(—–-]))/i],
+  ['jo-verdict-caution', /^(?:\/\/|#)\s*warning\s*(?:$|[:,.!(—–-])/i],
+]
+
+const verdictComments = {
+  name: 'jo:verdict-comments',
+  span(node) {
+    const text = node.children.map(child => child.value ?? '').join('').trim()
+    const verdict = verdicts.find(([, pattern]) => pattern.test(text))
+
+    if (verdict) this.addClassToHast(node, verdict[0])
+  },
+}
+
+// The grammar notation of the syntax summary and the proposals: a rule name,
+// quoted terminals, `(* ... *)` comments and `-- label` notes.
+const ebnfGrammar = {
+  name: 'ebnf',
+  scopeName: 'source.ebnf',
+  patterns: [
+    { name: 'comment.block.ebnf', begin: '\\(\\*', end: '\\*\\)' },
+    { name: 'comment.line.ebnf', match: '--\\s.*$' },
+    { name: 'string.quoted.double.ebnf', begin: '"', end: '"', patterns: [{ match: '\\\\.' }] },
+    { name: 'string.quoted.single.ebnf', begin: "'", end: "'" },
+    { name: 'entity.name.function.ebnf', match: '^\\s*[A-Za-z_][A-Za-z0-9_]*(?=\\s*(?:::)?=)' },
+    { name: 'constant.language.ebnf', match: '\\b[A-Z][A-Z0-9_]+\\b' },
+  ],
+}
+
 const joGrammar = JSON.parse(readFileSync(resolve(__dirname, '../../tools/vscode/syntaxes/jo.tmLanguage.json'), 'utf-8'))
 
 // Written by .github/scripts/fetch-stdlib-docs.sh, newest version first. Absent
@@ -28,7 +153,7 @@ const stdlibNav = stdlibVersions.length === 0 ? [] : [{
 
 export default defineConfig({
   title: 'Jo Programming Language',
-  description: 'Secure programming for the AI era',
+  description: 'Jo is a statically typed language with compile-time sandboxing. Capabilities are explicit, fine-grained, and checked by the compiler.',
   srcDir: '.',
   srcExclude: ['**/.vitepress/**', '**/img/**', '**/jo_lexer.py*', '**/setup.py', '**/__pycache__/**'],
 
@@ -36,31 +161,95 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/img/logo.svg' }],
     // iOS home screen does not render SVG icons, so ship a raster fallback.
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
+    ['meta', { property: 'og:site_name', content: 'Jo' }],
+    ['meta', { property: 'og:image', content: 'https://jo-lang.org/apple-touch-icon.png' }],
+    ['meta', { name: 'twitter:card', content: 'summary' }],
   ],
+
+  // The blog index is a component on an untitled page. Name it here, so the
+  // tab and its link preview do not fall back to the site title alone.
+  transformPageData(pageData) {
+    if (pageData.relativePath === 'blog/index.md' && !pageData.frontmatter.title) {
+      pageData.title = 'Blog'
+      pageData.description = 'Release notes and longer articles about the Jo programming language.'
+    }
+
+    // A post or a proposal is a dated record with an author, not a page of
+    // documentation for readers to correct, so it has no edit link.
+    if (/^(blog|jips)\//.test(pageData.relativePath)) {
+      pageData.frontmatter.editLink = false
+    }
+  },
+
+  // Link previews: each page announces its own title, summary and address.
+  // The address is the one the site serves. Without cleanUrls that is a
+  // directory for an index page and a .html file for every other page.
+  transformHead({ pageData, title, description }) {
+    if (pageData.isNotFound) return []
+
+    const path = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html')
+    const isPost = /^blog\/.+/.test(path)
+
+    return [
+      ['meta', { property: 'og:type', content: isPost ? 'article' : 'website' }],
+      ['meta', { property: 'og:title', content: title }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:url', content: `https://jo-lang.org/${path}` }],
+    ]
+  },
 
   vite: {
     resolve: { preserveSymlinks: true }
   },
 
   markdown: {
+    theme: codeTheme,
+    codeTransformers: [verdictComments],
+
+    // Sentence case, to match custom titles written in the pages.
+    container: {
+      infoLabel: 'Info',
+      tipLabel: 'Tip',
+      warningLabel: 'Warning',
+      dangerLabel: 'Danger',
+      detailsLabel: 'Details',
+    },
+
     languages: [
       {
         ...joGrammar,
         name: 'jo',
-      }
+      },
+      ebnfGrammar,
     ]
   },
 
   themeConfig: {
-    siteTitle: 'Jo Language',
+    siteTitle: 'Language',
+    logo: { light: '/img/logo.svg', dark: '/img/logo-dark.svg', alt: 'Jo' },
 
+    notFound: {
+      title: 'Page not found',
+      quote: 'The address may be mistyped, or the page may have moved. Search finds a page by its name.',
+      linkText: 'Go to the home page',
+    },
+
+    // Shown on pages without a sidebar: home, blog and JIPs.
+    footer: {
+      message: 'Jo is developed and maintained by <a href="https://typescope.ai">TypeScope</a>.',
+      copyright: 'Released under the <a href="https://github.com/typescope/jo/blob/main/LICENSE">Apache License 2.0</a>.',
+    },
+
+    // activeMatch keeps a section marked on every page inside it, not only on
+    // the page its link points to. Overview covers the folders that share the
+    // root sidebar.
     nav: [
-      { text: 'Overview', link: '/overview/' },
-      { text: 'Build Tool', link: '/usage/install' },
-      { text: 'Language Reference', link: '/language/design-principles' },
+      { text: 'Overview', link: '/overview/', activeMatch: '^/(overview|security|integration|guides)/' },
+      { text: 'Build Tool', link: '/usage/install', activeMatch: '^/usage/' },
+      { text: 'Language Reference', link: '/language/design-principles', activeMatch: '^/language/' },
       ...stdlibNav,
-      { text: 'JIPs', link: '/jips/' },
-      { text: 'Blog', link: '/blog/' },
+      { text: 'JIPs', link: '/jips/', activeMatch: '^/jips/' },
+      { text: 'Blog', link: '/blog/', activeMatch: '^/blog/' },
     ],
 
     sidebar: {
@@ -77,9 +266,9 @@ export default defineConfig({
         {
           text: 'Security',
           items: [
-            { text: 'Popular languages are unsafe', link: '/security/security-problem' },
-            { text: 'Two-world architecture', link: '/security/two-worlds' },
-            { text: 'Secure language design', link: '/security/language-design' },
+            { text: 'Popular Languages Are Unsafe', link: '/security/security-problem' },
+            { text: 'Two-World Architecture', link: '/security/two-worlds' },
+            { text: 'Secure Language Design', link: '/security/language-design' },
             { text: 'Data Query Agent', link: '/security/examples/data-query-agent' },
           ]
         },
@@ -178,14 +367,8 @@ export default defineConfig({
         }
       ],
 
-      '/blog/': [
-        {
-          text: 'Blog',
-          items: [
-            { text: 'All Posts', link: '/blog/' },
-          ]
-        }
-      ],
+      // No sidebar: a post list of one link only took space from the article.
+      '/blog/': [],
 
       '/jips/': [],
 
@@ -285,6 +468,11 @@ export default defineConfig({
 
     outline: {
       level: [2, 3]
-    }
+    },
+
+    editLink: {
+      pattern: 'https://github.com/typescope/jo/edit/main/docs/:path',
+      text: 'Edit this page on GitHub',
+    },
   }
 })

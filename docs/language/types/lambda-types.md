@@ -5,7 +5,7 @@ return type, and which context parameters are received at the call site.
 
 ## Syntax
 
-```
+```ebnf
 lambda_type = "(" [param_types] ")" "=>" type [receives_clause]
             | type "=>" type [receives_clause]
 receives_clause = "receives" (qualid {"," qualid} | "none")

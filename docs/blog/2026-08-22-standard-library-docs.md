@@ -7,7 +7,7 @@ description: Jo's standard library API documentation is now published at jo-lang
 
 # The Standard Library, Documented
 
-*August 22, 2026 · The Jo Team*
+<PostMeta />
 
 Until now, the honest answer to "what is in Jo's standard library?" was: read the
 source code inside [`lib/`](https://github.com/typescope/jo/tree/main/lib). That

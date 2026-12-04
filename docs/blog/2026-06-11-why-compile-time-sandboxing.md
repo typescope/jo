@@ -7,7 +7,7 @@ description: Runtime sandboxes confine processes. Compile-time sandboxing confin
 
 # Why Secure AI Needs Compile-Time Sandboxing
 
-*June 11, 2026 · The Jo Team*
+<PostMeta />
 
 AI agents are becoming more capable at automating tasks by generating and
 executing code. But AI agents cannot be fully trusted. Earlier this year,
@@ -39,16 +39,14 @@ Function parameters (capabilities) are the only door to the outside world.
 .sbx-cmp .sbx-cell { padding: 16px 20px; }
 .sbx-cmp .sbx-cell:first-child { border-right: 1px solid var(--vp-c-divider); }
 .sbx-cmp .sbx-row .sbx-cell { border-top: 1px solid var(--vp-c-divider); }
-.sbx-cmp .sbx-ct { background: var(--vp-c-brand-soft); }
 .sbx-cmp .sbx-head .sbx-title { font-weight: 700; font-size: 16px; color: var(--vp-c-text-1); display: flex; align-items: center; gap: 8px; }
-.sbx-cmp .sbx-head .sbx-ct .sbx-title { color: var(--vp-c-brand-1); }
 .sbx-cmp .sbx-sub { font-size: 13px; color: var(--vp-c-text-2); margin-top: 2px; }
 .sbx-cmp .sbx-item { font-weight: 600; color: var(--vp-c-text-1); display: flex; align-items: center; gap: 8px; }
 .sbx-cmp .sbx-desc { color: var(--vp-c-text-2); margin-top: 4px; padding-left: 26px; }
 .sbx-cmp .sbx-ico { flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
 .sbx-cmp .sbx-no { color: var(--vp-c-red-1); background: var(--vp-c-red-soft); }
 .sbx-cmp .sbx-yes { color: var(--vp-c-green-1); background: var(--vp-c-green-soft); }
-.sbx-cmp .sbx-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 4px; color: var(--vp-c-brand-1); border: 1px solid var(--vp-c-brand-1); margin-left: auto; }
+.sbx-cmp .sbx-badge { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 4px; color: var(--vp-c-text-2); border: 1px solid var(--vp-c-border); margin-left: auto; }
 @media (max-width: 599px) {
   .sbx-cmp .sbx-head, .sbx-cmp .sbx-row { grid-template-columns: 1fr; }
   .sbx-cmp .sbx-cell:first-child { border-right: none; }

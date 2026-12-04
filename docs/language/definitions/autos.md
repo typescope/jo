@@ -14,7 +14,7 @@ val intSet = Set(1, 2, 3)   // eq resolved automatically
 
 ## Syntax
 
-```
+```ebnf
 auto_param   = "auto" ident ":" type "with" "[" candidates "]"
 candidates   = candidate {"," candidate}
 candidate    = qualid | "[" type "]" "." ident

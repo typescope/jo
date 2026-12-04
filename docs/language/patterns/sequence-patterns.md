@@ -4,7 +4,7 @@ Sequence patterns match sequences by matching individual elements and subsequenc
 
 ## Syntax
 
-```
+```ebnf
 sequence_pattern = "[" [sequence_items] "]"
 
 sequence_items = sequence_item {"," sequence_item}

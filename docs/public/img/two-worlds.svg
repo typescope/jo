@@ -1,63 +1,95 @@
-<svg viewBox="0 0 780 370" width="780" height="370" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:system-ui,sans-serif">
+<svg viewBox="0 0 780 370" width="780" height="370" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;font-family:Inter, system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <style>
+    /* Amber is the confined world, green is the trusted world. */
+    :root {
+      color-scheme: light dark;
+      --amber: #8b5505;
+      --amber-line: #8b5505;
+      --amber-surface: #f2eadf;
+      --amber-border: #e4b65c;
+      --green: #21763c;
+      --green-surface: #e7eee4;
+      --green-border: #9abfa3;
+      --box: #fdfbf7;
+      --text: #221d17;
+      --text-muted: #585248;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --amber: #e4b65c;
+        --amber-line: #cab08a;
+        --amber-surface: #30291b;
+        --amber-border: #725d33;
+        --green: #83d494;
+        --green-surface: #232d22;
+        --green-border: #466a4c;
+        --box: #151411;
+        --text: #ebe7e2;
+        --text-muted: #b5b0a9;
+      }
+    }
+  </style>
+
   <defs>
     <marker id="arr" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#888"/>
+      <path d="M0,0 L8,3 L0,6 Z" fill="var(--text-muted)"/>
     </marker>
-    <marker id="arr-b" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#b8860b"/>
+    <marker id="arr-amber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="var(--amber)"/>
     </marker>
-    <marker id="arr-o" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#2f8f3a"/>
+    <marker id="arr-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <path d="M0,0 L8,3 L0,6 Z" fill="var(--green)"/>
     </marker>
   </defs>
 
   <!-- Confined World: x=10, width=305, center=162 -->
-  <rect x="10" y="10" width="305" height="350" rx="10" fill="#fff2b8" stroke="#b8860b" stroke-width="2"/>
-  <text x="162" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#b8860b">CONFINED WORLD</text>
-  <text x="162" y="56" text-anchor="middle" font-size="11" fill="#94782c">no FFI · confined code only</text>
+  <rect x="10" y="10" width="305" height="350" rx="10" fill="var(--amber-surface)" stroke="var(--amber-line)" stroke-width="2"/>
+  <text x="162" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="var(--amber)">CONFINED WORLD</text>
+  <text x="162" y="56" text-anchor="middle" font-size="11" fill="var(--text-muted)">no FFI · confined code only</text>
 
   <!-- Confined: Jo Stdlib -->
-  <rect x="30" y="70" width="265" height="60" rx="7" fill="white" stroke="#e3cf85" stroke-width="1.5"/>
-  <text x="162" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Jo Standard Library</text>
-  <text x="162" y="116" text-anchor="middle" font-size="11" fill="#777">List · Map · Option · Result · …</text>
+  <rect x="30" y="70" width="265" height="60" rx="7" fill="var(--box)" stroke="var(--amber-border)" stroke-width="1.5"/>
+  <text x="162" y="96" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Jo Standard Library</text>
+  <text x="162" y="116" text-anchor="middle" font-size="11" fill="var(--text-muted)">List · Map · Option · Result · …</text>
 
   <!-- Confined: Interface Library -->
-  <rect x="30" y="170" width="265" height="72" rx="7" fill="white" stroke="#e3cf85" stroke-width="1.5"/>
-  <text x="162" y="211" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Interface Library</text>
+  <rect x="30" y="170" width="265" height="72" rx="7" fill="var(--box)" stroke="var(--amber-border)" stroke-width="1.5"/>
+  <text x="162" y="211" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Interface Library</text>
 
   <!-- Confined: AI Code -->
-  <rect x="30" y="283" width="265" height="58" rx="7" fill="white" stroke="#e3cf85" stroke-width="1.5"/>
-  <text x="162" y="316" text-anchor="middle" font-size="13" font-weight="600" fill="#333">AI-Generated Code</text>
+  <rect x="30" y="283" width="265" height="58" rx="7" fill="var(--box)" stroke="var(--amber-border)" stroke-width="1.5"/>
+  <text x="162" y="316" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">AI-Generated Code</text>
 
   <!-- Arrows within confined: upward (dependent → dependency) -->
-  <line x1="162" y1="170" x2="162" y2="130" stroke="#b8860b" stroke-width="1.5" marker-end="url(#arr-b)"/>
-  <text x="172" y="153" font-size="10" fill="#b8860b">depends on</text>
-  <line x1="162" y1="283" x2="162" y2="242" stroke="#b8860b" stroke-width="1.5" marker-end="url(#arr-b)"/>
-  <text x="172" y="265" font-size="10" fill="#b8860b">depends on</text>
+  <line x1="162" y1="170" x2="162" y2="130" stroke="var(--amber-line)" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="172" y="153" font-size="11" fill="var(--amber)">depends on</text>
+  <line x1="162" y1="283" x2="162" y2="242" stroke="var(--amber-line)" stroke-width="1.5" marker-end="url(#arr-amber)"/>
+  <text x="172" y="265" font-size="11" fill="var(--amber)">depends on</text>
 
   <!-- Trusted World: x=465, width=305, center=617 -->
-  <rect x="465" y="10" width="305" height="350" rx="10" fill="#e9f7e9" stroke="#2f8f3a" stroke-width="2"/>
-  <text x="617" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="#2f8f3a">TRUSTED WORLD</text>
-  <text x="617" y="56" text-anchor="middle" font-size="11" fill="#5f8a5f">FFI enabled · audited</text>
+  <rect x="465" y="10" width="305" height="350" rx="10" fill="var(--green-surface)" stroke="var(--green)" stroke-width="2"/>
+  <text x="617" y="38" text-anchor="middle" font-size="14" font-weight="700" fill="var(--green)">TRUSTED WORLD</text>
+  <text x="617" y="56" text-anchor="middle" font-size="11" fill="var(--text-muted)">FFI enabled · audited</text>
 
   <!-- Trusted: Platform Runtime -->
-  <rect x="485" y="70" width="265" height="60" rx="7" fill="white" stroke="#aedcae" stroke-width="1.5"/>
-  <text x="617" y="104" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Foreign Function Interface (FFI)</text>
+  <rect x="485" y="70" width="265" height="60" rx="7" fill="var(--box)" stroke="var(--green-border)" stroke-width="1.5"/>
+  <text x="617" y="104" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Foreign Function Interface (FFI)</text>
 
   <!-- Trusted: Harness -->
-  <rect x="485" y="170" width="265" height="72" rx="7" fill="white" stroke="#aedcae" stroke-width="1.5"/>
-  <text x="617" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#333">Harness</text>
-  <text x="617" y="216" text-anchor="middle" font-size="11" fill="#777">FFI · syscalls · network · filesystem</text>
+  <rect x="485" y="170" width="265" height="72" rx="7" fill="var(--box)" stroke="var(--green-border)" stroke-width="1.5"/>
+  <text x="617" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="var(--text)">Harness</text>
+  <text x="617" y="216" text-anchor="middle" font-size="11" fill="var(--text-muted)">FFI · syscalls · network · filesystem</text>
 
   <!-- Arrow within trusted: upward -->
-  <line x1="617" y1="170" x2="617" y2="130" stroke="#2f8f3a" stroke-width="1.5" marker-end="url(#arr-o)"/>
-  <text x="627" y="153" font-size="10" fill="#2f8f3a">depends on</text>
+  <line x1="617" y1="170" x2="617" y2="130" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <text x="627" y="153" font-size="11" fill="var(--green)">depends on</text>
 
-  <!-- Harness depends on Interface Library: box-to-box, orange -->
-  <line x1="485" y1="206" x2="295" y2="206" stroke="#2f8f3a" stroke-width="1.5" marker-end="url(#arr-o)"/>
-  <text x="390" y="199" text-anchor="middle" font-size="10" fill="#2f8f3a">depends on</text>
+  <!-- Harness depends on Interface Library: box-to-box, green -->
+  <line x1="485" y1="206" x2="295" y2="206" stroke="var(--green)" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <text x="390" y="199" text-anchor="middle" font-size="11" fill="var(--green)">depends on</text>
   <!-- link: Harness → AI-Generated Code (diagonal, link time after type checking) -->
-  <line x1="485" y1="235" x2="295" y2="290" stroke="#555" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
-  <text x="390" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="#555">link</text>
-  <text x="398" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="#2f8f3a">capabilities</text>
+  <line x1="485" y1="235" x2="295" y2="290" stroke="var(--text-muted)" stroke-width="2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+  <text x="390" y="282" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text-muted)">link</text>
+  <text x="398" y="247" text-anchor="middle" font-size="11" font-weight="700" fill="var(--green)">capabilities</text>
 </svg>

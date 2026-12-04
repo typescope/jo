@@ -5,7 +5,7 @@ without a full `match`.
 
 ## Syntax
 
-```
+```ebnf
 rescue_expr ::= atom "rescue" simple_pattern "=>" block
 ```
 

@@ -22,60 +22,65 @@ A confined library may only depend on other confined libraries. If `ai_code.jo` 
 
 At runtime the harness constructs an attenuated capability, invokes confined code with only what the `defer def` declared, and the user-scoping is applied transparently before any database access:
 
-<svg viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;font-family:system-ui,sans-serif">
+<svg viewBox="0 0 780 280" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;font-family:inherit">
+  <!-- Trusted is green and confined is amber, as in the diagram above. The
+       flow-label class in the theme keeps lifelines from striking out labels. -->
   <defs>
-    <marker id="fw" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#c45b00"/>
+    <marker id="fw" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="var(--jo-granted)"/>
     </marker>
-    <marker id="bk" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-      <path d="M0,0 L8,3 L0,6 Z" fill="#4a6cf7"/>
+    <marker id="bk" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="var(--jo-confined)"/>
+    </marker>
+    <marker id="rt" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">
+      <path d="M0,0 L10,4 L0,8 Z" fill="var(--vp-c-text-2)"/>
     </marker>
   </defs>
 
   <!-- Swimlane headers -->
-  <rect x="0" y="0" width="260" height="40" fill="#fff4ee" rx="0"/>
-  <text x="130" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#c45b00">Framework (Trusted)</text>
+  <rect x="0" y="0" width="260" height="40" fill="var(--jo-granted-soft)" rx="0"/>
+  <text x="130" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--jo-granted)">Framework (Trusted)</text>
 
-  <rect x="260" y="0" width="260" height="40" fill="#eef2ff" rx="0"/>
-  <text x="390" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#4a6cf7">aiMain() (Confined)</text>
+  <rect x="260" y="0" width="260" height="40" fill="var(--jo-confined-soft)" rx="0"/>
+  <text x="390" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--jo-confined)">aiMain() (Confined)</text>
 
-  <rect x="520" y="0" width="260" height="40" fill="#f5f5f5" rx="0"/>
-  <text x="650" y="26" text-anchor="middle" font-size="13" font-weight="700" fill="#555">Database</text>
+  <rect x="520" y="0" width="260" height="40" fill="var(--vp-c-bg-soft)" rx="0"/>
+  <text x="650" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="var(--vp-c-text-1)">Database</text>
 
   <!-- Swimlane dividers -->
-  <line x1="260" y1="0" x2="260" y2="280" stroke="#ddd" stroke-width="1"/>
-  <line x1="520" y1="0" x2="520" y2="280" stroke="#ddd" stroke-width="1"/>
+  <line x1="260" y1="0" x2="260" y2="280" stroke="var(--vp-c-divider)" stroke-width="1"/>
+  <line x1="520" y1="0" x2="520" y2="280" stroke="var(--vp-c-divider)" stroke-width="1"/>
 
   <!-- Lifelines -->
-  <line x1="130" y1="40" x2="130" y2="280" stroke="#c45b00" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
-  <line x1="390" y1="40" x2="390" y2="280" stroke="#4a6cf7" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
-  <line x1="650" y1="40" x2="650" y2="280" stroke="#999" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="130" y1="40" x2="130" y2="280" stroke="var(--jo-granted)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="390" y1="40" x2="390" y2="280" stroke="var(--jo-confined)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
+  <line x1="650" y1="40" x2="650" y2="280" stroke="var(--vp-c-text-2)" stroke-width="1" stroke-dasharray="4,4" opacity="0.5"/>
 
   <!-- Step 1: Attenuate -->
-  <rect x="30" y="55" width="200" height="32" rx="5" fill="white" stroke="#f0b090" stroke-width="1.5"/>
-  <text x="130" y="76" text-anchor="middle" font-size="11" fill="#555">new UserScopedOrders(userId, db)</text>
+  <rect x="16" y="55" width="228" height="32" rx="5" fill="var(--vp-c-bg)" stroke="var(--jo-granted)" stroke-width="1.5"/>
+  <text class="flow-label" x="130" y="76" text-anchor="middle" font-size="12" fill="var(--vp-c-text-1)">new UserScopedOrders(userId, db)</text>
 
   <!-- Step 2: Invoke aiMain -->
-  <line x1="130" y1="110" x2="390" y2="110" stroke="#c45b00" stroke-width="1.5" marker-end="url(#fw)"/>
-  <text x="260" y="105" text-anchor="middle" font-size="10" fill="#c45b00">aiMain(ordersApi=api, IO.stdout=buf)</text>
-  <text x="260" y="123" text-anchor="middle" font-size="10" fill="#aaa">(allow none enforced)</text>
+  <line x1="130" y1="110" x2="390" y2="110" stroke="var(--jo-granted)" stroke-width="1.5" marker-end="url(#fw)"/>
+  <text class="flow-label" x="260" y="105" text-anchor="middle" font-size="12" fill="var(--jo-granted)">aiMain(ordersApi=api, IO.stdout=buf)</text>
+  <text class="flow-label" x="260" y="123" text-anchor="middle" font-size="12" fill="var(--vp-c-text-2)">(allow none enforced)</text>
 
   <!-- Step 3: ordersApi.query -->
-  <line x1="390" y1="150" x2="130" y2="150" stroke="#4a6cf7" stroke-width="1.5" marker-end="url(#bk)"/>
-  <text x="260" y="144" text-anchor="middle" font-size="10" fill="#4a6cf7">ordersApi.query(30)</text>
-  <text x="390" y="168" text-anchor="middle" font-size="10" fill="#999" font-style="italic">cannot see userId or db</text>
+  <line x1="390" y1="150" x2="130" y2="150" stroke="var(--jo-confined)" stroke-width="1.5" marker-end="url(#bk)"/>
+  <text class="flow-label" x="260" y="144" text-anchor="middle" font-size="12" fill="var(--jo-confined)">ordersApi.query(30)</text>
+  <text class="flow-label" x="390" y="168" text-anchor="middle" font-size="12" fill="var(--vp-c-text-2)" font-style="italic">cannot see userId or db</text>
 
   <!-- Step 4: DB query -->
-  <line x1="130" y1="190" x2="650" y2="190" stroke="#c45b00" stroke-width="1.5" marker-end="url(#fw)"/>
-  <text x="390" y="184" text-anchor="middle" font-size="10" fill="#c45b00">SELECT … WHERE user_id = {userId}</text>
+  <line x1="130" y1="190" x2="650" y2="190" stroke="var(--jo-granted)" stroke-width="1.5" marker-end="url(#fw)"/>
+  <text class="flow-label" x="390" y="184" text-anchor="middle" font-size="12" fill="var(--jo-granted)">SELECT … WHERE user_id = {userId}</text>
 
   <!-- Step 5: Return rows -->
-  <line x1="650" y1="215" x2="130" y2="215" stroke="#888" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#bk)"/>
-  <text x="390" y="209" text-anchor="middle" font-size="10" fill="#888">rows</text>
+  <line x1="650" y1="215" x2="130" y2="215" stroke="var(--vp-c-text-2)" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#rt)"/>
+  <text class="flow-label" x="390" y="209" text-anchor="middle" font-size="12" fill="var(--vp-c-text-2)">rows</text>
 
   <!-- Step 6: Return to AI -->
-  <line x1="130" y1="245" x2="390" y2="245" stroke="#888" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#fw)"/>
-  <text x="260" y="239" text-anchor="middle" font-size="10" fill="#888">List[Order] (this user's rows only)</text>
+  <line x1="130" y1="245" x2="390" y2="245" stroke="var(--vp-c-text-2)" stroke-width="1" stroke-dasharray="5,2" marker-end="url(#rt)"/>
+  <text class="flow-label" x="260" y="239" text-anchor="middle" font-size="12" fill="var(--vp-c-text-2)">List[Order] (this user's rows only)</text>
 </svg>
 
 ## Linking Mechanism

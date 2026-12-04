@@ -7,7 +7,7 @@ description: Harpe is an agent framework with fine-grained permissions enforced 
 
 # Introducing Harpe — An Agent Framework with Compile-Time Sandboxing
 
-*September 28, 2026 · The Jo Team*
+<PostMeta />
 
 Today we are introducing **[Harpe](https://harpe.jo-lang.org/)**, an open-source
 agent framework for sensitive data and critical infrastructure, with

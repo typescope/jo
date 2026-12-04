@@ -11,7 +11,7 @@ Unlike traditional sum types or tagged unions found in functional languages, Jo'
 
 ### Union Type Syntax
 
-```
+```ebnf
 union_type = type {"|" type}
 ```
 

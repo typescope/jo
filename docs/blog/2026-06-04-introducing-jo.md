@@ -7,7 +7,7 @@ description: Jo is a statically typed language for fine-grained capability-based
 
 # Introducing Jo — Secure Programming for the AI Era
 
-*June 4, 2026 · The Jo Team*
+<PostMeta />
 
 Today we are introducing **[Jo](https://github.com/typescope/jo)**, a
 statically typed programming language where side effects are denied by default

@@ -1,136 +1,327 @@
-/* ── Brand colors ────────────────────────────────────────────────────────── */
+/* ── Colour ──────────────────────────────────────────────────────────────── */
+/* Four roles, each with its own colours.
+
+     paper and ink  the page and its text
+     accent         blue: what can be clicked, where you are, and the logo
+     meaning        green  granted, trusted, accepted
+                    amber  confined code, and cautions
+                    red    rejected by the compiler, and errors
+     syntax         violet, teal and plum, the hues those four leave free
+
+   Every value is a point in OKLCH, written beside it as lightness, chroma
+   and hue, so the scheme can be re-derived or extended by rule:
+
+   - Paper and ink are one ramp at hue 80, a warm grey. Only lightness moves.
+   - The accent is one blue, hue 262, which none of the meanings is near. It
+     marks links in the text, the primary button, the current section,
+     focus and a note, and nothing else. Headings and body text stay ink, and so do
+     the entries of the navigation, which are told apart by position.
+   - The three meanings share one lightness and one chroma, so none is
+     louder than another. Dark mode moves the lightness and keeps the hues.
+   - A tint is its colour at 10% over the page, 13% in dark mode.
+   - Text is at least 12:1 on the page, secondary text 7:1, and anything
+     else that is read, a meaning on its own tint included, 4.5:1. */
 :root {
   /* Keep embedded SVGs in sync with manual light/dark theme selection. */
   color-scheme: light;
-  --vp-c-brand-1: #047857;
-  --vp-c-brand-2: #065F46;
-  --vp-c-brand-3: #064E3B;
-  --vp-c-brand-soft: rgba(4, 120, 87, 0.12);
 
-  --vp-home-hero-name-color: transparent;
-  --vp-home-hero-name-background: linear-gradient(135deg, #047857 0%, #0E7490 100%);
+  --vp-c-bg: #FDFBF7;            /* 98.8 .006 80 */
+  --vp-c-bg-alt: #F6F2EC;        /* 96.2 .009 */
+  --vp-c-bg-soft: #F6F2EC;
+  --vp-c-bg-elv: #FFFFFF;
+  --vp-c-divider: #E4DFD7;       /* 90.5 .012 */
+  --vp-c-gutter: #E4DFD7;
+  --vp-c-border: #CCC6BD;        /* 83   .015 */
+  --vp-c-text-3: #746E63;        /* 54   .018 */
+  --vp-c-text-2: #585248;        /* 44   .018 */
+  --vp-c-text-1: #221D17;        /* 23.5 .014 */
+
+  /* VitePress's own greys are cool. These put its chips, secondary buttons
+     and switches on the same ramp as everything else. */
+  --vp-c-gray-1: #CCC6BD;
+  --vp-c-gray-2: #DAD5CD;
+  --vp-c-gray-3: #E9E4DC;
+  --vp-c-gray-soft: rgba(88, 82, 72, 0.09);
+
+  /* The accent. VitePress calls it the brand colour: brand-1 is text,
+     brand-2 its hover, brand-3 a fill that carries the page colour as text. */
+  --vp-c-brand-1: #194CB1;         /* 45 .17 262 */
+  --vp-c-brand-2: #08348A;         /* 36 .15 262 */
+  --vp-c-brand-3: #194CB1;
+  --vp-c-brand-soft: rgba(25, 76, 177, 0.10);
+  --jo-accent-line: rgba(25, 76, 177, 0.35);
+
+  --vp-button-brand-text: var(--vp-c-bg);
+  --vp-button-brand-hover-text: var(--vp-c-bg);
+  --vp-button-brand-active-text: var(--vp-c-bg);
+  --vp-button-brand-bg: var(--vp-c-brand-3);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-button-brand-active-bg: var(--vp-c-brand-2);
+
+  /* The wordmark on the home page takes the accent, as the logo does. */
+  --vp-home-hero-name-color: var(--vp-c-brand-1);
+
+  /* The three meanings: lightness 50, chroma .12 or as much as the hue has. */
+  --jo-granted: #21763C;         /* hue 150 */
+  --jo-confined: #8B5505;        /* hue 68  */
+  --jo-rejected: #9C443C;        /* hue 27  */
+  --jo-neutral: var(--vp-c-text-2);
+  --jo-granted-soft: rgba(33, 118, 60, 0.10);
+  --jo-confined-soft: rgba(139, 85, 5, 0.10);
+  --jo-rejected-soft: rgba(156, 68, 60, 0.10);
+
+  /* Pages that reach for VitePress's named colours get the site's own. */
+  --vp-c-green-1: var(--jo-granted);
+  --vp-c-green-2: var(--jo-granted);
+  --vp-c-green-3: var(--jo-granted);
+  --vp-c-green-soft: var(--jo-granted-soft);
+  --vp-c-yellow-1: var(--jo-confined);
+  --vp-c-yellow-2: var(--jo-confined);
+  --vp-c-yellow-3: var(--jo-confined);
+  --vp-c-yellow-soft: var(--jo-confined-soft);
+  --vp-c-red-1: var(--jo-rejected);
+  --vp-c-red-2: var(--jo-rejected);
+  --vp-c-red-3: var(--jo-rejected);
+  --vp-c-red-soft: var(--jo-rejected-soft);
+  --vp-c-indigo-1: var(--vp-c-brand-1);
+  --vp-c-indigo-2: var(--vp-c-brand-2);
+  --vp-c-indigo-3: var(--vp-c-brand-3);
+  --vp-c-indigo-soft: var(--vp-c-brand-soft);
+
+  /* VitePress has three shades of each status colour and uses the second and
+     third for hovers and fills. All three point at the one token, so nothing
+     falls back to the default yellow, red or green. */
+  --vp-c-tip-1: var(--jo-granted);
+  --vp-c-tip-2: var(--jo-granted);
+  --vp-c-tip-3: var(--jo-granted);
+  --vp-c-tip-soft: var(--jo-granted-soft);
+  --vp-c-success-1: var(--jo-granted);
+  --vp-c-success-2: var(--jo-granted);
+  --vp-c-success-3: var(--jo-granted);
+  --vp-c-success-soft: var(--jo-granted-soft);
+  --vp-c-warning-1: var(--jo-confined);
+  --vp-c-warning-2: var(--jo-confined);
+  --vp-c-warning-3: var(--jo-confined);
+  --vp-c-warning-soft: var(--jo-confined-soft);
+  --vp-c-danger-1: var(--jo-rejected);
+  --vp-c-danger-2: var(--jo-rejected);
+  --vp-c-danger-3: var(--jo-rejected);
+  --vp-c-danger-soft: var(--jo-rejected-soft);
+  --vp-c-caution-1: var(--jo-rejected);
+  --vp-c-caution-2: var(--jo-rejected);
+  --vp-c-caution-3: var(--jo-rejected);
+  --vp-c-caution-soft: var(--jo-rejected-soft);
+
+  /* Inline code inside an admonition sits on the block's tint already. A
+     neutral chip keeps it from being tinted a second time. */
+  /* A little under the usual tint: a note is the commonest block, and
+     blue on warm paper is the strongest contrast of hue on the page. */
+  --vp-custom-block-info-bg: color-mix(in srgb, var(--vp-c-brand-1) 7%, transparent);
+  --vp-custom-block-info-code-bg: var(--vp-c-default-soft);
+  --vp-custom-block-tip-code-bg: var(--vp-c-default-soft);
+  --vp-custom-block-warning-code-bg: var(--vp-c-default-soft);
+  --vp-custom-block-danger-code-bg: var(--vp-c-default-soft);
+
+  --vp-code-color: var(--vp-c-text-1);
+  --vp-code-block-color: var(--vp-c-text-1);
+
+  /* Two radii for the whole site: controls and code, then cards. */
+  --jo-radius: 8px;
+  --jo-radius-lg: 12px;
 }
 
-/* VitePress only reads these from :root, so dark mode would otherwise inherit
-   the light-mode greens and go muddy on the dark sidebar and nav accents. */
+/* Dark mode is the same ramp and the same hues at other lightnesses. */
 .dark {
-  --vp-c-brand-1: #10B981;
-  --vp-c-brand-2: #34D399;
-  --vp-c-brand-3: #0F766E;
-  --vp-c-brand-soft: rgba(16, 185, 129, 0.14);
+  color-scheme: dark;
+
+  --vp-c-bg: #151411;            /* 19   .006 80 */
+  --vp-c-bg-alt: #100E0B;        /* 16.5 .006 */
+  --vp-c-bg-soft: #1D1B18;       /* 22.5 .007 */
+  --vp-c-bg-elv: #1D1B18;
+  --vp-c-divider: #35322E;       /* 32   .008 */
+  --vp-c-gutter: #070604;
+  --vp-c-border: #504D47;        /* 42   .010 */
+  --vp-c-text-3: #8A857E;        /* 62   .012 */
+  --vp-c-text-2: #B5B0A9;        /* 76   .012 */
+  --vp-c-text-1: #EBE7E2;        /* 93   .008 */
+
+  --vp-c-gray-1: #56524B;
+  --vp-c-gray-2: #433F3A;
+  --vp-c-gray-3: #302D29;
+  --vp-c-gray-soft: rgba(181, 176, 169, 0.12);
+
+  --vp-c-brand-1: #8BB9FD;         /* 78 .11 258 */
+  --vp-c-brand-2: #C0D9FE;         /* 88 .06 258 */
+  --vp-c-brand-3: #8BB9FD;
+  --vp-c-brand-soft: rgba(139, 185, 253, 0.14);
+  --jo-accent-line: rgba(139, 185, 253, 0.40);
+
+  /* Lightness 80, chroma .12. Amber moves to hue 82 to stay amber. */
+  --jo-granted: #83D494;
+  --jo-confined: #E4B65C;
+  --jo-rejected: #FFA196;
+  --jo-granted-soft: rgba(131, 212, 148, 0.13);
+  --jo-confined-soft: rgba(228, 182, 92, 0.13);
+  --jo-rejected-soft: rgba(255, 161, 150, 0.13);
 }
 
 /* ── Typography ──────────────────────────────────────────────────────────── */
 :root {
   --vp-font-family-base: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  --vp-font-family-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
+  /* Only faces that ship with an operating system, so what is named here is
+     what renders. */
+  --vp-font-family-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Segoe UI Mono',
+    Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
 }
 
-/* Slightly larger base font for comfortable reading */
 .vp-doc {
-  font-size: 15.5px;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
 /* ── Nav ─────────────────────────────────────────────────────────────────── */
-.VPNav {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+.VPNavBarTitle .title {
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: -0.01em;
+  color: var(--vp-c-text-1);
 }
 
-.VPNavBarTitle .title {
-  font-weight: 800;
-  font-size: 17px;
-  letter-spacing: -0.02em;
-  background: linear-gradient(135deg, #047857, #0E7490);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+/* The current section is full-strength ink against quieter neighbours, with
+   a rule in the accent under its name. The weight stays the same, so marking
+   a section never moves the ones beside it. */
+.VPNavBarMenuLink.VPLink {
+  position: relative;
+  color: var(--vp-c-text-2);
 }
-.dark .VPNavBarTitle .title {
-  background: linear-gradient(135deg, #10B981, #14B8A6);
-  -webkit-background-clip: text;
-  background-clip: text;
+
+.VPNavBarMenuLink.VPLink:hover,
+.VPNavBarMenuLink.VPLink.active {
+  color: var(--vp-c-text-1);
+}
+
+.VPNavBarMenuLink.VPLink.active::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 2px;
+  background: var(--vp-c-brand-1);
+}
+
+/* ── Outline ─────────────────────────────────────────────────────────────── */
+/* A long heading wraps to a second line instead of ending in an ellipsis. A
+   one-line entry keeps its 32px height, which the active marker relies on.
+   The space is margin, not padding, so a third line cannot show through it. */
+.VPDocAsideOutline .outline-link {
+  display: -webkit-box;
+  margin: 6px 0;
+  line-height: 20px;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 /* ── Sidebar ─────────────────────────────────────────────────────────────── */
+/* The sidebar is on the page's own paper, parted from the text by a
+   hairline. A filled sidebar runs to the screen edge, which on a wide screen
+   weighs the page down on one side. */
+:root {
+  --vp-sidebar-bg-color: var(--vp-c-bg);
+}
+
+@media (min-width: 960px) {
+  .VPSidebar {
+    border-right: 1px solid var(--vp-c-divider);
+  }
+}
+
 .VPSidebarItem.level-0 > .item > .text {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
+}
+
+/* The current page: the accent and a heavier weight. */
+.VPSidebarItem.is-active > .item > .link > .text {
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
 }
 
 /* ── Code blocks ─────────────────────────────────────────────────────────── */
-.dark {
-  --vp-code-block-bg: #0f0f1a;
+@media (min-width: 640px) {
+  .vp-doc div[class*='language-'] {
+    border-radius: var(--jo-radius);
+  }
 }
 
-div[class*='language-'] {
-  border-radius: 10px !important;
+/* The syntax theme in config.js marks definitions with weight. VitePress
+   applies only the colour of a token, so the weight is passed on here. */
+html:not(.dark) .vp-code span {
+  font-weight: var(--shiki-light-font-weight, inherit);
 }
+
+.dark .vp-code span {
+  font-weight: var(--shiki-dark-font-weight, inherit);
+}
+
+/* Comments that report a verdict, classed by the transformer in config.js:
+   "// ok" is granted, "// error" is rejected, "// warning" is a caution. The
+   html prefix outweighs the VitePress rule that colours every token. */
+html .vp-code span.jo-verdict-granted  { color: var(--jo-granted); }
+html .vp-code span.jo-verdict-rejected { color: var(--jo-rejected); }
+html .vp-code span.jo-verdict-caution  { color: var(--jo-confined); }
 
 
 /* ── Admonitions ─────────────────────────────────────────────────────────── */
 
-/* Remove default border, use left accent border instead */
+/* A left accent rule instead of a full border. */
 .custom-block {
   border: none !important;
-  border-left: 4px solid !important;
-  border-radius: 0 8px 8px 0 !important;
+  border-left: 3px solid var(--vp-c-divider) !important;
+  border-radius: 0 var(--jo-radius) var(--jo-radius) 0 !important;
   padding: 14px 18px 14px 16px !important;
 }
 
-/* info — blue */
-:root {
-  --vp-custom-block-info-bg:      rgba(59, 130, 246, 0.07);
-  --vp-custom-block-info-code-bg: rgba(59, 130, 246, 0.1);
-}
-.dark {
-  --vp-custom-block-info-bg:      rgba(59, 130, 246, 0.1);
-  --vp-custom-block-info-code-bg: rgba(59, 130, 246, 0.12);
-}
-.custom-block.info {
-  border-left-color: #3b82f6 !important;
-}
-
-/* tip — green */
-.custom-block.tip {
-  border-left-color: #22c55e !important;
-}
-
-/* warning — amber */
-.custom-block.warning {
-  border-left-color: #f59e0b !important;
-}
-
-/* danger — red */
-.custom-block.danger {
-  border-left-color: #ef4444 !important;
-}
-
-/* details */
-.custom-block.details {
-  border-left-color: var(--vp-c-divider) !important;
-}
+/* A note takes the accent, a tip is green, a caution is amber, an error is
+   red. Each sits on its own tint. A neutral note was a grey slab that read
+   as a second kind of code block. */
+.custom-block.info    { border-left-color: var(--vp-c-brand-1) !important; }
+.custom-block.tip     { border-left-color: var(--jo-granted) !important; }
+.custom-block.warning { border-left-color: var(--jo-confined) !important; }
+.custom-block.danger  { border-left-color: var(--jo-rejected) !important; }
 
 /* Title row with icon */
 .custom-block .custom-block-title {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 6px;
 }
 
 /* Body text */
 .custom-block p {
-  font-size: 14.5px;
-  line-height: 1.7;
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+/* Inside a block a link keeps the accent and inline code stays ink, as they
+   are outside it. The block's colour is carried by its rule and its icon. */
+.vp-doc .custom-block a {
+  color: var(--vp-c-brand-1);
+}
+
+.vp-doc .custom-block a:hover {
+  color: var(--vp-c-brand-2);
+}
+
+.vp-doc .custom-block code,
+.vp-doc .custom-block a:hover > code {
+  color: var(--vp-c-text-1);
 }
 
 .custom-block .custom-block-title::before {
@@ -148,10 +339,10 @@ div[class*='language-'] {
 }
 
 /* icon colors */
-.custom-block.info    .custom-block-title::before { background-color: #3b82f6; }
-.custom-block.tip     .custom-block-title::before { background-color: #22c55e; }
-.custom-block.warning .custom-block-title::before { background-color: #f59e0b; }
-.custom-block.danger  .custom-block-title::before { background-color: #ef4444; }
+.custom-block.info    .custom-block-title::before { background-color: var(--vp-c-brand-1); }
+.custom-block.tip     .custom-block-title::before { background-color: var(--jo-granted); }
+.custom-block.warning .custom-block-title::before { background-color: var(--jo-confined); }
+.custom-block.danger  .custom-block-title::before { background-color: var(--jo-rejected); }
 
 /* info — circle-i */
 .custom-block.info .custom-block-title::before {
@@ -178,42 +369,42 @@ div[class*='language-'] {
 }
 
 /* ── Links ───────────────────────────────────────────────────────────────── */
+/* The accent, with a light underline that takes full strength on hover. */
 .vp-doc a {
   font-weight: 500;
   color: var(--vp-c-brand-1);
   text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color 0.25s, opacity 0.25s;
+  text-decoration-color: var(--jo-accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color 0.2s, text-decoration-color 0.2s;
 }
-.dark .vp-doc a {
-  color: #10B981;
-}
-.dark .vp-doc a:hover {
-  color: #34D399;
+
+.vp-doc a:hover {
+  color: var(--vp-c-brand-2);
+  text-decoration-color: currentColor;
 }
 
 /* ── Headings ─────────────────────────────────────────────────────────────── */
+/* Ink. The accent is for what can be clicked. */
 .vp-doc h1 {
   font-size: 2rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
-  background: linear-gradient(135deg, var(--vp-c-brand-1), #0E7490);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.dark .vp-doc h1 {
-  background: linear-gradient(135deg, #10B981, #14B8A6);
-  -webkit-background-clip: text;
-  background-clip: text;
+  line-height: 1.2;
 }
 
 .vp-doc h2 {
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.015em;
   border-top: 1px solid var(--vp-c-divider);
   padding-top: 24px;
   margin-top: 40px;
+}
+
+.vp-doc h3 {
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 /* ── Homepage sections (sandboxing, integrations) ───────────────────────── */
@@ -229,15 +420,11 @@ div[class*='language-'] {
 
 
 .vp-doc .integrations-eyebrow {
-  display: inline-block;
-  margin: 0 0 10px;
-  padding: 3px 10px;
-  border-radius: 999px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  margin: 0 0 8px;
+  color: var(--vp-c-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   line-height: 1.6;
   text-transform: uppercase;
 }
@@ -246,9 +433,9 @@ div[class*='language-'] {
   margin: 0;
   padding: 0;
   border: none;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
@@ -260,18 +447,54 @@ div[class*='language-'] {
   line-height: 1.65;
 }
 
-/* Shared integration flow diagram */
+/* A diagram sits centred in a hairline frame as wide as the section, so its
+   edges meet the cards above and below. On a narrow screen it keeps a
+   readable size and scrolls sideways rather than shrink to a thumbnail. */
+.integrations-figure {
+  position: relative;
+  margin: 36px 0 0;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: var(--jo-radius-lg);
+  overflow: hidden;
+}
+
+.integrations-figure-scroll {
+  padding: 32px;
+  overflow-x: auto;
+}
+
+/* The hint that there is more to the right. ScrollFigure.vue sets the class
+   only while part of the diagram is off-screen. */
+.integrations-figure::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  background: linear-gradient(to right, transparent, var(--vp-c-bg));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.integrations-figure.more::after {
+  opacity: 1;
+}
+
 .integrations-diagram {
   display: block;
   width: 100%;
-  max-width: 900px;
+  min-width: 640px;
+  max-width: 1000px;
   height: auto;
-  margin: 36px auto 0;
+  margin: 0 auto;
 }
 
-.integrations-diagram.sandboxing-diagram {
-  max-width: 860px;
-  margin-top: 44px;
+@media (max-width: 640px) {
+  .integrations-figure-scroll {
+    padding: 20px 16px;
+  }
 }
 
 /* Framework cards */
@@ -287,23 +510,20 @@ div[class*='language-'] {
   flex-direction: column;
   padding: 22px;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 18px;
+  border-radius: var(--jo-radius-lg);
   background: var(--vp-c-bg-soft);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055);
   color: var(--vp-c-text-1) !important;
   text-decoration: none !important;
-  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  transition: border-color 0.2s;
 }
 
 .integration-card:hover {
-  transform: translateY(-4px);
   border-color: var(--vp-c-brand-1);
-  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
 }
 
 .integration-card:focus-visible {
-  outline: 3px solid var(--vp-c-brand-1);
-  outline-offset: 3px;
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
 }
 
 .integration-head {
@@ -324,9 +544,9 @@ div[class*='language-'] {
 .vp-doc .integration-card h3 {
   margin: 0;
   color: var(--vp-c-text-1);
-  font-size: 19px;
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .vp-doc .integration-card p {
@@ -336,36 +556,37 @@ div[class*='language-'] {
   line-height: 1.55;
 }
 
+/* The snippet is highlighted like every other block and set in the size of
+   the hero panel, so the home page has one code style. */
 .vp-doc .integration-code {
   margin: 0 0 18px;
-  padding: 12px 14px;
   overflow-x: auto;
   border: 1px solid var(--vp-c-divider);
-  border-radius: 10px;
+  border-radius: var(--jo-radius);
   background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-family: var(--vp-font-family-mono);
-  font-size: 11.5px;
-  line-height: 1.65;
-  white-space: pre;
 }
 
+/* In dark mode the page colour is darker than the card, and a panel sunk
+   into its card reads as a hole. The hairline alone marks it there. */
 .dark .vp-doc .integration-code {
-  border-color: transparent;
-  background: var(--vp-code-block-bg);
+  background: transparent;
 }
 
-.integration-code .tk {
-  color: var(--vp-c-brand-1);
-  font-weight: 600;
+.vp-doc .integration-code pre {
+  width: max-content;
+  margin: 0;
+  padding: 12px 14px;
+  background: transparent;
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.65;
 }
 
-.integration-code .ts {
-  color: #b45309;
-}
-
-.dark .integration-code .ts {
-  color: #fbbf24;
+.vp-doc .integration-code code {
+  padding: 0;
+  background: none;
+  color: var(--vp-c-text-1);
+  font: inherit;
 }
 
 /* Match the arrow and link text of VitePress feature cards */
@@ -401,9 +622,20 @@ div[class*='language-'] {
 
 .vp-doc .integrations-more a span {
   margin-left: 6px;
+  transition: transform 180ms ease;
 }
 
-@media (max-width: 960px) {
+/* The arrow of a "more" link moves on hover. */
+.vp-doc .integrations-more a:hover span,
+.VPFeature:hover .link-text-icon {
+  transform: translateX(4px);
+}
+
+.VPFeature .link-text-icon {
+  transition: transform 180ms ease;
+}
+
+@media (max-width: 1151px) {
   .integration-grid {
     grid-template-columns: 1fr;
   }
@@ -420,80 +652,518 @@ div[class*='language-'] {
   }
 }
 
+/* ── The frame ───────────────────────────────────────────────────────────── */
+/* Every page is set in one frame. The navigation bar, the home page, the
+   blog, the proposals and the documentation with its sidebar start and end
+   on the same two edges, so moving between them does not shift the page.
+   Below the frame's width the edges are the screen's, less a margin.
+
+   The width is the least that holds a documentation page: the sidebar, the
+   reading column and the outline, 240 + 32 + 688 + 32 + 224. */
+:root {
+  --jo-frame: 1216px;
+  --jo-frame-pad: 24px;
+  --jo-measure: 688px;
+  --jo-gutter: 152px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --jo-frame-pad: 48px;
+  }
+}
+
+@media (min-width: 960px) {
+  :root {
+    --jo-frame-pad: 32px;
+  }
+}
+
+/* The documentation layout is VitePress's own. It keeps its sidebar's text
+   and its right edge 32px inside its width, and centres itself only from
+   1440px, so its centring rules are repeated here from the frame's width. */
+:root {
+  --vp-layout-max-width: calc(var(--jo-frame) + 64px);
+  --jo-doc-edge: calc((100% - var(--jo-frame)) / 2);
+}
+
+@media (min-width: 1280px) {
+  .Layout .VPSidebar,
+  .Layout .VPNavBar.has-sidebar .container > .title {
+    padding-left: max(32px, var(--jo-doc-edge));
+    width: calc(var(--jo-doc-edge) + var(--vp-sidebar-width) - 32px);
+  }
+
+  .Layout .VPContent.has-sidebar {
+    padding-right: calc(var(--jo-doc-edge) - 32px);
+    padding-left: calc(var(--jo-doc-edge) - 32px + var(--vp-sidebar-width));
+  }
+
+  .Layout .VPNavBar.has-sidebar .content {
+    padding-right: var(--jo-doc-edge);
+    padding-left: calc(var(--jo-doc-edge) - 32px + var(--vp-sidebar-width));
+  }
+
+  .Layout .VPNavBar.has-sidebar .divider {
+    padding-left: calc(var(--jo-doc-edge) - 32px + var(--vp-sidebar-width));
+  }
+
+  /* The reading column and the outline fill what the sidebar leaves. */
+  .Layout .VPDoc.has-sidebar .container > .content {
+    padding: 0 0 128px;
+    min-width: 0;
+    max-width: var(--jo-measure);
+  }
+}
+
+@media (min-width: 960px) {
+  .VPHome .VPHero,
+  .VPHome .VPFeatures,
+  .VPHome .vp-doc.container {
+    padding-right: var(--jo-frame-pad);
+    padding-left: var(--jo-frame-pad);
+  }
+}
+
+.VPNavBar:not(.has-sidebar) .wrapper {
+  padding: 0 var(--jo-frame-pad);
+}
+
+.VPNavBar:not(.has-sidebar) .wrapper > .container {
+  max-width: var(--jo-frame);
+}
+
+.VPHero .container,
+.VPFeatures .container,
+.VPFooter .container {
+  max-width: var(--jo-frame);
+}
+
+/* This one carries its own side padding inside its width. */
+.VPHome .vp-doc.container {
+  max-width: calc(var(--jo-frame) + 2 * var(--jo-frame-pad));
+}
+
+/* ── Blog and JIPs ──────────────────────────────────────────────────────── */
+/* A list page fills the frame. An entry is set on the same columns as a row
+   of its list: the way back sits in the narrow first column, where a row has
+   its date or number, and the text starts where a row has its title. Its
+   outline takes the far side of the frame. */
+.article-column {
+  box-sizing: content-box;
+  max-width: var(--jo-frame);
+  margin: 0 auto;
+  padding: 32px var(--jo-frame-pad) 96px;
+}
+
+@media (min-width: 640px) {
+  .article-column {
+    padding-top: 48px;
+    padding-bottom: 128px;
+  }
+}
+
+@media (min-width: 960px) {
+  .article-column {
+    padding-top: 64px;
+  }
+
+  .VPContent .VPDoc:not(.has-sidebar) {
+    padding: 64px var(--jo-frame-pad) 0;
+  }
+
+  .VPContent .VPDoc:not(.has-sidebar) .container {
+    display: block;
+    position: relative;
+    max-width: var(--jo-frame);
+  }
+
+  .VPContent .VPDoc:not(.has-sidebar) .container > .content {
+    margin: 0 0 0 var(--jo-gutter);
+    padding: 0 0 128px;
+    max-width: var(--jo-measure);
+    min-width: 0;
+  }
+
+  .VPContent .VPDoc:not(.has-sidebar) .content-container {
+    position: relative;
+    max-width: var(--jo-measure);
+  }
+
+  .VPContent .VPDoc:not(.has-sidebar) .article-back {
+    position: absolute;
+    top: 10px;
+    left: calc(-1 * var(--jo-gutter));
+    margin: 0;
+  }
+}
+
+@media (min-width: 1280px) {
+  .VPContent .VPDoc:not(.has-sidebar) .aside {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 224px;
+    max-width: none;
+    padding-left: 0;
+  }
+}
+
+@media (min-width: 1440px) {
+  .VPContent .VPDoc:not(.has-sidebar) .aside,
+  .VPContent .VPDoc:not(.has-sidebar) .aside-container {
+    width: 256px;
+  }
+}
+
+/* The foot of an entry: a rule and the way back to its list. */
+.article-foot {
+  margin: 64px 0 0;
+  border-top: 1px solid var(--vp-c-divider);
+  padding-top: 24px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.article-foot a {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.article-foot a:hover {
+  color: var(--vp-c-brand-2);
+}
+
+.article-foot .vpi-arrow-left {
+  transition: transform 0.2s;
+}
+
+.article-foot a:hover .vpi-arrow-left {
+  transform: translateX(-3px);
+}
+
+/* The header of a list page. */
+.index-header {
+  max-width: var(--jo-measure);
+  padding-bottom: 40px;
+}
+
+.index-header h1 {
+  margin: 0 0 12px;
+  color: var(--vp-c-text-1);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.index-header > p {
+  margin: 0;
+  color: var(--vp-c-text-2);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+/* A list of entries: rows parted by hairlines, each one a single link. What
+   identifies the entry, a date or a number, sits in a narrow first column so
+   the titles share a left edge. */
+.entry-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
+.entry {
+  display: grid;
+  column-gap: 24px;
+  align-items: baseline;
+  border-top: 1px solid var(--vp-c-divider);
+  padding: 22px 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.entry-aside {
+  color: var(--vp-c-text-2);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.entry-body {
+  display: block;
+}
+
+.entry-title {
+  display: block;
+  color: var(--vp-c-brand-1);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  text-decoration: underline transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-wrap: balance;
+  transition: color 0.2s, text-decoration-color 0.2s;
+}
+
+.entry:hover .entry-title {
+  color: var(--vp-c-brand-2);
+  text-decoration-color: currentColor;
+}
+
+.entry-summary {
+  display: block;
+  margin-top: 4px;
+  color: var(--vp-c-text-2);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.entry-empty {
+  color: var(--vp-c-text-2);
+}
+
+/* A proposal's status: a dot and a word. Accepted is granted and rejected is
+   rejected, the site's own meanings. Any other status stays neutral. */
+.jo-status {
+  color: var(--vp-c-text-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.jo-status::before {
+  display: inline-block;
+  margin-right: 6px;
+  border-radius: 50%;
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  vertical-align: 0.12em;
+  content: '';
+}
+
+.jo-status.status-accepted {
+  color: var(--jo-granted);
+}
+
+.jo-status.status-rejected {
+  color: var(--jo-rejected);
+}
+
+/* The way back from an entry to its list, above the title. */
+.article-back {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 20px;
+  color: var(--vp-c-brand-1);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: color 0.2s;
+}
+
+.article-back:hover {
+  color: var(--vp-c-brand-2);
+}
+
+.article-back .vpi-arrow-left {
+  font-size: 12px;
+  transition: transform 0.2s;
+}
+
+.article-back:hover .vpi-arrow-left {
+  transform: translateX(-3px);
+}
+
+/* ── Diagrams drawn in a page ────────────────────────────────────────────── */
+/* A label that sits on a line gets a halo in the page colour, so the line
+   passes behind it instead of striking it out. */
+.vp-doc svg .flow-label {
+  paint-order: stroke;
+  stroke: var(--vp-c-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
 /* ── Tables ──────────────────────────────────────────────────────────────── */
-.vp-doc table {
-  border-collapse: collapse;
-  width: 100%;
-  border-radius: 8px;
-  overflow: hidden;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+/* Rows are separated by a hairline. There are no vertical rules and no
+   striping, and the header is set off by a stronger rule. */
+.vp-doc tr,
+.vp-doc tr:nth-child(2n) {
+  border-top: none;
+  background: transparent;
+}
+
+.vp-doc th,
+.vp-doc td {
+  border: none;
+  border-bottom: 1px solid var(--vp-c-divider);
+  padding: 10px 24px 10px 0;
 }
 
 .vp-doc th {
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-1);
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  border-bottom-color: var(--vp-c-border);
+  background: transparent;
+  color: var(--vp-c-text-1);
 }
 
-/* ── Buttons / links ─────────────────────────────────────────────────────── */
-.VPButton.brand {
-  background: linear-gradient(135deg, #047857, #0E7490);
-  border-color: transparent;
+.vp-doc td {
+  font-size: 15px;
+  vertical-align: top;
 }
-.VPButton.brand:hover {
-  background: linear-gradient(135deg, #065F46, #115E59);
+
+/* The first column is usually a name being looked up, so it stays on one
+   line where the screen has room for that. */
+@media (min-width: 640px) {
+  .vp-doc td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* ── Titles ──────────────────────────────────────────────────────────────── */
+/* A title that wraps breaks into lines of similar length. */
+.vp-doc h1,
+.article-column h1,
+.vp-doc .integrations-title,
+.vp-doc .integration-card h3,
+.VPFeature .title {
+  text-wrap: balance;
+}
+
+/* ── Not found ───────────────────────────────────────────────────────────── */
+/* The way home is the same button as the primary action on the home page. */
+.NotFound .action .link {
+  border: 1px solid transparent;
+  border-radius: var(--jo-radius);
+  padding: 0 20px;
+  background: var(--vp-button-brand-bg);
+  color: var(--vp-button-brand-text);
+  font-weight: 600;
+  line-height: 38px;
+  transition: background-color 0.25s;
+}
+
+.NotFound .action .link:hover {
+  border-color: transparent;
+  background: var(--vp-button-brand-hover-bg);
+  color: var(--vp-button-brand-hover-text);
 }
 
 /* ── Home page ───────────────────────────────────────────────────────────── */
 
-/* Animated gradient background behind hero */
-.VPHero {
-  padding: 80px 24px !important;
+/* The hero keeps the side padding VitePress gives it, which is the same as
+   the feature cards and sections below, so every block starts on one left
+   edge. Only the space above and below is set here. */
+.VPHome .VPHero.has-image {
+  padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 32px);
+  padding-bottom: 48px;
   overflow: hidden;
 }
 
-@media (max-width: 959px) {
-  .VPHero .image {
-    margin: 0 0 32px;
+/* One column: the name and tagline first, then the code panel, all on the
+   left edge that the rest of the page uses. */
+.VPHome .VPHero.has-image .container {
+  text-align: left;
+}
+
+.VPHome .VPHero.has-image .main {
+  order: 1;
+}
+
+.VPHome .VPHero.has-image .name,
+.VPHome .VPHero.has-image .text,
+.VPHome .VPHero.has-image .tagline {
+  margin: 0;
+}
+
+.VPHome .VPHero.has-image .actions {
+  justify-content: flex-start;
+}
+
+.VPHome .VPHero.has-image .image {
+  order: 2;
+  margin: 40px 0 0;
+}
+
+/* VitePress keeps an empty box behind the hero image for a glow. The page has
+   no glow, and the box lay over two of the example tabs and took their
+   pointer. */
+.VPHome .VPHero .image-bg {
+  display: none;
+}
+
+.VPHome .VPHero.has-image .image-container {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  transform: none;
+}
+
+/* Two columns. The text takes what the panel leaves, and the panel ends on
+   the right edge of the feature grid. */
+@media (min-width: 960px) {
+  .VPHome .VPHero.has-image {
+    padding-top: calc(var(--vp-nav-height) + var(--vp-layout-top-height, 0px) + 48px);
+    padding-bottom: 64px;
   }
 
-  .VPHero .image-container {
-    width: 100%;
-    max-width: 500px;
-    height: auto;
+  .VPHome .VPHero.has-image .container {
+    justify-content: space-between;
+    gap: 48px;
+  }
+
+  .VPHome .VPHero.has-image .main {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 340px;
+  }
+
+  /* VitePress stops the flex item at its content width. Letting it shrink
+     keeps the panel inside the hero on a narrow laptop. */
+  .VPHome .VPHero.has-image .image {
+    flex: 0 1 500px;
+    min-width: 0;
+    margin: 8px 0 0;
+  }
+
+  .VPHome .VPHero.has-image .image-container {
+    display: flex;
+    justify-content: flex-end;
   }
 }
 
+/* Between the two-column breakpoint and a full-width laptop the headline
+   steps down a size, so its longest word fits beside the panel. */
+@media (min-width: 960px) and (max-width: 1151px) {
+  .VPHome .VPHero.has-image .name,
+  .VPHome .VPHero.has-image .text {
+    font-size: 44px;
+    line-height: 52px;
+  }
 
-/* Hero text animations */
-.VPHero .name,
-.VPHero .text,
-.VPHero .tagline,
-.VPHero .actions {
-  animation: fadeUp 0.7s ease both;
-}
-.VPHero .text    { animation-delay: 0.1s; }
-.VPHero .tagline { animation-delay: 0.2s; }
-.VPHero .actions { animation-delay: 0.3s; }
-
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to   { opacity: 1; transform: translateY(0); }
+  .VPHome .VPHero.has-image .tagline {
+    font-size: 20px;
+    line-height: 32px;
+  }
 }
 
-
-/* Hero name gradient */
-.VPHero .name .clip {
-  background: linear-gradient(135deg, #047857 0%, #0E7490 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Feature card — icon (.VPImage) inline with title, no .icon wrapper */
+/* Feature card: the icon sits inline with the title. */
 .VPFeature .box {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -501,13 +1171,17 @@ div[class*='language-'] {
   align-items: center;
   align-content: start;
 }
-.VPFeature .box > .VPImage {
+
+.VPFeature .box > .icon {
   grid-column: 1;
   grid-row: 1;
-  width: 24px !important;
-  height: 24px !important;
-  margin-bottom: 0 !important;
+  width: 24px;
+  height: 24px;
+  margin-bottom: 0;
+  background: none;
+  color: var(--vp-c-text-1);
 }
+
 .VPFeature .title {
   grid-column: 2;
   grid-row: 1;
@@ -528,45 +1202,90 @@ div[class*='language-'] {
 /* Feature cards */
 .VPFeature {
   background: transparent !important;
-  border: 1px solid rgba(4, 120, 87, 0.18) !important;
-  border-radius: 14px !important;
-  transition: border-color 0.2s ease !important;
-}
-.dark .VPFeature {
-  background: var(--vp-c-bg-soft) !important;
-  border-color: rgba(4, 120, 87, 0.28) !important;
-}
-.VPFeature:hover {
-  border-color: rgba(4, 120, 87, 0.40) !important;
-}
-.dark .VPFeature:hover {
-  border-color: rgba(4, 120, 87, 0.55) !important;
+  border: 1px solid var(--vp-c-divider) !important;
+  border-radius: var(--jo-radius-lg) !important;
+  transition: border-color 0.2s !important;
 }
 
-.VPFeatures .VPFeature:nth-child(1) { animation-delay: 0.1s; }
-.VPFeatures .VPFeature:nth-child(2) { animation-delay: 0.15s; }
-.VPFeatures .VPFeature:nth-child(3) { animation-delay: 0.2s; }
-.VPFeatures .VPFeature:nth-child(4) { animation-delay: 0.25s; }
-.VPFeatures .VPFeature:nth-child(5) { animation-delay: 0.3s; }
-.VPFeatures .VPFeature:nth-child(6) { animation-delay: 0.35s; }
+.dark .VPFeature {
+  background: var(--vp-c-bg-soft) !important;
+}
+
+.VPFeature:hover {
+  border-color: var(--vp-c-brand-1) !important;
+}
 
 .VPFeature .title {
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 650;
   letter-spacing: -0.01em;
 }
+
 .VPFeature .details {
   font-size: 14px;
   line-height: 1.65;
   color: var(--vp-c-text-2);
 }
 
-/* Inline SVG feature icons: same placement as .VPImage icons */
-.VPFeature .box > .icon {
-  grid-column: 1;
-  grid-row: 1;
-  width: 24px;
-  height: 24px;
-  margin-bottom: 0;
-  background: none;
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+/* The same corner as cards, panels and code blocks. */
+.VPContent .VPButton.medium,
+.VPContent .VPButton.big {
+  border-radius: var(--jo-radius);
+}
+
+/* Between the tablet and the full layout the hero's text column is narrow.
+   The three actions are tightened there so they stay on one row. */
+@media (min-width: 960px) and (max-width: 1151px) {
+  .VPHome .VPHero .actions {
+    flex-wrap: nowrap;
+    margin: -3px;
+  }
+
+  .VPHome .VPHero .action {
+    padding: 3px;
+  }
+
+  .VPHome .VPHero .VPButton.medium {
+    padding: 0 13px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+}
+
+/* ── Footer ──────────────────────────────────────────────────────────────── */
+.VPFooter a {
+  color: var(--vp-c-brand-1);
+  text-decoration-color: var(--jo-accent-line);
+}
+
+.VPFooter a:hover {
+  color: var(--vp-c-brand-2);
+}
+
+/* ── Search ──────────────────────────────────────────────────────────────── */
+/* Results are rows on the dialog's own ground. The selected row is filled,
+   and a match is accent text on a tint, not a solid chip. */
+:root {
+  --vp-local-search-result-border: transparent;
+  --vp-local-search-result-selected-bg: var(--vp-c-bg-soft);
+  --vp-local-search-result-selected-border: var(--vp-c-divider);
+  --vp-local-search-highlight-bg: var(--vp-c-brand-soft);
+  --vp-local-search-highlight-text: var(--vp-c-brand-1);
+}
+
+/* ── Headings ────────────────────────────────────────────────────────────── */
+/* A section rule straight under the page title would part the title from
+   its own page. */
+.vp-doc h1 + h2 {
+  margin-top: 32px;
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* ── Scrollbar ───────────────────────────────────────────────────────────── */
+/* Room for the scrollbar is kept on a page too short to scroll. Without it
+   the frame, which is centred, sits half a scrollbar to the right there. */
+html {
+  scrollbar-gutter: stable;
 }

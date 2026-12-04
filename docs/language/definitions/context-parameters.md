@@ -7,7 +7,7 @@ automatically through function calls without appearing in every signature.
 
 ### Declaration
 
-```
+```ebnf
 param_decl = "param" ident ":" type
 ```
 
@@ -19,7 +19,7 @@ param connection: Connection
 
 ### Binding: `with`
 
-```
+```ebnf
 with_clause = "with" ident "=" expr {"," ident "=" expr} "in" expr
 ```
 
@@ -32,7 +32,7 @@ with alpha = 3, beta = 6 in foo(10)
 
 ### Receives Annotation: `receives`
 
-```
+```ebnf
 receives_clause = "receives" (ident {"," ident} | "none")
 ```
 
@@ -46,7 +46,7 @@ def pure(x: Int): Int receives none = x * 2
 
 ### Capability Control: `allow`
 
-```
+```ebnf
 allow_clause = "allow" (qualid {"," qualid} | "none") "in" block
 ```
 

@@ -26,7 +26,7 @@ Use sections when you need:
 
 ## Syntax
 
-```
+```ebnf
 object_def    = "object" ident {object_member} ["end"]
 object_member = view_decl | method
 ```

@@ -5,7 +5,7 @@ named alternatives (branches), each optionally carrying associated data.
 
 ## Syntax
 
-```
+```ebnf
 union_def = "union" ident [tparams] "=" branch {"|" branch} [methods] ["end"]
 branch    = ident [param_section]
 methods   = {method_def}

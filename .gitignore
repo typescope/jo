@@ -9,7 +9,9 @@ hs_err_pid*
 .bsp/
 *.run
 *.js
-!docs/jips/jips.data.js
+# The docs site's own sources: theme, config and data loaders.
+!docs/.vitepress/**/*.js
+!docs/**/*.data.js
 *.py
 !templates/**/*.py
 !tests/custom/*/check*.py

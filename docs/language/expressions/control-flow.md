@@ -4,7 +4,7 @@ This page defines Jo's control-flow constructs: `if`, `match`, `rescue`, `return
 
 ## If
 
-```
+```ebnf
 if ::= "if" words "then" block ["else" block] ["end"]
 ```
 
@@ -35,7 +35,7 @@ else
 
 ## Match
 
-```
+```ebnf
 match ::= "match" words case {case} ["end"]
 case ::= "case" pattern "=>" block
 ```
@@ -66,7 +66,7 @@ end
 
 ## Return
 
-```
+```ebnf
 return ::= "return" [expr]
 ```
 
@@ -86,7 +86,7 @@ def printPositive(n: Int): Unit =
 
 ## While
 
-```
+```ebnf
 while ::= "while" words "do" block ["end"]
 ```
 
@@ -109,7 +109,7 @@ end
 
 `break` and `continue` are phrase-level control-flow statements:
 
-```
+```ebnf
 break ::= "break"
 continue ::= "continue"
 ```
@@ -129,7 +129,7 @@ end
 
 ## For
 
-```
+```ebnf
 for ::= "for" expr_pattern "in" words ["if" words] "do" block ["end"]
 ```
 
@@ -197,7 +197,7 @@ end
 
 ## Rescue
 
-```
+```ebnf
 rescue ::= atom "rescue" simple_pattern "=>" block
 ```
 

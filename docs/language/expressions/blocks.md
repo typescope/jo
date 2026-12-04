@@ -2,7 +2,7 @@
 
 A block is a non-empty sequence of phrases:
 
-```
+```ebnf
 block ::= phrase {phrase}
 ```
 

@@ -4,7 +4,7 @@ This section provides the complete formal grammar specification for the Jo progr
 
 ## Lexical Grammar
 
-```
+```ebnf
 letter = "A" | "B" | ... | "Z" | "a" | "b" | ... | "z"
 digit  = "0" | "1" | "2" | "3" | ... | "7" | "8" | "9"
 opchar = "+" | "-" | "*" | "/" | "%" | "|" | "&" | "^" |

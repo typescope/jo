@@ -4,7 +4,7 @@ Extension definitions allow adding behavior to existing types.
 
 ## Syntax
 
-```
+```ebnf
 extension_def = "extension" ident [type_params] "for" type {method} ["end"]
 ```
 

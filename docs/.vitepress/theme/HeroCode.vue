@@ -1,257 +1,181 @@
+<script setup>
+import { computed, ref } from 'vue'
+import { data as snippets } from './hero.data.js'
+
+const current = ref(0)
+const tabs = ref([])
+
+function select(i) {
+  current.value = (i + snippets.length) % snippets.length
+  tabs.value[current.value]?.focus()
+}
+
+function onKeydown(event) {
+  if (event.key === 'ArrowRight') select(current.value + 1)
+  else if (event.key === 'ArrowLeft') select(current.value - 1)
+  else if (event.key === 'Home') select(0)
+  else if (event.key === 'End') select(snippets.length - 1)
+  else return
+
+  event.preventDefault()
+}
+
+// The compiler's text is shown as it is printed. It is only split so that the
+// gutter bar and the carets can take the colour of the error they belong to.
+const diagnosticLines = computed(() =>
+  (snippets[current.value].diagnostic?.body ?? '').split('\n').map(line => {
+    const [, gutter, rest] = line.match(/^(\|?)(.*)$/)
+
+    return { gutter, rest, mark: /^\s*\^+\s*$/.test(rest) }
+  })
+)
+</script>
+
 <template>
   <div class="hero-code">
-    <div class="hero-code-header">
-      <span class="dot red"/><span class="dot yellow"/><span class="dot green"/>
-      <span class="filename">{{ snippets[current].filename }}</span>
-    </div>
-
-    <div class="hero-code-body">
-      <transition name="fade" mode="out-in">
-        <pre :key="current"><code v-html="snippets[current].code"/></pre>
-      </transition>
-    </div>
-
-    <div class="hero-code-dots">
+    <div class="hero-code-tabs" role="tablist" aria-label="Jo examples" @keydown="onKeydown">
       <button
-        v-for="(_, i) in snippets"
-        :key="i"
-        :class="['dot-btn', { active: i === current }]"
-        @click="go(i)"
-      />
+        v-for="(snippet, i) in snippets"
+        :key="snippet.filename"
+        :id="`hero-code-tab-${i}`"
+        :ref="el => { tabs[i] = el }"
+        :class="['tab', { active: i === current }]"
+        type="button"
+        role="tab"
+        aria-controls="hero-code-panel"
+        :aria-selected="i === current"
+        :tabindex="i === current ? 0 : -1"
+        @click="current = i"
+      >{{ snippet.filename }}</button>
+    </div>
+
+    <!-- The panel is the one scroll container, so it is also the one tab stop
+         from which the keyboard can reach code wider than the panel. -->
+    <div
+      id="hero-code-panel"
+      class="hero-code-body"
+      role="tabpanel"
+      tabindex="0"
+      :aria-labelledby="`hero-code-tab-${current}`"
+    >
+      <div class="hero-code-content">
+        <div class="source" v-html="snippets[current].html" />
+
+        <pre v-if="snippets[current].diagnostic" class="diagnostic"><span class="head">{{ snippets[current].diagnostic.head }}</span>
+<template v-for="(line, i) in diagnosticLines" :key="i"><span class="mark">{{ line.gutter }}</span><span :class="{ mark: line.mark }">{{ line.rest }}</span>{{ i < diagnosticLines.length - 1 ? '\n' : '' }}</template></pre>
+      </div>
     </div>
   </div>
 </template>
 
-<script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
-
-const kw  = s => `<span class="kw">${s}</span>`
-const fn  = s => `<span class="fn">${s}</span>`
-const str = s => `<span class="str">${s}</span>`
-const c   = s => `<span class="c">${s}</span>`
-const err = s => `<span class="err">${s}</span>`
-const op  = s => `<span class="op">${s}</span>`
-const ty  = s => `<span class="ty">${s}</span>`
-const num = s => `<span class="num">${s}</span>`
-
-const snippets = [
-  {
-    filename: 'main.jo',
-    code:
-      c('// capabilities are inferred, tracked transitively') + '\n' +
-      kw('def ') + fn('fetch') + '() ' + op('=') + ' httpGet(' + str('"https://api.example.com"') + ')\n' +
-      kw('def ') + fn('process') + '() ' + op('=') + ' fetch()\n' +
-      '\n' +
-      kw('def ') + fn('main') + ' ' + op('=') + '\n' +
-      '  ' + c('// prove: process() uses no capabilities') + '\n' +
-      '  ' + kw('allow none in') + ' process()\n' +
-      c('  // error: Parameter not allowed: http')
-  },
-  {
-    filename: 'html-dsl.jo',
-    code:
-      c('// HTML written in plain Jo — indentation forms the document tree') + '\n' +
-      kw('val ') + 'doc ' + op('=') + '\n' +
-      '  ' + fn('html') + op(':') + '\n' +
-      '    ' + str('"lang"') + ' ' + op(':=') + ' ' + str('"en"') + '\n' +
-      '    ' + fn('head') + op(':') + '\n' +
-      '      ' + fn('title') + op(':') + ' ' + str('"Pixel Bloom"') + '\n' +
-      '    ' + fn('body') + op(':') + '\n' +
-      '      ' + fn('div') + op(':') + '\n' +
-      '        ' + str('"id"') + ' ' + op(':=') + ' ' + str('"app"') + '\n' +
-      '        ' + fn('h1') + op(':') + ' ' + str('"Pixel Bloom"') + '\n' +
-      '        ' + fn('div') + op(':') + '\n' +
-      '          ' + str('"class"') + ' ' + op(':=') + ' ' + str('"art-card"') + '\n' +
-      '          ' + fn('span') + op(':') + ' ' + str('"class"') + ' ' + op(':=') + ' ' + str('"pixel p1"') + '\n' +
-      '          ' + fn('span') + op(':') + ' ' + str('"class"') + ' ' + op(':=') + ' ' + str('"pixel p2"')
-  },
-  {
-    filename: 'config.jo',
-    code:
-      c('// declarative configuration — plain Jo, fully type-checked') + '\n' +
-      kw('val ') + 'cfg ' + op('=') + ' ' + fn('server') + op(':') + '\n' +
-      '  host ' + op('=') + ' ' + str('"0.0.0.0"') + '\n' +
-      '  port ' + op('=') + ' ' + num('8080') + '\n' +
-      '  routes ' + op('=') + ' [\n' +
-      '    ' + str('"/api/users"') + ',\n' +
-      '    ' + str('"/api/orders"') + ',\n' +
-      '    ' + str('"/health"') + '\n' +
-      '  ]\n' +
-      '  db ' + op('=') + ' ' + fn('database') + op(':') + '\n' +
-      '    host ' + op('=') + ' ' + str('"db.local"') + '\n' +
-      '    port ' + op('=') + ' ' + num('5432') + '\n' +
-      '    name ' + op('=') + ' ' + str('"myapp"')
-  },
-  {
-    filename: 'patterns.jo',
-    code:
-      c('// named, reusable pattern predicates') + '\n' +
-      kw('pattern ') + ty('Positive') + op(': ') + ty('Partial') + '[' + ty('Int') + '] ' + op('=') + ' ' + kw('case') + ' x ' + kw('if') + ' x ' + op('>') + ' ' + num('0') + '\n' +
-      '\n' +
-      kw('match ') + 'list\n' +
-      kw('case ') + '[..positives ' + kw('while ') + ty('Positive') + ', ..rest] ' + op('=>') + '\n' +
-      '  println ' + str('"pos = \\{positives}, rest = \\{rest}"') + '\n' +
-      '\n' +
-      c('// regex with named groups') + '\n' +
-      kw('if ') + 'msg ' + kw('is') + ' `(?s)' + op('<') + 'code' + op('>') + '(?' + op('<') + 'prog' + op('>') + '.*)' + op('<') + '\/code' + op('>') + '` ' + kw('then') + '\n' +
-      '  println prog'
-  }
-]
-
-const current = ref(0)
-let timer = null
-
-function go(i) {
-  current.value = i
-  restart()
-}
-
-function next() {
-  current.value = (current.value + 1) % snippets.length
-}
-
-function restart() {
-  clearInterval(timer)
-  timer = setInterval(next, 5000)
-}
-
-onMounted(() => { timer = setInterval(next, 5000) })
-onUnmounted(() => clearInterval(timer))
-</script>
-
 <style scoped>
 .hero-code {
-  width: 500px;
-  max-width: 100%;
-  text-align: left;
-  margin-top: 56px;
-  border-radius: 10px;
+  width: min(500px, 100%);
   overflow: hidden;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
-  font-size: 12.5px;
-  line-height: 1.7;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
   border: 1px solid var(--vp-c-divider);
-  background: #f6f8fa;
+  border-radius: var(--jo-radius-lg);
+  background: var(--vp-code-block-bg);
+  font-family: var(--vp-font-family-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  text-align: left;
 }
 
-.dark .hero-code {
-  background: #1e1e2e;
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+.hero-code-tabs {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--vp-c-divider);
+  scrollbar-width: none;
 }
 
-@media (max-width: 959px) {
-  .hero-code {
-    margin-top: 0;
+.tab {
+  flex: none;
+  margin-bottom: -1px;
+  padding: 9px 14px;
+  border-bottom: 2px solid transparent;
+  color: var(--vp-c-text-2);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  transition: color 0.2s;
+}
+
+/* On a phone the four names share the row evenly, so none is cut off. */
+@media (max-width: 479px) {
+  .tab {
+    flex: 1 1 auto;
+    padding: 9px 4px;
+    font-size: 11.5px;
   }
 }
 
-.hero-code-header {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 14px;
-  background: rgba(0,0,0,0.04);
-  border-bottom: 1px solid var(--vp-c-divider);
+.tab:hover {
+  color: var(--vp-c-text-1);
 }
 
-.dark .hero-code-header {
-  background: rgba(255,255,255,0.04);
-  border-bottom-color: rgba(255,255,255,0.07);
+.tab.active {
+  border-bottom-color: var(--vp-c-brand-1);
+  color: var(--vp-c-text-1);
 }
 
-.dot { width: 10px; height: 10px; border-radius: 50%; }
-.dot.red    { background: #ff5f57; }
-.dot.yellow { background: #febc2e; }
-.dot.green  { background: #28c840; }
-
-.filename {
-  margin-left: 6px;
-  font-size: 11px;
-  color: var(--vp-c-text-3);
+.tab:focus-visible,
+.hero-code-body:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: -2px;
 }
 
+/* The height of the first example with its diagnostic: twelve lines and the
+   padding of both blocks. The other examples run to thirteen lines and fit as
+   well, so switching tabs never moves the page. */
 .hero-code-body {
-  padding: 16px 18px;
-  height: 242px;
+  height: calc(12 * 1.65em + 55px);
   overflow-x: auto;
   overflow-y: hidden;
 }
 
-pre {
+/* Grows with the widest line, so the diagnostic tint spans the scroll width. */
+.hero-code-content {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  min-width: 100%;
+  height: 100%;
+}
+
+.source {
+  flex: 1;
+  padding: 14px 18px;
+}
+
+.source :deep(pre),
+.diagnostic {
   margin: 0;
   background: transparent;
-  overflow: visible;
+  font: inherit;
   white-space: pre;
 }
 
-code {
-  background: none;
+.source :deep(code) {
   padding: 0;
-  font-size: inherit;
-  color: #cdd6f4;
+  background: none;
+  color: var(--vp-c-text-1);
+  font: inherit;
 }
 
-/* Transitions */
-.fade-enter-active, .fade-leave-active { transition: opacity 0.25s ease; }
-.fade-enter-from, .fade-leave-to       { opacity: 0; }
-
-/* Dots */
-.hero-code-dots {
-  display: flex;
-  justify-content: center;
-  gap: 5px;
-  padding: 5px 0 6px;
-  background: transparent;
-  border-top: none;
+/* Compiler output, set apart from the source it reports on. */
+.diagnostic {
+  padding: 12px 18px 14px;
+  border-top: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-danger-soft);
+  color: var(--vp-c-text-1);
 }
 
-.dot-btn {
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  border: none;
-  background: var(--vp-c-text-3);
-  cursor: pointer;
-  padding: 4px;
-  box-sizing: content-box;
-  transition: background 0.2s;
-  opacity: 0.4;
-}
-.dot-btn.active { background: #047857; opacity: 1; }
-.dot-btn:hover  { opacity: 0.8; }
-
-/* Syntax colour tokens — light defaults, overridden in dark via global */
-:global(:root) {
-  --jo-code: #24292e;
-  --jo-kw:   #d73a49;
-  --jo-fn:   #6f42c1;
-  --jo-str:  #032f62;
-  --jo-c:    #6a737d;
-  --jo-err:  #cb2431;
-  --jo-op:   #005cc5;
-  --jo-ty:   #e36209;
-  --jo-num:  #005cc5;
-}
-:global(.dark) {
-  --jo-code: #cdd6f4;
-  --jo-kw:   #cba6f7;
-  --jo-fn:   #89b4fa;
-  --jo-str:  #a6e3a1;
-  --jo-c:    #585b70;
-  --jo-err:  #f38ba8;
-  --jo-op:   #89dceb;
-  --jo-ty:   #f9e2af;
-  --jo-num:  #fab387;
+.diagnostic .head {
+  font-weight: 600;
 }
 
-:deep(code) { color: var(--jo-code); }
-:deep(.kw)  { color: var(--jo-kw); }
-:deep(.fn)  { color: var(--jo-fn); }
-:deep(.str) { color: var(--jo-str); }
-:deep(.c)   { color: var(--jo-c); }
-:deep(.err) { color: var(--jo-err); display: block; }
-:deep(.op)  { color: var(--jo-op); }
-:deep(.ty)  { color: var(--jo-ty); }
-:deep(.num) { color: var(--jo-num); }
+.diagnostic .head,
+.diagnostic .mark {
+  color: var(--jo-rejected);
+}
 </style>

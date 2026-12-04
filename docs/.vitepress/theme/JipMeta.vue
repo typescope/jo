@@ -30,7 +30,7 @@ const statusClass = computed(() =>
         Created <time :datetime="frontmatter.created">{{ created }}</time>
       </span>
     </span>
-    <span v-if="frontmatter.status" class="jip-status" :class="statusClass">
+    <span v-if="frontmatter.status" class="jo-status" :class="statusClass">
       {{ frontmatter.status }}
     </span>
   </div>
@@ -39,25 +39,11 @@ const statusClass = computed(() =>
 <style scoped>
 .jip-meta {
   display: flex;
-  gap: 10px;
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: baseline;
   margin: 8px 0 32px;
   color: var(--vp-c-text-2);
   font-size: 0.9rem;
-}
-
-.jip-status {
-  border-radius: 999px;
-  padding: 2px 8px;
-  background: var(--vp-c-default-soft);
-  color: var(--vp-c-text-2);
-  font-size: 0.7rem;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
-.status-accepted {
-  background: var(--vp-c-green-soft);
-  color: var(--vp-c-green-1);
 }
 </style>

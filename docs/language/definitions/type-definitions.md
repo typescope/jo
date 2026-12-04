@@ -4,7 +4,7 @@ Type definitions introduce new names for types using the `type` keyword.
 
 ## Syntax
 
-```
+```ebnf
 type_def = "type" ident [type_params] "=" type
 ```
 

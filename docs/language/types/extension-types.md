@@ -25,7 +25,7 @@ println r  // Result has the extension member `toString`
 
 ## Syntax
 
-```
+```ebnf
 extension_type = type ":+" "[" method_ref {"," method_ref} "]"
 method_ref     = qualid ["!"]
 ```
