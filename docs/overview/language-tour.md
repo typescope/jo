@@ -184,7 +184,7 @@ See [Union Definitions](../language/definitions/union-definition.md).
 
 ## Pattern Matching
 
-`match` dispatches on a union type. The compiler rejects non-exhaustive matches — every variant must be handled.
+`match` dispatches on a union type. The compiler warns when a match is not exhaustive and names the variant that is not handled.
 
 ```jo
 def area(shape: Shape): Float =

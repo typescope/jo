@@ -207,7 +207,7 @@ def foo(x: Small): Large = x  // ok: implicit widening
 
 ### Exhaustiveness Checking
 
-Pattern matching on union types must be exhaustive:
+The compiler checks that pattern matching on a union type is exhaustive and warns about a missing case:
 
 ```jo
 type Result = Success | Warning | Failure
