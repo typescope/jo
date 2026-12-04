@@ -103,7 +103,9 @@ end
 ```
 
 The return type of a constructor must be the class type if declared.
-The constructor automatically appends `this` to return the instance.
+
+The compiler always appends `this` to the constructor body to return the instance.
+Do not write `this` as the last line of a constructor yourself. The compiler warns if you do.
 
 ::: warning Mutually exclusive syntaxes
 Class parameters and explicit constructors cannot coexist. Use class parameters for convenience, or write an explicit constructor for custom initialization logic.
