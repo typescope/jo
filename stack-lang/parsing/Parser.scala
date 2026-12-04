@@ -1494,7 +1494,7 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
               error("Unexpected left-side of assignment", w.pos)
               throw new SyntaxError
 
-            assign(w)
+            assign(w, headItem)
 
           case Token.COLON =>
             colonCall(w, allowInlineColon)
@@ -2244,9 +2244,10 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
 
     For(pattern, iter, condOpt, body)(forItem.span | body.span)
 
-  def assign(lhs: Word): Assign =
-    eat(Token.EQL)
-    val rhs = expr()
+  /** An assignment. Like the `=` of a definition, its `=` opens a block. */
+  def assign(lhs: Word, headItem: TokenInfo): Assign =
+    val eqItem = eat(Token.EQL)
+    val rhs = block(headItem.indent, eqItem)
     Assign(lhs, rhs)(lhs.span | rhs.span)
 
   def bracketApply(fun: Word): Word =

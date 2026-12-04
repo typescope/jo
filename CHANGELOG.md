@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The right-hand side of an assignment is a block, like the right-hand side
+  of a definition. `x =` may be followed by several indented phrases, and the
+  last one is the assigned value. It used to take a single expression.
+
 ## [0.14.15] - 2026-12-02
 
 ### Removed

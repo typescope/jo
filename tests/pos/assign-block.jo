@@ -36,3 +36,34 @@ def main =
   buf[0] =
     0 + 99
   println buf[0]
+
+  // Block with several phrases
+  x =
+    val temp = x + 1
+    temp * 2
+  println x
+
+  // Field assignment with several phrases
+  obj.value =
+    val a = 100
+    val b = 50
+    a - b
+  println obj.value
+
+  // Array assignment with several phrases
+  buf[1] =
+    val base = 90
+    base + 8
+  println buf[1]
+
+  // Inside a loop body
+  var total = 0
+  for i in [1, 2, 3] do
+    total =
+      val square = i * i
+      total + square
+  println total
+
+  // On one line inside if/else
+  if total > 10 then x = 1 else x = 2
+  println x
