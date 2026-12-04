@@ -48,7 +48,7 @@ Expressions are sequences of one or more words, plus a few extended forms:
 | Rescue | `opt rescue None => "default"` |
 | Allow / with | `allow IO in ...`, `with logger = f in ...` |
 
-Every one of these forms may appear in essentially any position — a call argument, a list element, a condition, or a block phrase. The single exception is the **inline colon call**, whose arguments are separated by commas on the `:` line. It may not appear directly inside a comma-separated list, because its commas would merge with the list's own (`f(foo: 1, 2)` is ambiguous). Parentheses do not lift the restriction: `f((foo: 1, 2))` is also rejected. Use the indented colon form, whose arguments carry no comma. See [One restriction: commas do not nest](overview.md#one-restriction-commas-do-not-nest).
+Every one of these forms may appear in essentially any position — a call argument, a list element, a condition, or a block phrase. The single exception is the **inline colon call**, whose arguments are separated by commas on the `:` line. It may not appear directly inside a comma-separated list, because its commas would merge with the list's own (`f(foo: 1, 2)` is ambiguous). To pass one as an argument, parenthesize it and write it after the function with a space: `f (foo: 1, 2)`. The indented colon form, whose arguments carry no comma, also works. See [Restrictions](applications.md#restrictions).
 
 See [Applications](applications.md) for colon call and dot chain syntax, [Control Flow](control-flow.md) for `if`, `match`, and `rescue`, [Lambdas](lambdas.md) for lambda syntax.
 

@@ -358,11 +358,11 @@ with alpha = 3, beta = 6 in foo()
 ```jo
 // declare required capabilities
 def printOut(message: String): String receives IO.stdout = ...
-def noCapabilities(x: Int): Int receives none = ...     // no IO, no context parameters
+def noCapabilities(x: Int): Int receives none = ...     // takes no capabilities from the caller
 
 // control capabilities
 allow IO.stdout in baz()
-allow none in test()              // check that test uses no capabilities
+allow none in test()              // check that test requires no capabilities
 
 // provision inside allow
 allow none in

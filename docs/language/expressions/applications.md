@@ -120,6 +120,13 @@ bar(foo: 1, 2)  // error
 [foo: 1, 2]     // error
 ```
 
+To pass an inline colon call as an argument, parenthesize it and write it after the function with a space:
+
+```jo
+bar (m.foo: 1, 2)  // ok
+bar (foo: 1, 2)    // ok
+```
+
 ## Named Arguments
 
 Explicit calls also support named arguments:

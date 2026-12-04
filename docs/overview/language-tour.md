@@ -296,10 +296,10 @@ See [Context Parameters](../language/definitions/context-parameters.md).
 
 ## Capabilities
 
-`receives` declares what capabilities a function requires. `receives none` means the function uses no capabilities, so it cannot do IO or reach any context parameter — the compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
+`receives` declares what capabilities a function requires. `receives none` means the function takes no capabilities from its caller. It can reach the outside world only through what is passed to it as ordinary arguments. The compiler verifies the entire call chain. `allow` enforces the boundary at a specific call site.
 
 ```jo
-// No capabilities: IO or a context parameter here is a compile error
+// Takes no capabilities from its caller: println here is a compile error
 def double(x: Int): Int receives none = x * 2
 
 // Needs stdout — nothing else

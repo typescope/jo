@@ -254,6 +254,7 @@ sequence_item = pattern
 type = simple_type {"|" simple_type}                        -- union_type
      | simple_type ":-" "[" adapter_list "]"                -- duck_type
      | simple_type ":+" "[" method_ref_list "]"             -- extension_type
+     | simple_type operator simple_type {operator simple_type} -- infix_type
      | param_types "=>" type [receive_params]               -- lambda_type
 
 simple_type = atom_type

@@ -269,13 +269,16 @@ case [..matched while Some(x), ..rest] =>
 end
 
 match pairs
-case [..pairs while (a ~ b), singleton] =>
-  // pairs: List[T1 ~ T2] - matched pairs
+case [..small while (a ~ b if a < 5), next] =>
+  // small: List[Int ~ Int] - the leading pairs whose first component is below 5
   // a, b: NOT available - only used during guard matching
-  // singleton: T1 ~ T2 - the next element
-  pairs.length
+  // next: Int ~ Int - the one element that follows
+  small.length
 end
 ```
+
+A guarded repeat takes every leading element its guard accepts and gives none back.
+A pattern that follows it matches only if the guard fails on that element. With the guard `(a ~ b)`, which accepts every pair, nothing would be left for `next`.
 
 ## See Also
 
