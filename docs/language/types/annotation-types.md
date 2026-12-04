@@ -44,7 +44,7 @@ type Keyword[T] = T @py.keyword
 
 // In a generic interface
 interface SortedApi
-  def sorted(iterable: Any, reverse: Keyword[Bool] = false): py.Value
+  def sorted(iterable: Any, reverse: Keyword[Bool] = false): py.Dynamic
 end
 
 // In a function type

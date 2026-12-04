@@ -25,8 +25,8 @@ type Shape = Circle | Rectangle
 type Result = Success | Warning | Error
 
 // Nested unions (flattened automatically)
-type Number = Int | Float
-type Value = Number | String  // Equivalent to: Int | Float | String
+type Id = Int | String
+type Value = Id | Circle  // Equivalent to: Int | String | Circle
 
 // Union as return type
 def parse(s: String): Int | Error =
@@ -149,7 +149,7 @@ A union type `T1 | T2 | ... | Tn` is well-formed if:
    type Foo = Int | String | Int  // Error: Int appears twice
    ```
 
-6. **No multiple numeric branches**. A union type cannot contain multiple numeric types (Int, Byte, Char, Float).
+6. **No multiple numeric branches**. A union type cannot contain more than one of the numeric and boolean types (`Int`, `Long`, `Byte`, `Char`, `Float`, `Bool`).
 
     ```jo
     // ❌ Invalid - multiple numeric types
@@ -158,7 +158,7 @@ A union type `T1 | T2 | ... | Tn` is well-formed if:
 
     // ✓ Valid - single numeric type
     type GoodUnion = Float | String  // OK
-    type GoodUnion2 = Int | List[T]  // OK
+    type GoodUnion2 = Int | List[Int]  // OK
 
     // ✓ Use tagged unions instead for multiple numeric variants
     union NumericValue =
@@ -200,7 +200,7 @@ def makeFailure(): Result = new Failure("oops")  // Failure <: Result
 
 ```jo
 type Small = Int | String
-type Large = Int | String | Bool
+type Large = Int | String | Failure
 
 // Small <: Large (all branches of Small are in Large)
 
@@ -218,7 +218,7 @@ def process(r: Result): String =
   match r
     case s: Success => "ok"
     case w: Warning => "warning"
-    // Error: Missing case for Failure
+    // Warning: The match will fail for the case: Failure
   end
 end
 ```
@@ -232,7 +232,7 @@ def process(r: Success | Failure): String =
   match r
     case s: Success => "ok"
     case f: Failure => "error"
-    case x: Success => "redundant"  // Warning: Redundant case (Success already covered)
+    case x: Success => "redundant"  // Warning: The case is not reachable
   end
 end
 ```

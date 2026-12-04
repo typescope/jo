@@ -40,9 +40,15 @@ type Option[T] = (Some[T] | None) :+ [Option.isEmpty, Option.getOrElse]
 
 section Option
   def [T](it: Some[T] | None) isEmpty: Bool =
-    match this
+    match it
       case Some(_) => false
       case None => true
+    end
+
+  def [T](it: Some[T] | None) getOrElse(default: T): T =
+    match it
+      case Some(v) => v
+      case None => default
     end
 end
 ```
@@ -114,10 +120,10 @@ opt.getOrElse(0)  // Step 1: Found in method list → use extension method
 
 For union types (the primary use case), step 2 never succeeds because union types have no members. The extension methods are the only available members.
 
-Extension methods can call other extension methods through the `it` parameter, because `it` has the extension type:
+Extension methods can call other extension methods through `this`, because `this` has the extension type:
 
 ```jo
-extension OptionOps[T] for Option[T]
+extension OptionOps[T] for Some[T] | None
   def isEmpty: Bool = this is None
 
   def isDefined: Bool = ! this.isEmpty  // Calls isEmpty through extension
@@ -129,7 +135,7 @@ end
 Extension methods participate in duck type member adapters, enabling union types to work with adaptation:
 
 ```jo
-extension Option[T] for Option[T]
+extension Option[T] for Some[T] | None
   def toString(auto print: T => String with [[T].toString]): String =
     match this
       case Some(v) => "Some(" + print(v) + ")"
@@ -147,14 +153,14 @@ Auto parameter member candidates (e.g., `[T].toString`) can resolve to extension
 
 ```jo
 extension StringOrInt for String | Int
-  @shadow def toString: String =
+  def toString: String =
     match this
       case s: String => s
       case x: Int => x.toString
 
 class Box[T](value: T)
   def toString(auto show: Show[T] with [[T].toString]): String =
-    "Box(" + show(value) + ")"
+    "Box(" + show.show(value) + ")"
 end
 
 val box: Box[StringOrInt] = Box(10)

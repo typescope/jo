@@ -19,7 +19,7 @@ type Incrementer = Int => Int
 type Handler     = (String, Int) => Unit
 type Producer    = () => String
 type Predicate[T] = T => Bool
-type Processor   = String => String receives IO
+type Processor   = String => String receives IO.stdout
 type Callback    = () => Unit receives logger
 ```
 
@@ -55,15 +55,15 @@ Context parameters **not** listed in `receives` are captured at lambda creation 
 like ordinary closure variables:
 
 ```jo
-type Processor = String => String receives IO
+type Processor = String => String receives IO.stdout
 
 // logger is not in receives — captured at creation
 val processor: Processor = msg =>
   logger.log("Processing: " + msg)
-  msg.toUpperCase
+  msg.toUpper
 
-// IO is provided at each call site
-with IO = customIO in processor("hello")
+// IO.stdout is provided at each call site
+with IO.stdout = customOutput in processor("hello")
 ```
 
 ## Deferred Computation

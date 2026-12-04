@@ -278,8 +278,11 @@ def intToStr(x: Int): String = ...
 // Error: intToStr shadowed by .toString (Int has toString: String)
 type Printable = String :- [.toString, intToStr]
 
-// OK: Char doesn't have toString: String (if it doesn't)
-type Display = String :- [.toString, charToStr]
+class Token(text: String)
+def tokenToStr(t: Token): String = t.text
+
+// OK: Token has no toString member
+type Display = String :- [.toString, tokenToStr]
 ```
 
 #### Function Adapter Before Member Adapter (OK)
@@ -331,10 +334,13 @@ Adapters are not chained or composed. Each adapter must directly produce the tar
 def intToBool(x: Int): Bool = x != 0
 def boolToStr(b: Bool): String = if b then "true" else "false"
 
+// Error: Adapter return type Bool does not conform to parameter type String
 type Display = String :- [intToBool, boolToStr]
 
-def process(s: Display): Unit = ...
+type BoolDisplay = String :- [boolToStr]
 
-process(5)  // Error: intToBool(5) returns Bool, not String
+def process(s: BoolDisplay): Unit = ...
+
+process(5)  // Error: intToBool is not applied first to reach boolToStr
 ```
 

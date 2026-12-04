@@ -13,7 +13,7 @@ val numbers = [1, 2, 3, 4, 5]
 // Type inferred as String
 val message = "Hello, World!"
 
-// Type inferred as Option[Int]
+// Type inferred as Some[Int]
 val maybeNumber = Some(42)
 
 // Type inferred as Bool
