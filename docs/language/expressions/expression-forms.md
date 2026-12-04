@@ -38,12 +38,12 @@ Expressions are sequences of one or more words, plus a few extended forms:
 
 | Form | Example |
 |---|---|
-| Word sequence | `add 1 2`, `List.map f xs` |
+| Word sequence | `add 1 2`, `println "hello"` |
 | Lambda | `x => x + 1`, `(x, y) => x + y` |
 | If expression | `if x > 0 then "pos" else "neg"` |
 | Inline colon call | `println: "hello"`, `send: to, subject` |
 | Indented colon call | `send:`<br>&nbsp;&nbsp;`to = "alice"`<br>&nbsp;&nbsp;`subject = "Hi"` |
-| Dot chain | `[1,2,3]`<br>&nbsp;&nbsp;`.exclude(x => x % 2 == 0)`<br>&nbsp;&nbsp;`.materialize` |
+| Dot chain | `[1,2,3]`<br>&nbsp;&nbsp;`.exclude(x => x % 2 == 0)`<br>&nbsp;&nbsp;`.map(x => x * 10)` |
 | Match | `match x`<br>`case Some(n) => n`<br>`case None => 0` |
 | Rescue | `opt rescue None => "default"` |
 | Allow / with | `allow IO in ...`, `with logger = f in ...` |
@@ -97,7 +97,7 @@ A phrase is anything that can appear in a block. Every expression is a valid phr
 | For loop | `for x in xs do ...` |
 | Value definition | `val x = 10`, `var count = 0` |
 | Auto definition | `auto eq: Eq[Int] = (x, y) => x == y` |
-| Pattern definition | `pattern Even = case x if x % 2 == 0` |
+| Pattern definition | `pattern Even: Partial[Int] = case x if x % 2 == 0` |
 | Function definition | `def f(x: Int): Int = x + 1` |
 
 See [Phrases](phrases.md) and [Control Flow](control-flow.md).

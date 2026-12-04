@@ -95,7 +95,7 @@ error. To include a literal `\{`, write `\\{`.
 ### Type Conversion
 
 The interpolated expression must conform to `String` or be convertible via an adapter.
-The default adapter list is `[boolToStr, .toString]`. If no conversion is found, a
+The adapter list is that of `StringLike`, which is `[.toString]`. If no conversion is found, a
 compile-time error is reported.
 
 ### Desugaring

@@ -67,7 +67,7 @@ end
 ## Return
 
 ```
-return ::= "return" [block]
+return ::= "return" [expr]
 ```
 
 `return` exits the enclosing function or method immediately.
@@ -169,7 +169,7 @@ for x in numbers if x > 0 do
 end
 
 // Multiple pattern variables
-for (key, value) in pairs do
+for key ~ value in pairs do
   println(key + ": " + value)
 end
 ```

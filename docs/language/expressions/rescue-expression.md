@@ -58,7 +58,7 @@ union Result[T, E] = Ok(value: T) | Err(error: E)
   def success: T =
     match this
       case Ok(value) => value
-      case _: Err[E] => panic "unreachable"
+      case _: Err[E] => abort "unreachable"
 ```
 
 With `.success` defined, `rescue` unwraps the payload automatically:

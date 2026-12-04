@@ -8,7 +8,7 @@ The most basic call form in Jo is word sequencing — writing a function and its
 
 ```jo
 add 1 2
-List.map f list
+gcd 10 15
 println "hello"
 ```
 
@@ -168,12 +168,12 @@ def sum(args: ..Int): Int = ...
 sum(x = 1, y = 2)   // Error: named arguments not supported for varargs
 ```
 
-When the vararg element type is `NamedArg[T]` (from `jo.compile`), named arguments are permitted and each one is wrapped as `namedArg("name", value)` in the list. This lets backends such as Python inspect the name and emit keyword arguments:
+When the vararg element type is `Mixed[T]` (from `jo.compile`), named arguments are permitted and each one is wrapped as `namedArg("name", value)` in the list. This lets backends such as Python inspect the name and emit keyword arguments:
 
 ```jo
-import jo.compile.NamedArg
+import jo.compile.Mixed
 
-def call(method: String, args: ..NamedArg[Any]): Any = ...
+def call(method: String, args: ..Mixed[Any]): Any = ...
 
 call("open", "data.txt", mode = "r", encoding = "utf-8")
 ```
