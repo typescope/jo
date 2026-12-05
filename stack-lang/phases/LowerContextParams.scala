@@ -308,7 +308,9 @@ extends Phase:
             prependStmts(this(body), mergedInit :: Nil, lam.body.span)
         case _ => this(body)
 
-    Lambda(sym, params ++ callCtxOpt.toList, Nil, bodyCore)
+    // Keep `receives` so that the lambda type matches `ContextTypeMap`,
+    // which keeps `receives` on lowered lambda types.
+    Lambda(sym, params ++ callCtxOpt.toList, receives, bodyCore)
 
   override def transformWith(word: With)(using Context): Word =
     val With(expr, args) = word

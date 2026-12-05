@@ -1,0 +1,44 @@
+// options: --check-tree
+
+// Member candidates for auto parameters whose lambda type has `receives`.
+// The eta-expanded lambda receives the context from each call site.
+
+import jo.IO.stdout
+
+class Box(value: Int)
+
+class Logger(name: String)
+  def log(msg: String): Int receives stdout =
+    println (name + ": " + msg)
+    msg.length
+
+section Shouts
+  def (s: String) shout(n: Int): String receives stdout =
+    println ("shout " + n.toString)
+    s + "!"
+end
+
+type Loud = String :+ [Shouts.shout]
+
+// Value member: (x: T) => x.value
+def show[T](x: T)(auto get: (T => Int receives stdout) with [[T].value]): Int receives stdout =
+  get(x)
+
+// Method member: (x: T, msg: String) => x.log(msg)
+def logIt[T](x: T, msg: String)(auto f: ((T, String) => Int receives stdout) with [[T].log]): Int receives stdout =
+  f(x, msg)
+
+// Extension member: (x: T, n: Int) => x.shout(n)
+def shoutIt[T](x: T, n: Int)(auto f: ((T, Int) => String receives stdout) with [[T].shout]): String receives stdout =
+  f(x, n)
+
+// toString: (x: T) => x.toString
+def str[T](x: T)(auto s: (T => String receives stdout) with [[T].toString]): String receives stdout =
+  s(x)
+
+def main(): Unit receives stdout =
+  println (show(new Box(42))).toString
+  println (logIt(new Logger("app"), "hello")).toString
+  val hi: Loud = "hi"
+  println (shoutIt(hi, 3))
+  println (str(42))

@@ -4,6 +4,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- A lambda type without `receives` no longer conforms to a lambda type with
+  `receives`. Such a lambda was accepted, for example when it captured a
+  context parameter instead of receiving it, and the call then failed at run
+  time on Python and Ruby because the caller passed the context as an extra
+  argument. Give the lambda the expected `receives` clause, or wrap it, as in
+  `x => g(x)`. For the same reason, an `if` whose branches are one lambda of
+  each kind no longer has a common type.
+- Auto parameters whose lambda type has `receives` now accept member
+  candidates such as `[T].toString`. The generated lambda receives the context
+  from each call site.
+
 ## [0.14.15] - 2026-12-02
 
 ### Removed

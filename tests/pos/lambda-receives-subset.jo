@@ -1,0 +1,26 @@
+// options: --check-tree
+
+import jo.IO.stdout
+
+param indent: Int
+
+def twice(f: (Int => Int receives stdout, indent), n: Int): Int receives stdout, indent = f(f(n))
+
+def main(): Unit receives stdout =
+  // A lambda receiving fewer context parameters is accepted
+  val g: Int => Int receives stdout = x =>
+    println "step"
+    x + 1
+
+  with indent = 2 in println twice(g, 1).toString
+
+  // A lambda that receives both
+  val h: Int => Int receives stdout, indent = x =>
+    println ("indent = " + indent.toString)
+    x * 2
+
+  with indent = 4 in println twice(h, 1).toString
+
+  // A lambda without `receives` is passed by wrapping it in a lambda
+  val k = (x: Int) => x + 10
+  with indent = 0 in println twice(x => k(x), 1).toString
