@@ -840,7 +840,8 @@ class PythonCodeGen(runtime: PythonRuntime, rewire: Map[Symbol, Symbol])(using d
           // module(name) → a global bound by a hoisted `import name as alias`.
           // The import runs once at module load, so the call site is a plain
           // global read instead of an importlib round-trip (~890ns each).
-          val pkg :: Nil = args: @unchecked
+          val rawPkg :: Nil = args: @unchecked
+          val pkg = runtime.argValue(rawPkg)
           pkg match
             case Literal(Constant.String(name)) if PythonRuntime.isImportableModuleName(name) =>
               (Nil, P.Ident(runtime.getOrCreateModuleId(name)))

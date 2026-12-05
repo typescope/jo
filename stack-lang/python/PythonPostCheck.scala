@@ -39,7 +39,8 @@ final class PythonPostCheck extends PostCheck:
 
         def apply(word: Word)(using Context): Unit =
           word match
-            case Apply(fun, arg :: Nil, _) if fun.refers(runtime.py_module) =>
+            case Apply(fun, rawArg :: Nil, _) if fun.refers(runtime.py_module) =>
+              val arg = runtime.argValue(rawArg)
               arg match
                 case Literal(Constant.String(name)) =>
                   if !PythonRuntime.isImportableModuleName(name) then
