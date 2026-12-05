@@ -1,0 +1,23 @@
+// The complement of a pattern with a literal inside does not cover the
+// values the literal misses.
+
+def test1(opt: Option[Int]): String =
+  // WARNING: non-exhaustive - `!Some(3)` does not cover Some(4)
+  match opt
+  case !Some(3) => "not three"
+
+def test2(opt: Option[Int]): String =
+  // WARNING: non-exhaustive, but `Some(3)` is reachable
+  match opt
+  case !Some(3) => "not three"
+  case Some(3) => "three"
+
+def test3(a: Int, b: Int): String =
+  // OK: `_` is reachable
+  match a ~ b
+  case !(3 ~ _) => "first is not three"
+  case _ => "first is three"
+
+def main(): Unit =
+  println(test2(Some(3)))
+  println(test3(3, 0))

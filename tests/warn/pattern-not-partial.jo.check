@@ -1,0 +1,11 @@
+---------- Warning at tests/warn/pattern-not-partial.jo:6:9 ---------------
+|   match opt
+|         ^^^
+|         The match will fail for the case: Option[Int]
+
+---------- Warning at tests/warn/pattern-not-partial.jo:11:9 ---------------
+|   match opt
+|         ^^^
+|         The match will fail for the cases: None, Some(Int)
+
+0 error(s), 2 warning(s)
