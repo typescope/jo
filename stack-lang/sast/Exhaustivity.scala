@@ -167,9 +167,11 @@ object Exhaustivity:
 
       case NotPattern(nested) =>
         val spaceNested = project(nested, inputType)
-        spaceNested match
-          case _: PartialSpace => PartialSpace(TypeSpace(inputType))
-          case _ => subtract(TypeSpace(inputType), spaceNested)
+
+        // Subtracting a partial space removes nothing, so the complement of a
+        // pattern with a partial part would wrongly cover the whole input.
+        if containsPartial(spaceNested) then PartialSpace(TypeSpace(inputType))
+        else subtract(TypeSpace(inputType), spaceNested)
 
       case GuardPattern(_) =>
         EmptySpace
@@ -191,7 +193,10 @@ object Exhaustivity:
 
       case (UnionSpace(spaces), _) =>
         val spacesRest = spaces.map(s1 => subtract(s1, s2))
-        UnionSpace(spacesRest)
+
+        // Keep s1 itself when nothing changes, so callers can detect it with `eq`.
+        if spacesRest.corresponds(spaces)(_ `eq` _) then s1
+        else UnionSpace(spacesRest)
 
       case (TypeSpace(tp1), TypeSpace(tp2)) =>
         if Subtyping.conforms(tp1, tp2) then
@@ -229,12 +234,21 @@ object Exhaustivity:
           if disjoint then
             s1
           else
-            val lazySpaces = LazyList.from(args1.zip(args2)).flatMap: (arg1, arg2) =>
-              val res = subtract(arg1, arg2)
-              if isEmpty(res) then Nil
-              else PredSpace(pred1, tp1, args1.map(arg => if arg `eq` arg1 then res else arg)) :: Nil
+            // P(a1, ..., an) - P(b1, ..., bn) = P(a1 - b1, a2, ..., an) | ... | P(a1, ..., an - bn)
+            //
+            // If some ai - bi leaves ai unchanged, its term is s1 itself and the union is s1.
+            // Returning s1 avoids growing the union with copies of s1 at every case.
+            val rests = LazyList.from(args1.zip(args2)).map: (arg1, arg2) =>
+              arg1 -> subtract(arg1, arg2)
 
-            UnionSpace(lazySpaces)
+            if rests.exists((arg, rest) => rest `eq` arg) then
+              s1
+            else
+              val spaces = rests.collect:
+                case (arg1, rest) if !isEmpty(rest) =>
+                  PredSpace(pred1, tp1, args1.map(arg => if arg `eq` arg1 then rest else arg))
+
+              UnionSpace(spaces)
 
         else
           s1
@@ -259,11 +273,10 @@ object Exhaustivity:
         else
           s1
 
-      case (TypeSpace(tp1), PartialSpace(TypeSpace(tp2))) =>
-        if Subtyping.conforms(tp1, tp2) || Subtyping.conforms(tp2, tp1) then
-          PartialSpace(s1)
-        else
-          s1
+      // A partial pattern may fail for any value, so it removes nothing from a remainder.
+      // The complement of a partial pattern is handled in `project` for `NotPattern`.
+      case (TypeSpace(_), PartialSpace(TypeSpace(_))) =>
+        s1
 
       case (SeqSpace(tp1, size1), SeqSpace(tp2, size2)) =>
         if Subtyping.conforms(tp1, tp2) then
@@ -350,6 +363,13 @@ object Exhaustivity:
       case (_, PredSpace(_, procType, _)) =>
         val s2 = TypeSpace(procType.resultType.stripPartial)
         isDisjoint(s1, s2)
+
+  def containsPartial(space: Space): Boolean =
+    space match
+      case _: PartialSpace => true
+      case PredSpace(_, _, args) => args.exists(containsPartial)
+      case UnionSpace(spaces) => spaces.exists(containsPartial)
+      case _ => false
 
   def isEmpty(space: Space): Boolean =
     space match
