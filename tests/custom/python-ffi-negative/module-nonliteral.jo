@@ -1,0 +1,5 @@
+def load(name: String): py.Dynamic = py.module(name)
+
+def main: Unit =
+  val math = load("math")
+  println(math.callDynamic("sqrt", 4.0))

@@ -1,0 +1,3 @@
+def main: Unit =
+  val mod = py.module("not-a-module")
+  println(mod)
