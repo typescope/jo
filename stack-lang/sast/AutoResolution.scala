@@ -254,7 +254,8 @@ object AutoResolution:
     val lambdaType = LambdaType(
       params = lambdaParamTypes,
       resultType = procType.resultType,
-      receives = Nil
+      // Take context parameters from the call site as the target expects
+      receives = targetLambda.receives
     )
 
     if !Subtyping.conforms(lambdaType, targetLambda) then
@@ -320,7 +321,8 @@ object AutoResolution:
     val lambdaType = LambdaType(
       params = lambdaParamTypes,
       resultType = postProcType.resultType,
-      receives = Nil
+      // Take context parameters from the call site as the target expects
+      receives = targetLambda.receives
     )
 
     if !Subtyping.conforms(lambdaType, targetLambda) then
@@ -365,7 +367,8 @@ object AutoResolution:
     val lambdaType = LambdaType(
       params = receiverType :: Nil,
       resultType = resultType,
-      receives = Nil
+      // Take context parameters from the call site as the target expects
+      receives = targetLambda.receives
     )
 
     if !Subtyping.conforms(lambdaType, targetLambda) then

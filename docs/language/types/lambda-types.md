@@ -30,12 +30,19 @@ Lambda types are covariant in the return type and contravariant in each paramete
 - `(A => B) <: (A' => B')` if `A' <: A` and `B <: B'`
 
 Generic lambda types with type parameters follow the same rule after instantiation. The
-`receives` clause is part of the type: two lambda types with different `receives` clauses
-are not subtypes of each other unless the context parameters are compatible.
+`receives` clause is part of the type. A lambda type with a non-empty `receives` clause
+conforms to one whose `receives` clause lists the same context parameters or more:
 
-`receives none` indicates the lambda captures no context parameters and expects none at
-call sites. A lambda with `receives none` is a subtype of a matching lambda without a
-`receives` clause.
+- `(A => B receives p)` <: `(A => B receives p, q)`
+- `(A => B)` is not a subtype of `(A => B receives p)`
+- `(A => B receives p)` is not a subtype of `(A => B)`
+
+A lambda without `receives` takes no context at call sites, while a lambda with `receives`
+receives the context from each caller as a hidden argument, so the two are not
+interchangeable. To pass a lambda without `receives` where a receiving one is expected,
+wrap it: `x => g(x)`.
+
+A lambda type without a `receives` clause is the same as one with `receives none`.
 
 ## Context Parameters
 
