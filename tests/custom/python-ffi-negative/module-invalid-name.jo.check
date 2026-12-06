@@ -1,0 +1,6 @@
+---------- Error at tests/custom/python-ffi-negative/module-invalid-name.jo:2:23 ---------------
+|   val mod = py.module("not-a-module")
+|                       ^^^^^^^^^^^^^^
+|                       py.module requires a valid Python module name, found "not-a-module"
+
+1 error(s), 0 warning(s)

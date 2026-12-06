@@ -1,0 +1,6 @@
+---------- Error at tests/custom/python-ffi-negative/module-nonliteral.jo:1:48 ---------------
+| def load(name: String): py.Dynamic = py.module(name)
+|                                                ^^^^
+|                                                py.module requires a string literal module name
+
+1 error(s), 0 warning(s)

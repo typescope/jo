@@ -1,0 +1,4 @@
+// A module name passed by name is still a literal and becomes a hoisted import.
+def main: Unit =
+  val math = py.module(name = "math")
+  println(math.callDynamic("sqrt", 16.0))

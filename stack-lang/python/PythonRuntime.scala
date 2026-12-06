@@ -146,6 +146,15 @@ class PythonRuntime(using defn: Definitions):
 
   val compile_namedArg       = defn.compile_namedArg
 
+  /** The value of an argument, without the `namedArg` marker the typer puts
+    * around one passed by name, as in `py.module(name = "math")`, and without
+    * the type encoding later phases may add around either of them.
+    */
+  def argValue(arg: Trees.Word): Trees.Word =
+    arg.strip match
+      case Trees.Apply(fun, List(_, value), _) if fun.refers(compile_namedArg) => value.strip
+      case other => other
+
   val annot_positional       = py.annotationMember("positional")
   val annot_keyword          = py.annotationMember("keyword")
 
