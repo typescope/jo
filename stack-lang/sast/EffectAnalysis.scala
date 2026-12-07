@@ -378,8 +378,7 @@ object EffectAnalysis:
             apply(rhs, acc)
 
           case FieldAssign(Select(qual, _), rhs) =>
-            apply(qual)
-            apply(rhs, acc)
+            apply(rhs, apply(qual, acc))
 
           case If(cond, thenp, elsep) =>
             apply(elsep, apply(thenp, apply(cond, acc)))
