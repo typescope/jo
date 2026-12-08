@@ -1,0 +1,8 @@
+---------- Error at tests/warn/field-assign-effects.jo:19:3 ---------------
+|   def apply() = boxFor(1).value = 5
+|   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+|   Method apply has incompatible type from interface Fun.
+  Required: (): Unit receives none
+  Found:    (): Unit receives retry
+
+1 error(s), 0 warning(s)

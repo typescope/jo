@@ -1,0 +1,21 @@
+// Effects in the qualifier of a field assignment are tracked
+
+param retry: Int
+
+class Box
+  var value: Int = 0
+end
+
+def boxFor(n: Int): Box =
+  val box = new Box
+  box.value = n + retry
+  box
+
+interface Fun
+  def apply(): Unit
+end
+
+class Update
+  def apply() = boxFor(1).value = 5
+  view Fun
+end
