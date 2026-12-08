@@ -10,6 +10,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   module. Any other argument is a compile error. It used to fall back to a
   runtime `importlib.import_module` call.
 
+### Fixed
+
+- Effect analysis tracks the effects of the qualifier in a field assignment.
+  A method such as `def apply() = boxFor(1).value = 5` was inferred to
+  receive nothing even when `boxFor` receives a context parameter, so it
+  could implement an interface method that receives none.
+
 ## [0.14.15] - 2026-12-02
 
 ### Removed
