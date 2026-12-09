@@ -29,15 +29,13 @@ with `receives` are no longer subtypes of each other. Two rules replace the
 one above:
 
 ```
-              C <: A       B <: D
+            C <: A       B <: D
   ---------------------------------------  S-Lambda1
-             A => B <: C => D
+           A => B     <:   C => D
 
-     C <: A       B <: D       ps ⊆ qs
-  ---------------------------------------  S-Lambda2
-   A => B receives ps <: C => D receives qs
-
-  where ps and qs are non-empty
+         C <: A       B <: D       ps ⊆ qs ⊂ ∅
+  --------------------------------------------------  S-Lambda2
+   A => B receives ps     <:      C => D receives qs
 ```
 
 The rule will surprise programmers, and theoreticians may scoff at it. This
