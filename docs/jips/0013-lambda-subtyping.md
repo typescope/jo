@@ -91,7 +91,7 @@ It is not hard to imagine two fixes to save the old subtyping rule:
 
 The next section explains why this JIP rejects both.
 
-## Justification
+## Alternatives
 
 ### Why not make every lambda accept `__ctx`?
 
@@ -105,8 +105,8 @@ class with `apply` method. The class is augmented with a `__call__` method if
 the Jo lambda type does not take context parameters.
 
 We do not pursue this approach for two reasons. First, it does not work for
-other language backends. Second, it is impossible to correctly type a native
-Python lambda and call it correctly from Jo.
+other language backends. Second, it is impossible to give a valid type to a
+native Python lambda and call it correctly from Jo.
 :::
 
 Interoperability thus costs us the old subtyping rule. The real question is
