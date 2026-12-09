@@ -255,7 +255,7 @@ such lambdas, as in `(x: A) => f x`.
 
 ## Implementation
 
-TODO
+Implemented in [#247](https://github.com/typescope/jo/pull/247).
 
 ## Related documentation
 
