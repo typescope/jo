@@ -204,16 +204,16 @@ object Subtyping:
   : Boolean =
 
     tp1.params.size == tp2.params.size
+    // A lambda type with `receives` takes the call-site context as a hidden
+    // parameter after lowering, while one without `receives` does not.
+    // The two are not interchangeable at run time.
+    && (tp1.receives.nonEmpty || tp2.receives.isEmpty)
+    && tp1.receives.forall(eff => tp2.receives.contains(eff))
     && recur(tp1.resultType, tp2.resultType)
     && {
       tp1.params.zip(tp2.params).forall: (paramType1, paramType2) =>
         recur(paramType2, paramType1)
     }
-    && tp1.receives.forall(eff => tp2.receives.contains(eff))
-    // A lambda type with `receives` takes the call-site context as a hidden
-    // parameter after lowering, while one without `receives` does not.
-    // The two are not interchangeable at run time.
-    && (tp1.receives.nonEmpty || tp2.receives.isEmpty)
 
   private def checkConformsProcType(tp1: ProcType, tp2: ProcType)
       (using ctx: Context, defn: Definitions)
