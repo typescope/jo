@@ -215,6 +215,40 @@ instantiating `'E` to an intrinsic context parameter `param stoic: Unit`. Note
 it's unlikely we will change the signature of `List.map` to make it
 effect-polymorphic: it's already polymorhpic via capturing.
 
+### It is inconsistent with method subtyping
+
+Currently, Jo allows a class method with no context parameters to implement
+an interface method with context parameters:
+
+```jo
+param color: Bool
+
+interface Logger
+  def log(msg: String): Unit receives color
+end
+
+class NullLogger
+  def log(msg: String): Unit = pass
+  view Logger
+end
+```
+
+In the code above, the method `NullLogger.log` does not take any context
+parameters, while the method it implements take the parameter `color`.
+The code is accepted by the type checker and the backends always add a parameter
+`__ctx` to the implementation method if the abstract method receives context
+parameters. Direct method calls of `NullLogger.log` will supply an empty context
+object if none is available.
+
+The subtyping for method types are indeed different from lambda types here.  The
+difference is justified in the common need for lambda types like `A => B` to be
+interoperable with the Python world.
+
+Meanwhile, lambda types and method types are different categories, used in
+different scenarios. There is no compelling reason for them to be consistent.
+Even if there are, the difference is almost invisible to programmers, thus it
+does not matter.
+
 ## Compatibility
 
 The change affects only type checking; the SAST format stays the same. A
