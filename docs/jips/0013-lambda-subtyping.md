@@ -33,12 +33,12 @@ one above:
   ---------------------------------------  S-Lambda1
            A => B     <:   C => D
 
-         C <: A       B <: D       ps ⊆ qs ⊂ ∅
+         C <: A       B <: D       ∅ ⊂ ps ⊆ qs
   --------------------------------------------------  S-Lambda2
    A => B receives ps     <:      C => D receives qs
 ```
 
-The rule will surprise programmers, and theoreticians may scoff at it. This
+The rules will surprise programmers, and theoreticians may scoff at it. This
 JIP argues that it is the right trade-off.
 
 ## Motivation
@@ -98,13 +98,13 @@ functions such as `map` and `sorted` call a lambda with a single argument. A
 Jo lambda that expects `__ctx` fails there with an arity mismatch.
 
 ::: info A possible hack in Python
-A possible hack in Python is to represent a Jo lambda value as an instance of a
-class with `apply` method. The class is augmented with a `__call__` method if
-the Jo lambda type does not take context parameters.
+The Python backend could represent a Jo lambda value as an instance of a class
+with an `apply` method, and add a `__call__` method to the class if the lambda
+takes no context parameters.
 
 We do not pursue this approach for two reasons. First, it does not work for
-other language backends. Second, it is impossible to give a valid type to a
-native Python lambda and call it correctly from Jo.
+other backends. Second, a native Python function has no `apply` method, so no
+Jo lambda type can describe it and call it correctly.
 :::
 
 Interoperability thus costs us the old subtyping rule. The real question is
@@ -146,8 +146,8 @@ runtime difference. The idea is sound, but its engineering cost is high.
 
 First, adaptation must recurse into higher-order types such as
 `(Int => Int) => Int` versus `(Int => Int receives stdout) => Int`. Real code
-is seldom so nested, but the compiler must handle even the craziest cases correctly,
-because the rule is part of the language semantics.
+is seldom so nested, but the compiler must handle even the craziest cases
+correctly, because the rule is part of the language semantics.
 
 Second, interfaces need bridge methods:
 
@@ -180,8 +180,8 @@ It must then record `make$bridge`, not `make`, as the implementation of
 second source of bridges besides the boxing and unboxing of primitive values
 in the native backends.
 
-These challenges can be overcome in principle. The question is whether the gain
-justifies them. Given the marginal gain in usability described above,
+These challenges can be overcome in principle. The question is whether the
+gain justifies them. Given the marginal gain in usability described above,
 [engineering simplicity](../language/design-principles.md#_8-engineering-simplicity)
 wins:
 
@@ -202,18 +202,17 @@ class List[T]
 end
 ```
 
-In the above, in `receives 'E`, the context parameters for the parameter `f`
-is unknown. With the current design, we have to interpret `'E` as non-empty.
+In `receives 'E`, the context parameters of `f` are unknown. With the current design, we have to interpret `'E` as non-empty.
 It means that effect polymorphism cannot quantify over the empty case.
 
 First, the design of Jo intentionally avoids adding effect polymorphism: all
-context parameters can be captured in lambdas, thus there is no need for the
-complex feature.
+context parameters can be captured in lambdas, so there is no need for such
+a complex feature.
 
 Second, if such a feature is added, it can still work with `A => B` by
 instantiating `'E` to an intrinsic context parameter `param stoic: Unit`. Note
-it's unlikely we will change the signature of `List.map` to make it
-effect-polymorphic: it's already polymorhpic via capturing.
+that we are unlikely to make `List.map` effect-polymorphic: it is already
+polymorphic via capturing.
 
 ### It is inconsistent with method subtyping
 
@@ -234,19 +233,18 @@ end
 ```
 
 In the code above, the method `NullLogger.log` does not take any context
-parameters, while the method it implements take the parameter `color`.
-The code is accepted by the type checker and the backends always add a parameter
-`__ctx` to the implementation method if the abstract method receives context
-parameters. Direct method calls of `NullLogger.log` will supply an empty context
-object if none is available.
+parameters, while the method it implements takes the parameter `color`.
+The type checker accepts the code. The backends add a parameter `__ctx` to an
+implementation method whenever the interface method receives context
+parameters, and direct calls to `NullLogger.log` pass an empty context object.
 
-The subtyping for method types are indeed different from lambda types here.  The
-difference is justified in the common need for lambda types like `A => B` to be
-interoperable with the Python world.
+Method subtyping thus differs from lambda subtyping here. The difference is
+justified by the common need for lambda types like `A => B` to interoperate
+with the Python world.
 
 Meanwhile, lambda types and method types are different categories, used in
 different scenarios. There is no compelling reason for them to be consistent.
-Even if there are, the difference is almost invisible to programmers, thus it
+Even if there were one, the difference is almost invisible to programmers, so it
 does not matter.
 
 ## Compatibility
