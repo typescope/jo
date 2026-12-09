@@ -1,6 +1,6 @@
 ---
 author: Fengyun Liu
-status: Accepted
+status: Draft
 created: 2026-12-09
 title: Lambda Subtyping
 ---
