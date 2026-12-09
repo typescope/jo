@@ -190,6 +190,33 @@ wins:
 > The price of reliability is the pursuit of the utmost simplicity.
 > — Tony Hoare, The Emperor's Old Clothes
 
+## Rebuttals
+
+### It will be a problem for effect polymorphism in the future
+
+In the future, if Jo adds support for polymorphism over context parameters, the
+current design seems to pose a problem. An imaginary use case of effect
+polymorphism is the following:
+
+```jo
+class List[T]
+  def map[S](f: T => S receives 'E): List[S] receives 'E = ...
+end
+```
+
+In the above, in `receives 'E`, the context parameters for the parameter `f`
+is unknown. With the current design, we have to interpret `'E` as non-empty.
+It means that effect polymorphism cannot quantify over the empty case.
+
+First, the design of Jo intentionally avoids adding effect polymorphism: all
+context parameters can be captured in lambdas, thus there is no need for the
+complex feature.
+
+Second, if such a feature is added, it can still work with `A => B` by
+instantiating `'E` to an intrinsic context parameter `param stoic: Unit`. Note
+it's unlikely we will change the signature of `List.map` to make it
+effect-polymorphic: it's already polymorhpic via capturing.
+
 ## Compatibility
 
 The change affects only type checking; the SAST format stays the same. A
