@@ -99,6 +99,16 @@ The design works until a Jo lambda meets Python code. Python higher-order
 functions such as `map` and `sorted` call a lambda with a single argument. A
 Jo lambda that expects `__ctx` fails there with an arity mismatch.
 
+::: info A possible hack in Python
+A possible hack in Python is to represent a Jo lambda value as an instance of a
+class with `apply` method. The class is augmented with a `__call__` method if
+the Jo lambda type does not take context parameters.
+
+We do not pursue this approach for two reasons. First, it does not work for
+other language backends. Second, it is impossible to correctly type a native
+Python lambda and call it correctly from Jo.
+:::
+
 Interoperability thus costs us the old subtyping rule. The real question is
 whether that price is too high. To answer it, we need to measure the price.
 
@@ -123,7 +133,7 @@ automatically when the types differ? That depends on whether the two types are
 subtypes. If they are not, as this JIP proposes, the compiler should not
 expand, for two reasons:
 
-1. An advanced use case need not be made simple.
+1. An advanced use case need not be made simple with implicit conversion.
    [Explicitness](../language/design-principles.md#_4-explicitness-over-implicitness)
    is better.
 2. Automatic expansion creates the illusion that the types are subtypes.
