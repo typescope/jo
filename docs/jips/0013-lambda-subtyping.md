@@ -84,7 +84,7 @@ to fix an implementation bug by changing the language semantics.
 [Semantic lucidity](../language/design-principles.md#_6-semantic-lucidity)
 demands semantics that do not depend on the platform.
 
-It is not hard to imgine two fixes to save the old subtyping rule:
+It is not hard to imagine two fixes to save the old subtyping rule:
 
 1. Make every lambda accept a `__ctx` parameter.
 2. Insert an adapter lambda that accepts `__ctx` where the types differ.
@@ -95,23 +95,21 @@ The next section explains why this JIP rejects both.
 
 ### Why not make every lambda accept `__ctx`?
 
-The design works until a Jo lambda meets Python code. Python higher-order functions
-such as `map` and `sorted` call a lambda with single argument only. A
-lambda in Jo that expects `__ctx` will result in runtime error due to arity
-mismatch.
+The design works until a Jo lambda meets Python code. Python higher-order
+functions such as `map` and `sorted` call a lambda with a single argument. A
+Jo lambda that expects `__ctx` fails there with an arity mismatch.
 
-The real question here is: whether it is too high a price to pay for
-interoperability?
-To answer that question, we need to measure exactly what is the price.
+Interoperability thus costs us the old subtyping rule. The real question is
+whether that price is too high. To answer it, we need to measure the price.
 
-One is about integrity or beauty of the rules. But if the beauty is only in the
-mind of language designers, and seldom affects programmers or LLMs, it is
-largely irrelevant from a teleological point of view.
+The first part is the integrity, or beauty, of the rules. But if the beauty
+lives only in the minds of language designers, and seldom affects programmers
+or LLMs, it is largely irrelevant from a teleological point of view.
 
-The real question is, how programmers are affected by the rule? The answer is
-marginal. The reason is that given the current typing rule for lambdas, when the
-expected type is known, it always gets the correct type automatically. That
-covers most use cases of higher-order functions.
+The second part is how the rule affects programmers. The answer: marginally.
+Under the typing rule for lambdas, a lambda gets the correct type
+automatically when the expected type is known. That covers most uses of
+higher-order functions.
 
 The problem is likely to appear for library or framework authors who need to
 adapt a variable `f` of type `A => B` to `A => B receives p`. That is a rare and
@@ -135,12 +133,12 @@ If they are subtypes, the automatic expansion becomes the second alternative.
 ### Why not adapt the mismatch in compiler backends?
 
 This approach is known as _coercion semantics for subtyping_. The type checker
-admits the subtyping, and the compiler backends insert adapters to bridge the runtime
-difference. The idea is sound, but its engineering cost is high.
+admits the subtyping, and the compiler backends insert adapters to bridge the
+runtime difference. The idea is sound, but its engineering cost is high.
 
 First, adaptation must recurse into higher-order types such as
 `(Int => Int) => Int` versus `(Int => Int receives stdout) => Int`. Real code
-is seldom so nested, but the compiler must handle all crazy cases correctly,
+is seldom so nested, but the compiler must handle even the craziest cases correctly,
 because the rule is part of the language semantics.
 
 Second, interfaces need bridge methods:
