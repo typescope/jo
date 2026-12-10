@@ -536,15 +536,15 @@ object Printing:
         // A function-type branch must be parenthesized: `=>` binds looser than
         // `|`, so `Simple | Int => Unit` would parse as `(Simple | Int) => Unit`.
         def branchText(b: TypeTree): Text = b match
-          case _: LambdaType => "(" ~ showType(b) ~ ")"
-          case _               => showType(b)
+          case lt: LambdaType if lt.receives.isEmpty => "(" ~ showType(b) ~ ")"
+          case _ => showType(b)
 
         "(" ~ branches.map(branchText).join(" | ") ~ ")"
 
       case ExprType(types) =>
         // Lambda operands need grouping so their arrows stay inside the operand.
         val operands = types.map:
-          case tp: LambdaType => "(" ~ showType(tp) ~ ")"
+          case tp: LambdaType if tp.receives.isEmpty => "(" ~ showType(tp) ~ ")"
           case tp => showType(tp)
 
         operands.join(" ")
@@ -563,10 +563,12 @@ object Printing:
 
         val tp = params ~ " => " ~ resultType
 
+        // A `receives` clause must be parenthesized: unparenthesized, its list
+        // absorbs the following parameter or the function's own `receives`.
         if receives.isEmpty then
           tp
         else
-          tp ~ " receives " ~ receives.join(", ")
+          "(" ~ tp ~ " receives " ~ receives.join(", ") ~ ")"
 
       case DuckType(tpe, adapters) =>
         tpe ~ " :- [" ~ adapters.join(", ") ~ "]"

@@ -27,15 +27,28 @@ type Callback    = () => Unit receives logger
 
 Lambda types are covariant in the return type and contravariant in each parameter type:
 
-- `(A => B) <: (A' => B')` if `A' <: A` and `B <: B'`
+```
+            C <: A       B <: D
+  ---------------------------------------  S-Lambda1
+           A => B     <:   C => D
 
-Generic lambda types with type parameters follow the same rule after instantiation. The
-`receives` clause is part of the type: two lambda types with different `receives` clauses
-are not subtypes of each other unless the context parameters are compatible.
+         C <: A       B <: D       ∅ ⊂ ps ⊆ qs
+  --------------------------------------------------  S-Lambda2
+   A => B receives ps     <:      C => D receives qs
+```
 
-`receives none` indicates the lambda captures no context parameters and expects none at
-call sites. A lambda with `receives none` is a subtype of a matching lambda without a
-`receives` clause.
+The `receives` clause is part of the type.
+A lambda type without a `receives` clause is the same as one with `receives none`.
+A lambda type with a non-empty `receives` clause
+conforms to one whose `receives` clause lists the same context parameters or more:
+
+- `(A => B receives p)` <: `(A => B receives p, q)`
+- `(A => B)` is NOT a subtype of `(A => B receives p)`
+
+A lambda without `receives` takes no context at call sites, while a lambda with `receives`
+receives the context from each caller as a hidden argument, so the two are not
+interchangeable. To pass a lambda without `receives` where a receiving one is expected,
+eta-expand it: `x => g(x)`.
 
 ## Context Parameters
 

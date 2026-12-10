@@ -1,0 +1,17 @@
+import jo.IO.stdout
+
+def twice(f: (Int => Int receives stdout), n: Int): Int receives stdout = f(f(n))
+
+def main(): Unit receives stdout =
+  // `g` captures `stdout` and its type has no `receives` clause
+  val g = (x: Int) =>
+    println "step"
+    x + 1
+
+  println twice(g, 1).toString       // error
+
+  val h: Int => Int = x => x * 2
+  println twice(h, 1).toString       // error
+
+  val k: Int => Int receives none = x => x * 3
+  println twice(k, 1).toString       // error

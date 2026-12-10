@@ -1,0 +1,16 @@
+---------- Error at tests/warn/lambda-receives-capture.jo:11:17 ---------------
+|   println twice(g, 1).toString       // error
+|                 ^
+|                 Expect type Int => Int receives stdout, found = Int => Int receives none
+
+---------- Error at tests/warn/lambda-receives-capture.jo:14:17 ---------------
+|   println twice(h, 1).toString       // error
+|                 ^
+|                 Expect type Int => Int receives stdout, found = Int => Int receives none
+
+---------- Error at tests/warn/lambda-receives-capture.jo:17:17 ---------------
+|   println twice(k, 1).toString       // error
+|                 ^
+|                 Expect type Int => Int receives stdout, found = Int => Int receives none
+
+3 error(s), 0 warning(s)
