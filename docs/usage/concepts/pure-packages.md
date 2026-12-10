@@ -9,13 +9,13 @@ platform = "pure"
 This is the default for lib modules, and it is what `meta.toml` records when a
 lib module names no platform.
 
-Pure packages are platform-independent. They can be reused from Python apps,
-Ruby apps, and other pure packages. In Jo, they are the default building block
+Pure packages are platform-independent. They can be reused from Python apps
+and other pure packages. In Jo, they are the default building block
 for reusable libraries.
 
 ## Security
 
-A pure package cannot on its own reach Python or Ruby code, foreign
+A pure package cannot on its own reach Python code, foreign
 dependencies, or runtime-specific escape hatches. `platform = "pure"` leaves no
 FFI API to enable, so `enable-ffi = true` on a pure module is an error rather
 than a way in. In that sense, a pure package may not do harm on its own.

@@ -22,7 +22,7 @@ def main =
   println N
   println prefixedFirst
 
-  // These names must remain distinct after Ruby name generation.
+  // These names must remain distinct after backend name generation.
   val A = 10
   val _A = 20
   val _A1 = 30

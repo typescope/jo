@@ -10,7 +10,7 @@ Jo currently supports **Linux** and **macOS** only. Windows is not supported.
 
 - `java` on your `PATH`. The compiler is distributed as a jar built for Java 17, so use Java 17 or later.
 - `curl` and `tar`, which the installer uses to download and unpack the release.
-- Python or Ruby to run the programs you compile, depending on the platform you target.
+- Python to run the programs you compile.
 
 ## Install the compiler
 

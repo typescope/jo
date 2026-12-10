@@ -6,7 +6,7 @@ standard library APIs are still stabilizing.
 
 ## Building from Source
 
-**Prerequisites:** Java 17, [Scala CLI](https://scala-cli.virtuslab.org/), Node.js 24 (for JavaScript backend tests), Ruby and Python (for backend tests).
+**Prerequisites:** Java 17, [Scala CLI](https://scala-cli.virtuslab.org/), Node.js 24 (for JavaScript backend tests), Python (for backend tests).
 
 ```bash
 # Build the compiler (JVM launcher)
@@ -26,7 +26,6 @@ bin/parse <file.jo>   # parse only
 bin/type  <file.jo>   # type check
 bin/run   <file.jo>   # interpret
 bin/jsc   <file.jo>   # compile to JavaScript
-bin/rbc   <file.jo>   # compile to Ruby
 bin/pyc   <file.jo>   # compile to Python
 ```
 

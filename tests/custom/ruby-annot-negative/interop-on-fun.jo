@@ -1,2 +1,0 @@
-@rb.interop
-def foo(): Int = 42

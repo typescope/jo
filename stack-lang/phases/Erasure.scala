@@ -155,7 +155,7 @@ class Erasure(isTagged: Type => Boolean)(using defn: Definitions) extends Phase:
       // println("value.tpe = " + value.tpe.show + ", expect = " + expectedType.show)
 
       if allPrimitivesTagged then
-        // fast path for JS/Ruby/Python
+        // fast path for JS/Python
         // Lambdas do not matter because all values are tagged
         if conforms then value else Encoded(value)(expectedType)
 

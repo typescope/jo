@@ -74,7 +74,6 @@ Each version is installed under `~/.jo/compilers/<version>/`:
   libs/
     stdlib/              # standard library
     runtime-python/      # Python platform runtime
-    runtime-ruby/        # Ruby platform runtime
     runtime-javascript/  # JavaScript platform runtime
     runtime-native/      # native platform runtime
     runtime-interpreter/ # interpreter runtime

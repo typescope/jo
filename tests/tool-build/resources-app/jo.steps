@@ -73,22 +73,3 @@ resource-lib/metadata/notice.txt
 resource-lib/runtime/dep-assets/dep.txt
 resource-lib/runtime/dep-assets/nested/info.json
 '
-
-jo run rbapp
-: '
-ruby direct resource = library resource cafe
-ruby mapped file resource = mapped notice
-ruby indirect resource = core resource
-ruby external source resource = external source resource
-'
-
-find .build/rbapp/jo-1.0/target/resources -type f | sed 's#^.build/rbapp/jo-1.0/target/resources/##' | LC_ALL=C sort
-: '
-external/ext-assets/ext.txt
-rbapp/runtime-app/app.txt
-resource-core/core-assets/bin.dat
-resource-core/core-assets/core.txt
-resource-lib/metadata/notice.txt
-resource-lib/runtime/dep-assets/dep.txt
-resource-lib/runtime/dep-assets/nested/info.json
-'

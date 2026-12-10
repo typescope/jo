@@ -4,6 +4,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- The Ruby backend. `jo compile --ruby`, `--use-runtime-api ruby`, the
+  `jo.rb` runtime API and `platform = "ruby"` in `jo.toml` are gone. Build
+  Python applications instead.
+
 ### Fixed
 
 - A lambda type without `receives` no longer conforms to a lambda type with
