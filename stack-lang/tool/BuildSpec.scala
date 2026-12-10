@@ -34,7 +34,7 @@ case class ModuleSpec(
   src: List[String],            // source paths; required in jo.toml
   resources: List[ResourceMapping], // resource source/destination mappings
   platform: Option[Platform],   // app backend or lib platform binding
-  enableFfi: Boolean,           // whether this module may call py.*/rb.*
+  enableFfi: Boolean,           // whether this module may call py.*
   depth: Option[Int],           // optional package-depth override for this module
   moduleDeps: List[ModuleDepSpec],
   packageDeps: List[PackageDepSpec],
@@ -150,7 +150,7 @@ object BuildSpec:
         case None =>
           throw TomlError(s"missing required field 'module.${id.value}.platform'")
         case Some(Platform.Pure) =>
-          throw TomlError(s"module.${id.value}.platform must be one of: python, ruby")
+          throw TomlError(s"module.${id.value}.platform must be \"python\"")
         case _ =>
     if kind == ModuleKind.Lib && links.nonEmpty then
       throw TomlError(s"module.${id.value}.links is valid only for kind = \"app\"")
@@ -159,7 +159,7 @@ object BuildSpec:
     if kind == ModuleKind.Lib && packageDeps.exists(_.link == DepLink.Link) then
       throw TomlError(s"module.${id.value}.packages cannot use link = true when kind = \"lib\"")
     if enableFfi && platform.getOrElse(Platform.Pure) == Platform.Pure then
-      throw TomlError(s"module.${id.value}.enable-ffi requires platform = \"python\" or platform = \"ruby\"")
+      throw TomlError(s"module.${id.value}.enable-ffi requires platform = \"python\"")
 
     ModuleSpec(kind, src, resources, platform, enableFfi, depth, moduleDeps, packageDeps, links, compileOptions, docOptions, pkg)
 

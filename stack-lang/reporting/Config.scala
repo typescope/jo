@@ -62,8 +62,8 @@ object Config:
 
     override def validate()(using cf: Config, rp: Reporter): Unit =
       this.value.foreach: runtime =>
-        if runtime != "python" && runtime != "ruby" && runtime != "js" && runtime != "native" then
-          rp.error(s"Option $flag must be one of: python, ruby, js, native")
+        if runtime != "python" && runtime != "js" && runtime != "native" then
+          rp.error(s"Option $flag must be one of: python, js, native")
 
   class CommaListSetting(val flag: String, val desc: String) extends Setting[List[String]]:
     def default = Nil
@@ -344,9 +344,6 @@ object Config:
   lazy val NativeRuntimePath: String =
     java.nio.file.Paths.get(rootDir, "libs/runtime-native").toString
 
-  lazy val RubyRuntimePath: String =
-    java.nio.file.Paths.get(rootDir, "libs/runtime-ruby").toString
-
   lazy val PythonRuntimePath: String =
     java.nio.file.Paths.get(rootDir, "libs/runtime-python").toString
 
@@ -358,7 +355,6 @@ object Config:
 
   private def runtimeApiPath(name: String): String = name match
     case "python" => PythonRuntimePath
-    case "ruby"   => RubyRuntimePath
     case "js"     => JSRuntimePath
     case "native" => NativeRuntimePath
     case _        => throw new Exception("invalid runtime api: " + name)

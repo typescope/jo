@@ -48,7 +48,6 @@ prepare_test_item() {
         OUT=$item/actual.out
         exe=$item/prog.run
         js=$item/prog.js
-        rb=$item/prog.rb
         py=$item/prog.py
     elif [[ -f $item ]] && [[ $item == *.jo ]]; then
         # single source file
@@ -57,7 +56,6 @@ prepare_test_item() {
         OUT=$file.out
         exe=${file%.*}.run
         js=${file%.*}.js
-        rb=${file%.*}.rb
         py=${file%.*}.py
 
         read_options "$file"
@@ -96,13 +94,6 @@ run_mode() {
         echo "  - jsc"
         bin/jo compile --js $file --check-tree -o "$js" $OPTIONS
         node "$js" > "$OUT" 2>&1
-        check "$OUT" "$CHECK"
-        ;;
-
-      ruby)
-        echo "  - rbc"
-        bin/jo compile --ruby $file --check-tree -o "$rb" $OPTIONS
-        ruby "$rb" > "$OUT" 2>&1
         check "$OUT" "$CHECK"
         ;;
 
@@ -192,15 +183,13 @@ background_task() {
     bin/parse --report-time tests/pos/fact.jo  || error "bin/parse"
     bin/type --report-time  tests/pos/fact.jo  || error "bin/type"
     bin/run  --report-time  tests/pos/fact.jo  || error "bin/run"
-    bin/rbc  --report-time  tests/pos/fact.jo  || error "bin/rbc"
     bin/pyc  --report-time  tests/pos/fact.jo  || error "bin/pyc"
     bin/jsc  --report-time  tests/pos/fact.jo  || error "bin/jsc"
     bin/stac --report-time  tests/pos/fact.jo  || error "bin/stac"
     bin/regc --report-time  tests/pos/fact.jo  || error "bin/regc"
-    bin/jo.dev compile --ruby --report-time  tests/pos/fact.jo  || error "bin/jo.dev"
+    bin/jo.dev compile --python --report-time  tests/pos/fact.jo  || error "bin/jo.dev"
 
     bin/jo eval --report-time tests/pos/fact.jo || error "jo eval"
-    bin/jo compile --ruby --report-time tests/pos/fact.jo || error "jo compile --ruby"
     bin/jo compile --python --report-time tests/pos/fact.jo || error "jo compile --python"
     bin/jo compile --js --report-time tests/pos/fact.jo || error "jo compile --js"
     bin/jo compile --stack --report-time tests/pos/fact.jo || error "jo compile --stack"
@@ -209,10 +198,10 @@ background_task() {
     # check doc
     #
     # Same source list as the release bundle in RELEASE.md: the standard library
-    # plus the three runtime FFI APIs. `--readme` is passed so a home page that
+    # plus the two runtime FFI APIs. `--readme` is passed so a home page that
     # breaks the generator, or markdown that mangles its inline SVG, fails here
     # rather than at release time.
-    DOC_SOURCES="$(find $DIR/lib -name '*.jo') $DIR/runtime/python/py.jo $DIR/runtime/ruby/rb.jo $DIR/runtime/javascript/js.jo"
+    DOC_SOURCES="$(find $DIR/lib -name '*.jo') $DIR/runtime/python/py.jo $DIR/runtime/javascript/js.jo"
 
     bin/doc --no-stdlib $DOC_SOURCES --title "Jo Standard Library" --readme $DIR/lib/README.md --out libdocs || error "bin/doc"
     bin/jo compile --doc --no-stdlib $DOC_SOURCES --title "Jo Standard Library" --readme $DIR/lib/README.md --out stdlib-doc || error "doc"
@@ -293,19 +282,19 @@ background_task() {
     ################################################################################
     # Numeric tests
 
-    run_suite "numeric" "$DIR/tests/numeric/*" "eval js ruby python"
+    run_suite "numeric" "$DIR/tests/numeric/*" "eval js python"
 
 
     ################################################################################
     # Stdlib tests
 
 
-    run_suite "stdlib" "$DIR/tests/stdlib/*/*.jo" "eval js ruby python reg"
+    run_suite "stdlib" "$DIR/tests/stdlib/*/*.jo" "eval js python reg"
 
     ################################################################################
     # Performance tests
 
-    run_suite "performance" "$DIR/tests/performance/*.jo" "js ruby python reg"
+    run_suite "performance" "$DIR/tests/performance/*.jo" "js python reg"
 
 }
 
@@ -322,7 +311,7 @@ start_background_task
 # Positive tests
 
 
-run_suite "positive" "$DIR/tests/pos/*" "eval stac reg js ruby python"
+run_suite "positive" "$DIR/tests/pos/*" "eval stac reg js python"
 
 
 ################################################################################

@@ -1,1 +1,1 @@
-error: module.lib.enable-ffi requires platform = "python" or platform = "ruby"
+error: module.lib.enable-ffi requires platform = "python"

@@ -26,4 +26,4 @@ labels: bug
 
 - Jo version (`jo version`):
 - OS:
-- Backend (`--js` / `--ruby` / `--python`):
+- Backend (`--js` / `--python`):

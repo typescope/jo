@@ -1,2 +1,0 @@
-@rb.targetName("exist?")
-param foo: Int

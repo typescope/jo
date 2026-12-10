@@ -25,7 +25,7 @@ modules = ["app"]
 packages = [{ name = "jtest-python", version = "0.2" }]
 ```
 
-The `packages`, `depth`, and `enable-ffi` settings here are for this jtest example. `jtest-python` brings in the shared `jtest` package, so this dependency path requires `depth = 2`. For Ruby, set `platform = "ruby"` and use `jtest-ruby` at version `0.2` instead. The test source stays the same.
+The `packages`, `depth`, and `enable-ffi` settings here are for this jtest example. `jtest-python` brings in the shared `jtest` package, so this dependency path requires `depth = 2`.
 
 For example, `src/Calc.jo` can contain:
 

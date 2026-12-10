@@ -15,7 +15,6 @@ hs_err_pid*
 *.py
 !templates/**/*.py
 !tests/custom/*/check*.py
-*.rb
 *.out
 *~
 

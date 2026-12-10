@@ -16,16 +16,6 @@ depth = 2
 modules = [{ id = "external", path = "external" }]
 packages = [{ name = "resource-lib", version = "1.0" }]
 
-[module.rbapp]
-kind = "app"
-platform = "ruby"
-enable-ffi = true
-src = ["rb/"]
-resources = ["app-assets/:runtime-app/"]
-depth = 2
-modules = [{ id = "external", path = "external" }]
-packages = [{ name = "resource-lib", version = "1.0" }]
-
 [module.linkresources]
 kind = "app"
 platform = "python"

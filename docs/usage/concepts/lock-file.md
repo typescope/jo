@@ -69,7 +69,7 @@ It does not record:
 - the Jo compiler version — `jo.toml` states the compatible `MAJOR.MINOR` line, and patch releases within it are interchangeable
 - source modules, in this project or reached through `path` — they are source, not artifacts
 - source files
-- foreign package managers such as `pip` or RubyGems
+- foreign package managers such as `pip`
 
 It *does* record the registry packages those source modules require. A package needed by a module in another project reached through `path` gets an entry in your lock file, because it is part of your build.
 

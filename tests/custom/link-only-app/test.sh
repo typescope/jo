@@ -10,7 +10,7 @@ JO="$PROJECT_ROOT/bin/jo"
 echo "Testing $TEST_NAME"
 
 BUILD="$DIR/build"
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 
 fail() { echo "[error] $1 failed for $TEST_NAME"; [ -f "$DIR/actual.out" ] && cat "$DIR/actual.out"; exit 1; }
 
@@ -27,10 +27,5 @@ diff "$DIR/actual.out" "$DIR/expect.check" || fail "Python"
 node "$DIR/app.js" > "$DIR/actual.out" 2>&1
 diff "$DIR/actual.out" "$DIR/expect.check" || fail "JS"
 
-# Ruby
-"$JO" compile --ruby --lib "$BUILD/lib" --link jo.main=Lib.entry -o "$DIR/app.rb" || fail "Ruby compile"
-ruby "$DIR/app.rb" > "$DIR/actual.out" 2>&1
-diff "$DIR/actual.out" "$DIR/expect.check" || fail "Ruby"
-
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 echo "  ✓ All tests passed for $TEST_NAME"

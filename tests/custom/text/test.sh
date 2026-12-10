@@ -7,7 +7,7 @@ LIB_OUT="$BUILD/lib"
 
 echo "Testing $TEST_NAME"
 
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 mkdir -p "$LIB_OUT"
 
 echo "  - Building text library"
@@ -54,15 +54,6 @@ run_case() {
         exit 1
     }
 
-    echo "  - $name (ruby)"
-    bin/jo compile --ruby "$src" --lib "$LIB_OUT" -o "$DIR/$name.rb"
-    ruby "$DIR/$name.rb" > "$out" 2>&1
-    diff "$out" "$expect" || {
-        echo "[error] Ruby test failed for $name"
-        cat "$out"
-        exit 1
-    }
-
     echo "  - $name (python)"
     bin/jo compile --python "$src" --lib "$LIB_OUT" -o "$DIR/$name.py"
     python "$DIR/$name.py" > "$out" 2>&1
@@ -80,6 +71,6 @@ for src in "$DIR"/*.jo; do
     fi
 done
 
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 
 echo "  ✓ All tests passed for $TEST_NAME"

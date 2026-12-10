@@ -13,7 +13,7 @@
 
 Jo is a statically typed language that enables **compile-time sandboxing**. Instead of confining a running program from the outside, Jo proves that it can only use the capabilities it was explicitly granted.
 
-Jo compiles to Ruby and Python. The JavaScript backend is experimental.
+Jo compiles to Python. The JavaScript backend is experimental.
 
 > **Project status:** Early-stage. The compiler, standard library, and toolchain are ready for serious experimentation. APIs and language details may still change.
 

@@ -98,7 +98,6 @@ git rebase --signoff HEAD~3
 - platforms
   - [ ] interpreter
   - [ ] js backend
-  - [ ] ruby backend
   - [ ] python backend
   - [ ] stack machine
   - [ ] register machine

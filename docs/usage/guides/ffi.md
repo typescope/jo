@@ -1,6 +1,6 @@
 # Writing FFI Packages
 
-An FFI package bridges Jo code to a specific platform, such as Python or Ruby.
+An FFI package bridges Jo code to a specific platform, such as Python.
 
 ## Declaring a Platform
 
@@ -68,9 +68,6 @@ links = [
 `platform` is contagious through source module dependencies. Any module that
 depends on an FFI module inherits its platform requirement. An app depending on
 a source module with `platform = "python"` must itself be a Python app.
-
-Two source dependencies with conflicting platforms, one requiring `"python"` and
-another requiring `"ruby"`, are a build error.
 
 Published package dependencies must be `pure`. Platform-bound packages are meant
 to stay at the edge of the graph, usually as thin FFI adapters.

@@ -53,12 +53,11 @@ CASES
 }
 
 check_cases interpreter "$JO" eval --check-tree --source-root "$PROJECT_ROOT" "$DIR/app.jo"
-for backend in js python ruby reg stack; do
+for backend in js python reg stack; do
     "$JO" compile "--$backend" --check-tree --source-root "$PROJECT_ROOT" "$DIR/app.jo" -o "$WORK/app"
     case "$backend" in
         js) check_cases "$backend" node "$WORK/app" ;;
         python) check_cases "$backend" python3 "$WORK/app" ;;
-        ruby) check_cases "$backend" ruby "$WORK/app" ;;
         *) check_cases "$backend" "$WORK/app" ;;
     esac
 done

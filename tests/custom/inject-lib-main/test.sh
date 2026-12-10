@@ -12,7 +12,7 @@ JO="${JO_BIN:-$PROJECT_ROOT/bin/jo}"
 echo "Testing $TEST_NAME"
 
 BUILD="$DIR/build"
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 
 fail() { echo "[error] $1 failed for $TEST_NAME"; [ -f "$DIR/actual.out" ] && cat "$DIR/actual.out"; exit 1; }
 
@@ -35,16 +35,11 @@ echo "  - Building with JavaScript"
 node "$DIR/app.js" > "$DIR/actual.out" 2>&1
 diff "$DIR/actual.out" "$DIR/expect.check" || fail "JS"
 
-echo "  - Building with Ruby"
-"$JO" compile --ruby $INJECT -o "$DIR/app.rb" || fail "Ruby compile"
-ruby "$DIR/app.rb" > "$DIR/actual.out" 2>&1
-diff "$DIR/actual.out" "$DIR/expect.check" || fail "Ruby"
-
 echo "  - Rejecting a library main that receives an internal parameter"
 if "$JO" compile --python --lib "$BUILD/api" --lib "$BUILD/bad" --link jo.main=Bad.main $BIND -o "$DIR/app.py" > "$DIR/actual.out" 2>&1; then
   fail "negative compile unexpectedly succeeded"
 fi
 grep -q "Api.epoch is not provided" "$DIR/actual.out" || fail "negative compile error message"
 
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 echo "  ✓ All tests passed for $TEST_NAME"
