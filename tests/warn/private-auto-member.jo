@@ -1,0 +1,26 @@
+// An auto member candidate `[T].name` must be visible where the auto is
+// resolved. Inside Lib the member is visible; in main it is not.
+
+type Getter[T] = T => String
+
+class Greeter[T](v: T)
+  def greet(auto getter: Getter[T] with [[T].getName]): String =
+    "Hello, " + getter(v) + "!"
+
+section Lib
+  class Dog(name: String)
+
+  type Pet = Dog
+
+  section Pet
+    private[Lib] def (d: Pet) getName: String = d.name
+  end
+
+  def inside(): Unit receives IO.stdout =
+    val dog: Pet = Dog("Rex")
+    println(Greeter(dog).greet)
+end
+
+def main receives IO.stdout =
+  val dog: Lib.Pet = Lib.Dog("Rex")
+  println(Greeter(dog).greet)
