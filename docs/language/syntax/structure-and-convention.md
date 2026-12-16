@@ -79,7 +79,6 @@ Only the following definitions are allowed at top level:
 - **Class definitions** (`class`)
 - **Object definitions** (`object`)
 - **Interface definitions** (`interface`)
-- **Extension definitions** (`extension`)
 - **Union definitions** (`union`)
 - **Context parameter definitions** (`param`)
 - **Pattern definitions** (`pattern`)

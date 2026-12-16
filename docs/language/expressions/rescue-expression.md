@@ -51,14 +51,17 @@ error out of the enclosing function, or perform any other effect.
 When the success branch is a wrapper type (e.g. `Ok(value: T)`), the raw result of
 `rescue` without unwrapping would be `Ok[T]`. A union type opts in to automatic
 unwrapping by defining a **parameterless** `.success` method (no required post-arguments,
-no auto parameters):
+no auto parameters) in its [companion section](../definitions/section-definitions.md#companion-sections):
 
 ```jo
 union Result[T, E] = Ok(value: T) | Err(error: E)
-  def success: T =
-    match this
+
+section Result
+  def [T, E](res: Result[T, E]) success: T =
+    match res
       case Ok(value) => value
       case _: Err[E] => abort "unreachable"
+end
 ```
 
 With `.success` defined, `rescue` unwraps the payload automatically:

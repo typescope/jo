@@ -4,6 +4,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- Extension types (`T :+ [S.m, ...]`), `extension` definitions, and the
+  `@shadow` annotation. `extension` stays a reserved word.
+- Method bodies in `union` definitions. Define the methods in the union's
+  companion section instead, as shown below.
+
+### Changed
+
+- `e.m` falls back to the *companion section* of the type of `e`: the section
+  with the same name as the type, in the same scope. A function there with one
+  receiver parameter that accepts `e` is called with `e` as the receiver. The
+  type is taken as written, so type aliases are not expanded. For example:
+
+  ```jo
+  union Option[T] = Some(value: T) | None
+
+  section Option
+    def [T](opt: Option[T]) getOrElse(default: T): T =
+      match opt
+      case Some(value) => value
+      case None => default
+  end
+  ```
+
+  The same lookup applies to auto member candidates (`[T].m`), member
+  adapters such as `.toString`, `rescue` with `.success`, and sequence
+  patterns. Prebuilt `.sast` libraries must be rebuilt.
+- A type parameter declared before the receiver of a function, as in
+  `def [T](x: Box[T]) m`, must occur in the receiver type.
+
 ### Fixed
 
 - A lambda type without `receives` no longer conforms to a lambda type with

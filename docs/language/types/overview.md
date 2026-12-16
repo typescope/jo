@@ -19,10 +19,6 @@ views, generic invariance, and alias transparency.
 ### [Union Types](union-types.md)
 Values that can be one of several class type alternatives (plus at most one lambda type), enabling algebraic data types.
 
-### [Extension Types](extension-types.md)
-Types enriched with a fixed set of extension methods, enabling dot syntax on types
-(such as union types) that have no members of their own.
-
 ### [Duck Types](duck-types.md)
 Types that accept arguments with automatic conversion through a declared adapter list.
 
