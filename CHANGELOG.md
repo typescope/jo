@@ -34,6 +34,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   patterns. Prebuilt `.sast` libraries must be rebuilt.
 - A type parameter declared before the receiver of a function, as in
   `def [T](x: Box[T]) m`, must occur in the receiver type.
+- A receiver function may be a prefix operator method, as in
+  `def (c: Complex) ~- : Complex`. Defined in a companion section, it makes
+  `-c` work on values of the type. Other operators with only a receiver
+  parameter are still rejected as postfix operators.
 
 ### Fixed
 

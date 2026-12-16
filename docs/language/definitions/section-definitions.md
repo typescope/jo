@@ -142,6 +142,9 @@ see the members of `section Option`. Give `Opt` its own companion section if it
 needs them. Likewise, a type inferred structurally, such as `Some[Int] | None`,
 has no companion section.
 
+Prefix operators work the same way: `-s` calls a receiver function `~-` in
+the companion section, as in `def (shape: Shape) ~- : Shape`.
+
 Extension members also take part in member candidates for autos (`[T].m`) and
 in member adapters (`.toString`), so `println` works on a union whose
 companion section defines `toString`.
