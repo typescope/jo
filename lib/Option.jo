@@ -17,13 +17,15 @@ union Option[T] =
     //[ The present case, wrapping a value of type `T`. //]
   | Some(value: T)
 
+section Option
+
   //[ True if both options are empty or contain equal values.
     !
     ! Uses the element `Eq[T]` instance, synthesized from `T.==` by default.
     ! The element comparison runs only when both options contain a value.
   //]
-  def ==(other: Option[T])(auto eq: Eq[T] with [[T].==]): Bool =
-    match this
+  def [T](opt: Option[T]) ==(other: Option[T])(auto eq: Eq[T] with [[T].==]): Bool =
+    match opt
     case None => other.isEmpty
 
     case Some(value) =>
@@ -32,27 +34,27 @@ union Option[T] =
       case Some(otherValue) => eq.equal(value, otherValue)
 
   //[ True if the options differ in presence or in their contained values. //]
-  def !=(other: Option[T])(auto eq: Eq[T] with [[T].==]): Bool = !(this == other)
+  def [T](opt: Option[T]) !=(other: Option[T])(auto eq: Eq[T] with [[T].==]): Bool = !(opt == other)
 
   //[ Return the wrapped value. Aborts if the option is `None`.
     !
     ! Use it only where absence is impossible; prefer `getOrElse` or a `match`
     ! anywhere the `None` case can occur.
   //]
-  def success: T =
-    match this
+  def [T](opt: Option[T]) success: T =
+    match opt
     case Some(value) => value
     case None => abort "unreachable"
 
   //[ True if the option is `None`. //]
-  def isEmpty: Bool =
-    match this
+  def [T](opt: Option[T]) isEmpty: Bool =
+    match opt
     case None => true
     case _: Some[T] => false
 
   //[ True if the option is a `Some`. //]
-  def nonEmpty: Bool =
-    match this
+  def [T](opt: Option[T]) nonEmpty: Bool =
+    match opt
     case None => false
     case _: Some[T] => true
 
@@ -61,19 +63,20 @@ union Option[T] =
     ! `Some(x)` becomes `Some(f(x))`; `None` is returned unchanged, so `f` is
     ! never called.
   //]
-  def map[U](f: T => U): Option[U] =
-    match this
+  def [T](opt: Option[T]) map[U](f: T => U): Option[U] =
+    match opt
     case None => None
     case Some(value) => Some(f(value))
 
   //[ Return the wrapped value, or `default` if there is none. //]
-  def getOrElse(default: T): T =
-    match this
+  def [T](opt: Option[T]) getOrElse(default: T): T =
+    match opt
     case None => default
     case Some(value) => value
 
   //[ Return `"None"`, or `"Some(v)"` with the value shown. //]
-  def toString(auto show: Show[T] with [[T].toString]): String =
-    match this
+  def [T](opt: Option[T]) toString(auto show: Show[T] with [[T].toString]): String =
+    match opt
     case None => "None"
     case Some value => "Some(\{show.show value})"
+end
