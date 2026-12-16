@@ -10,8 +10,8 @@ section RichComplex
   def (c: RichComplex) real: Int = c.re
   def (c: RichComplex) imag: Int = c.im
 
-  // Negation (prefix operators cannot be receiver functions)
-  def (c: RichComplex) negate: RichComplex = new Complex(- c.re, - c.im)
+  // Prefix negation operator
+  def (c: RichComplex) ~-(): RichComplex = new Complex(- c.re, - c.im)
 
   // Infix operators
   def (c: RichComplex) +(other: Complex): RichComplex =
@@ -31,7 +31,7 @@ section RichComplex
     c.re * c.re + c.im * c.im
 
   // Conjugate
-  def (c: RichComplex) conjugate: RichComplex =
+  def (c: RichComplex) ~~ : RichComplex =
     new Complex(c.re, - c.im)
 
   // String representation
@@ -50,8 +50,8 @@ def main receives IO.stdout =
   println("c1 = " + c1.show)
   println("c2 = " + c2.show)
 
-  // Test negation
-  val negC1: RichComplex = c1.negate
+  // Test prefix negation operator
+  val negC1: RichComplex = -c1
   println("-c1 = " + negC1.show)
 
   // Test addition via operator
@@ -68,7 +68,7 @@ def main receives IO.stdout =
   println("c1 * c2 = " + prod.show)
 
   // Test conjugate
-  val conj: RichComplex = c1.conjugate
+  val conj: RichComplex = ~c1
   println("conjugate(c1) = " + conj.show)
 
   // Test magnitude squared: |3 + 4i|^2 = 9 + 16 = 25
@@ -76,6 +76,6 @@ def main receives IO.stdout =
   println("|c1|^2 = " + mag.toString)
 
   // Chain operations: (c1 + c2) * c1.conjugate
-  val chained: RichComplex = (c1 + c2) * c1.conjugate
+  val chained: RichComplex = (c1 + c2) * ~c1
   println("(c1 + c2) * conj(c1) = " + chained.show)
 end
