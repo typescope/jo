@@ -188,7 +188,7 @@ object Format:
   // Post-1.0 releases must ensure major-version backward compatibility.
   //
   // SAST versions are independent of compiler release versions.
-  final val MAJOR_VERSION: Byte = 2
+  final val MAJOR_VERSION: Byte = 3
   final val MINOR_VERSION: Byte = 0
 
   // Update this table when releasing a compiler with a new SAST format.

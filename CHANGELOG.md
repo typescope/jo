@@ -31,7 +31,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
   The same lookup applies to auto member candidates (`[T].m`), member
   adapters such as `.toString`, `rescue` with `.success`, and sequence
-  patterns. Prebuilt `.sast` libraries must be rebuilt.
+  patterns.
+- Libraries must be recompiled. The SAST format is now 3.0, which drops the
+  extension type tag. It is incompatible in both directions with 2.0, and the
+  compiler rejects a 2.0 library with a version error.
 - A type parameter declared before the receiver of a function, as in
   `def [T](x: Box[T]) m`, must occur in the receiver type.
 - A receiver function may be a prefix operator method, as in
