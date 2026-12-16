@@ -2,16 +2,22 @@
 // rescue must fall through to the Tx path: result type is the unmatched branch.
 
 union MyResult = Hit(score: Int) | Miss
-  def success(bonus: Int): Int =
-    match this
+
+section MyResult
+  def (r: MyResult) success(bonus: Int): Int =
+    match r
       case Hit(score) => score + bonus
       case Miss => bonus
+end
 
 union MyResult2 = Good(score: Int) | Bad
-  def success(auto eq: Eq[Int]): Int =
-    match this
+
+section MyResult2
+  def (r: MyResult2) success(auto eq: Eq[Int]): Int =
+    match r
       case Good(score) => score
       case Bad => 0
+end
 
 def play(active: Bool): MyResult =
   if active then Hit(10)

@@ -1,0 +1,11 @@
+---------- Error at tests/warn/companion-section-lookup.jo:20:11 ---------------
+|   val _ = b.isEmpty
+|           ^
+|           The prefix does not contain the member isEmpty
+
+---------- Error at tests/warn/companion-section-lookup.jo:22:11 ---------------
+|   val _ = a.twice
+|           ^
+|           The prefix does not contain the member twice
+
+2 error(s), 0 warning(s)
