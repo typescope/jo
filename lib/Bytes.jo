@@ -12,7 +12,7 @@ namespace jo
   !     b.slice(0, 4)   // the first four bytes
   !     b.toBase64      // the bytes as a base64 string
 //]
-type Bytes = Bytes.Repr :+ [Bytes.size, Bytes.get, Bytes.slice, Bytes.toBase64]
+type Bytes = Bytes.Repr
 
 //[ The backend representation behind `Bytes`, and the operations on it. //]
 section Bytes

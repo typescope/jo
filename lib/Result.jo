@@ -16,15 +16,17 @@ union Result[T, E] =
     //[ The failure case, wrapping an error of type `E`. //]
   | Err(error: E)
 
+section Result
+
   //[ True if both results have the same variant and equal payloads.
     !
     ! Uses `Eq[T]` for success values and `Eq[E]` for errors, synthesized from
     ! each type's `==` method by default. Different variants are never equal.
   //]
-  def ==(other: Result[T, E])
+  def [T, E](res: Result[T, E]) ==(other: Result[T, E])
       (auto eqT: Eq[T] with [[T].==], eqE: Eq[E] with [[E].==])
   : Bool =
-    match this
+    match res
     case Ok(value) =>
       match other
       case Ok(otherValue) => eqT.equal(value, otherValue)
@@ -36,29 +38,29 @@ union Result[T, E] =
       case _: Ok[T] => false
 
   //[ True if the results differ in variant or payload. //]
-  def !=(other: Result[T, E])
+  def [T, E](res: Result[T, E]) !=(other: Result[T, E])
       (auto eqT: Eq[T] with [[T].==], eqE: Eq[E] with [[E].==])
-  : Bool = !(this == other)
+  : Bool = !(res == other)
 
   //[ Return the success value. Aborts if the result is an `Err`.
     !
     ! Use it only where failure is impossible; prefer `getOrElse` or a `match`
     ! anywhere the error case can occur.
   //]
-  def success: T =
-    match this
+  def [T, E](res: Result[T, E]) success: T =
+    match res
     case Ok(value) => value
     case _: Err[E] => abort "unreachable"
 
   //[ True if the result is an `Ok`. //]
-  def isOk: Bool = this is _: Ok[T]
+  def [T, E](res: Result[T, E]) isOk: Bool = res is _: Ok[T]
 
   //[ True if the result is an `Err`. //]
-  def isErr: Bool = this is _: Err[E]
+  def [T, E](res: Result[T, E]) isErr: Bool = res is _: Err[E]
 
   //[ Return the success value, or `default` on failure. //]
-  def getOrElse(default: T): T =
-    match this
+  def [T, E](res: Result[T, E]) getOrElse(default: T): T =
+    match res
     case Ok(value) => value
     case _: Err[E] => default
 
@@ -67,13 +69,14 @@ union Result[T, E] =
     ! `Ok(x)` becomes `Ok(f(x))`; an `Err` is returned unchanged, so `f` is
     ! never called and the error type is preserved.
   //]
-  def map[U](f: T => U): Result[U, E] =
-    match this
+  def [T, E](res: Result[T, E]) map[U](f: T => U): Result[U, E] =
+    match res
     case Ok(value) => Ok(f(value))
     case err: Err[E] => err
 
   //[ Return `"Ok(v)"` or `"Err(e)"` with the payload shown. //]
-  def toString(auto showT: Show[T] with [[T].toString], showE: Show[E] with [[E].toString]): String =
-    match this
+  def [T, E](res: Result[T, E]) toString(auto showT: Show[T] with [[T].toString], showE: Show[E] with [[E].toString]): String =
+    match res
     case Ok value => "Ok(\{showT.show value})"
     case Err error => "Err(\{showE.show error})"
+end
