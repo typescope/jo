@@ -672,7 +672,8 @@ class PatternTyper(namer: Namer)(using Config):
                      None
 
                  case None =>
-                   val resultType = scrutType.selectableMember("slice").asProcType.resultType
+                   val sliceType = scrutType.selectableMember("slice").asProcType
+                   val resultType = TypeOps.instantiateExtensionReceiver(sliceType, scrutType).resultType
                    val sym = PatternSymbol.create(id.name, resultType, Flags.Synthetic, Visibility.Default, sc.owner, id.pos)
                    sc.define(sym)
                    sc.promote(sym, id.pos)
