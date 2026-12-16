@@ -6,7 +6,7 @@
 // erasure must wrap it with an adapter that unboxes Num from Any on entry and
 // boxes the result back to Any on exit.
 
-type Num = (Int | String) :+ [Num.toString]
+type Num = Int | String
 
 section Num
   def (n: Num) toString: String =

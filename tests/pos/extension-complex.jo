@@ -2,42 +2,44 @@
 
 class Complex(re: Int, im: Int)
 
-// Extension with arithmetic operators
-extension RichComplex for Complex
-  // Accessor methods
-  def real: Int = this.re
-  def imag: Int = this.im
+// Extension members with arithmetic operators
+type RichComplex = Complex
 
-  // Prefix negation operator
-  def ~-(): RichComplex = new Complex(- this.re, - this.im)
+section RichComplex
+  // Accessor methods
+  def (c: RichComplex) real: Int = c.re
+  def (c: RichComplex) imag: Int = c.im
+
+  // Negation (prefix operators cannot be receiver functions)
+  def (c: RichComplex) negate: RichComplex = new Complex(- c.re, - c.im)
 
   // Infix operators
-  def +(other: Complex): RichComplex =
-    new Complex(this.re + other.re, this.im + other.im)
+  def (c: RichComplex) +(other: Complex): RichComplex =
+    new Complex(c.re + other.re, c.im + other.im)
 
-  def -(other: Complex): RichComplex =
-    new Complex(this.re - other.re, this.im - other.im)
+  def (c: RichComplex) -(other: Complex): RichComplex =
+    new Complex(c.re - other.re, c.im - other.im)
 
-  def *(other: Complex): RichComplex =
+  def (c: RichComplex) *(other: Complex): RichComplex =
     // (a + bi)(c + di) = (ac - bd) + (ad + bc)i
-    val re = this.re * other.re - this.im * other.im
-    val im = this.re * other.im + this.im * other.re
+    val re = c.re * other.re - c.im * other.im
+    val im = c.re * other.im + c.im * other.re
     new Complex(re, im)
 
   // Magnitude squared
-  def magnitudeSquared: Int =
-    this.re * this.re + this.im * this.im
+  def (c: RichComplex) magnitudeSquared: Int =
+    c.re * c.re + c.im * c.im
 
   // Conjugate
-  def ~~ : RichComplex =
-    new Complex(this.re, - this.im)
+  def (c: RichComplex) conjugate: RichComplex =
+    new Complex(c.re, - c.im)
 
   // String representation
-  def show: String =
-    if this.im >= 0 then
-      this.re.toString + " + " + this.im.toString + "i"
+  def (c: RichComplex) show: String =
+    if c.im >= 0 then
+      c.re.toString + " + " + c.im.toString + "i"
     else
-      this.re.toString + " - " + (- this.im).toString + "i"
+      c.re.toString + " - " + (- c.im).toString + "i"
 end
 
 def main receives IO.stdout =
@@ -48,8 +50,8 @@ def main receives IO.stdout =
   println("c1 = " + c1.show)
   println("c2 = " + c2.show)
 
-  // Test prefix negation operator
-  val negC1: RichComplex = -c1
+  // Test negation
+  val negC1: RichComplex = c1.negate
   println("-c1 = " + negC1.show)
 
   // Test addition via operator
@@ -66,7 +68,7 @@ def main receives IO.stdout =
   println("c1 * c2 = " + prod.show)
 
   // Test conjugate
-  val conj: RichComplex = ~c1
+  val conj: RichComplex = c1.conjugate
   println("conjugate(c1) = " + conj.show)
 
   // Test magnitude squared: |3 + 4i|^2 = 9 + 16 = 25
@@ -74,6 +76,6 @@ def main receives IO.stdout =
   println("|c1|^2 = " + mag.toString)
 
   // Chain operations: (c1 + c2) * c1.conjugate
-  val chained: RichComplex = (c1 + c2) * ~c1
+  val chained: RichComplex = (c1 + c2) * c1.conjugate
   println("(c1 + c2) * conj(c1) = " + chained.show)
 end

@@ -3,21 +3,21 @@
 class Some[T](value: T)
 object None
 
-extension OptionOps[T] for Some[T] | None
-  def isEmpty: Bool =
-    match this
+type Option[T] = Some[T] | None
+
+section Option
+  def [T](opt: Option[T]) isEmpty: Bool =
+    match opt
       case _: Some[T] => false
       case _: None => true
   end
 
-  def toString(auto showT: T => String with [[T].toString]): String =
-    match this
+  def [T](opt: Option[T]) toString(auto showT: T => String with [[T].toString]): String =
+    match opt
       case Some v => "Some(" + showT(v) + ")"
       case None => "None"
   end
 end
-
-type Option[T] = (Some[T] | None) :+ [OptionOps.isEmpty, OptionOps.toString]
 
 def printAll(args: ..StringLike): Unit =
   for arg in args do println arg
