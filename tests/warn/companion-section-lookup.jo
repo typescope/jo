@@ -1,0 +1,22 @@
+// Extension members come from the companion section of the type as written.
+
+union Opt[T] = Som(value: T) | Non
+
+section Opt
+  def [T](opt: Opt[T]) isEmpty: Bool = opt is Non
+
+  // The receiver does not accept Opt[T], so this is not an extension member of Opt
+  def (n: Int) twice: Int = n + n
+end
+
+// Aliases are not expanded: MyOpt has no companion section
+type MyOpt = Opt[Int]
+
+def main(): Unit =
+  val a: Opt[Int] = Som(1)
+  val _ = a.isEmpty
+
+  val b: MyOpt = Som(2)
+  val _ = b.isEmpty
+
+  val _ = a.twice

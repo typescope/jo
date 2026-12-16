@@ -1,16 +1,17 @@
-// Extension method with a type param that is completely unused in
-// pre-params, post-params, and result type. The lambda type conforms
-// to the target, but the unused type variable remains uninstantiated.
+// Extension member with a type param that is completely unused in
+// pre-params, post-params, and result type. The type param cannot be
+// inferred from the receiver.
 
 type Mapper[T] = T => String
 
 class Box(value: Int)
 
-// U is completely unused — it does not appear in any parameter or result
-extension Phantom[T, U] for T
-  def show: String = "phantom"
+type PhantomBox = Box
 
-type PhantomBox = Box :+ [Phantom.show]
+section PhantomBox
+  // U is completely unused — it does not appear in any parameter or result
+  def [U](b: PhantomBox) show: String = "phantom"
+end
 
 def display[T](x: T)(auto mapper: Mapper[T] with [[T].show]): String =
   mapper(x)
@@ -18,3 +19,4 @@ def display[T](x: T)(auto mapper: Mapper[T] with [[T].show]): String =
 def main: Unit =
   val b: PhantomBox = new Box(1)
   val _ = display(b)
+  val _ = b.show

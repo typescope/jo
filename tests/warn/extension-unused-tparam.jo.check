@@ -1,9 +1,4 @@
----------- Error at tests/warn/extension-unused-tparam.jo:13:27 ---------------
-| type PhantomBox = Box :+ [Phantom.show]
-|                           ^^^^^^^^^^^^
-|                           Extension method show has type parameters that cannot be inferred from base type
-
----------- Error at tests/warn/extension-unused-tparam.jo:20:11 ---------------
+---------- Error at tests/warn/extension-unused-tparam.jo:21:11 ---------------
 |   val _ = display(b)
 |           ^^^^^^^^^^
 |           Failed to find auto of the type Mapper[PhantomBox]
@@ -11,9 +6,14 @@
   → [PhantomBox].show ✗ member show not found on type PhantomBox
 
 
----------- Error at tests/warn/extension-unused-tparam.jo:11:7 ---------------
-|   def show: String = "phantom"
-|       ^^^^
-|       Extension method show has type parameters that cannot be inferred from base type
+---------- Error at tests/warn/extension-unused-tparam.jo:22:11 ---------------
+|   val _ = b.show
+|           ^
+|           The prefix does not contain the member show
+
+---------- Error at tests/warn/extension-unused-tparam.jo:13:26 ---------------
+|   def [U](b: PhantomBox) show: String = "phantom"
+|                          ^^^^
+|                          The type parameter U of show does not occur in the receiver type, so it cannot be inferred
 
 3 error(s), 0 warning(s)
