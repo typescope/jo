@@ -328,9 +328,6 @@ object Types:
         tp match
         case constType: ConstantType => recur(constType.underlying)
 
-        case ext: ExtensionType =>
-          ext.extensions.find(_.name == name).map(StaticRef(_)).orElse(recur(ext.base))
-
         case StaticRef(sym) =>
           sym.info match
             case alias: TypeAlias =>
@@ -385,6 +382,75 @@ object Types:
       end recur
 
       recur(this)
+
+    /** The extension member `name` of this type.
+      *
+      * An extension member is a function with exactly one receiver parameter
+      * that applies to this type (see `TypeOps.receiverApplies`), defined in
+      * the companion section of the outermost type symbol of this
+      * type: the section with the same name and the same owner as the type
+      * symbol. Type aliases are not expanded: the companion of a value of
+      * type `A`, where `type A = Option[Int]`, is the section `A`, not the
+      * section `Option`.
+      *
+      * References to terms or pattern variables and constant types are widened
+      * to the type they refer to first, since they are not types written by
+      * the programmer.
+      */
+    def getExtensionMember(name: String)(using Definitions): Option[Symbol] =
+      def companionMember(typeSym: Symbol): Option[Symbol] =
+        val owner = typeSym.owner
+        if owner == null || !owner.isContainer then None
+        else
+          for
+            section <- owner.nameTable.resolveContainer(typeSym.name)
+            if section.isContainer && !section.isNamespace
+            member <- section.nameTable.resolveTerm(name)
+            if member.isExtensionMethod && TypeOps.receiverApplies(member.tpe.asProcType, this)
+          yield member
+
+      this match
+        case StaticRef(sym) if sym.isType =>
+          companionMember(sym)
+
+        case AppliedType(tctor, _) =>
+          companionMember(tctor)
+
+        case StaticRef(sym) =>
+          sym.info match
+            case tp: Type => tp.getExtensionMember(name)
+            case info: ParamInfo => info.tpe.getExtensionMember(name)
+            case info: AutoInfo => info.tpe.getExtensionMember(name)
+            case _ => None
+
+        case ref: MemberRef =>
+          ref.info.getExtensionMember(name)
+
+        case constType: ConstantType =>
+          constType.underlying.getExtensionMember(name)
+
+        case AnnotType(base, _) =>
+          base.getExtensionMember(name)
+
+        case tvar: TypeVar if tvar.isInstantiated =>
+          tvar.instantiated.getExtensionMember(name)
+
+        case _ =>
+          None
+
+    /** The member selected by `e.name` for a value `e` of this type: a real
+      * member if there is one, otherwise an extension member.
+      */
+    def getSelectableMember(name: String)(using Definitions): Option[Type] =
+      getTermMember(name).orElse(getExtensionMember(name).map(StaticRef(_)))
+
+    def hasSelectableMember(name: String)(using Definitions): Boolean =
+      getSelectableMember(name).nonEmpty
+
+    def selectableMember(name: String)(using Definitions): Type =
+      getSelectableMember(name) match
+        case Some(tp) => tp
+        case None => throw new Exception(s"No selectable member $name in " + this)
 
     def termMember(name: String)(using Definitions): Type =
       getTermMember(name) match
@@ -557,18 +623,6 @@ object Types:
   /** Duck type: compile-time duck typing with explicit adapters */
   case class DuckType(baseType: Type)(val adaptersLazy: LazyValue[List[DuckAdapter]]) extends Type:
     def adapters = adaptersLazy.value
-
-  /** Extension type: base type with extension methods
-    *
-    * `extend T with Ext` attaches methods from the extension to type T.
-    * The extension type is equivalent to T for subtyping, but provides
-    * additional methods for member resolution.
-    *
-    * @param base the underlying type
-    * @param extensions flat list of extension method symbols (computed lazily to avoid cycles)
-    */
-  case class ExtensionType(base: Type)(val extensionsLazy: LazyValue[List[Symbol]]) extends Type:
-    def extensions = extensionsLazy.value
 
   /** Annotation type: base type with a compile-time hint annotation.
     *

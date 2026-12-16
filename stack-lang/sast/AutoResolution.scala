@@ -206,7 +206,7 @@ object AutoResolution:
         targetType.asLambdaType
 
     // Look up the member on the type
-    receiverType.getTermMember(name) match
+    receiverType.getSelectableMember(name) match
       case None =>
         trial.next = SearchNode.Failure(FailureReason.MemberNotFound(receiverType, name))
         None  // Member doesn't exist
