@@ -246,18 +246,6 @@ object Printing:
         mods ~ "interface " ~ idef.name ~ tparams ~ indent:
           idef.members.join(Text.BlankLine)
 
-      case edef: ExtensionDef =>
-        val mods =
-          if edef.modifiers.isEmpty then Text.Empty
-          else edef.modifiers.join(" ") ~ " "
-
-        val tparams =
-          if edef.tparams.isEmpty then Text.Empty
-          else "[" ~ edef.tparams.join(", ") ~ "]"
-
-        mods ~ "extension " ~ edef.name ~ tparams ~ " for " ~ edef.baseTpt ~ indent:
-          edef.funs.join(Text.BlankLine)
-
       case odef: ObjectDef =>
         val mods =
           if odef.modifiers.isEmpty then Text.Empty
@@ -318,10 +306,7 @@ object Printing:
               else "(" ~ branch.params.join(", ") ~ ")"
             branch.ident ~ params
 
-        val header = "union " ~ edef.ident ~ tparams ~ " = " ~ branches.join(" | ")
-        if edef.funs.isEmpty then header
-        else header ~ indent:
-          edef.funs.map(showDef).join(Text.BlankLine)
+        "union " ~ edef.ident ~ tparams ~ " = " ~ branches.join(" | ")
 
       case Section(name, defs) =>
         "section " ~ name ~ indent:
@@ -572,12 +557,6 @@ object Printing:
 
       case DuckType(tpe, adapters) =>
         tpe ~ " :- [" ~ adapters.join(", ") ~ "]"
-
-      case ExtensionType(base, methods) =>
-        val methodStrs = methods.map:
-          case (ref, isOverride) => if isOverride then ref ~ "!" else ref ~ ""
-          case ref: RefTree => ref ~ ""
-        base ~ " :+ [" ~ methodStrs.join(", ") ~ "]"
 
       case AnnotType(tpe, annot) =>
         tpe ~ " " ~ showAnnotation(annot)

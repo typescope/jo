@@ -379,20 +379,6 @@ object Trees:
   extends TypeTree:
     assert(adapters.nonEmpty, "duck type must have at least one adapter")
 
-  /** Representation of an extension type
-    *
-    * `T :+ [Ext.m1, Ext.m2!, ...]` attaches methods to type `T`.
-    * Each entry is either:
-    *   - `(ref, isOverride)` — user-written; `!` marks intentional shadowing
-    *   - `ref` alone — from desugaring an `extension` definition; the checker
-    *     looks at the `@shadow` annotation on the resolved method symbol
-    * The extension type is equivalent to `T` for all purposes except member resolution.
-    */
-  case class ExtensionType
-    (base: TypeTree, methods: List[(RefTree, Boolean) | RefTree])
-    (val span: Span)
-  extends TypeTree
-
   /** Annotation type: T @annotation or T @annotation("arg") */
   case class AnnotType
     (tpt: TypeTree, annot: Annotation)
@@ -559,27 +545,6 @@ object Trees:
     : InterfaceDef =
       InterfaceDef(ident, tparams, members)(span).copyAttachments(this)
 
-  /** Representation of an extension definition
-    *
-    * An extension defines methods that can be attached to a type via extension types.
-    * Extensions are not value types — they exist only in the type universe.
-    * The parameter (e.g., `it`) binds the value of the base type; there is no `this`.
-    */
-  case class ExtensionDef
-    (ident: Ident, tparams: List[TypeParam], baseTpt: TypeTree, funs: List[FunDef])
-    (val span: Span)
-  extends Def:
-    def name: String = ident.name
-
-    def copy(
-        ident: Ident = this.ident,
-        tparams: List[TypeParam] = this.tparams,
-        baseTpt: TypeTree = this.baseTpt,
-        funs: List[FunDef] = this.funs)
-        (span: Span)
-    : ExtensionDef =
-      ExtensionDef(ident, tparams, baseTpt, funs)(span).copyAttachments(this)
-
   /** Representation of an object definition
     *
     * An object defines a singleton value with associated behavior.
@@ -630,7 +595,7 @@ object Trees:
       PatDef(ident, tparams, params, resultType, cases, preParamCount)(span).copyAttachments(this)
 
   case class UnionDef
-    (ident: Ident, tparams: List[TypeParam], branches: List[ClassDef], funs: List[FunDef])
+    (ident: Ident, tparams: List[TypeParam], branches: List[ClassDef])
     (val span: Span)
   extends Def:
     def name: String = ident.name
@@ -638,11 +603,10 @@ object Trees:
     def copy(
         ident: Ident = this.ident,
         tparams: List[TypeParam] = this.tparams,
-        branches: List[ClassDef] = this.branches,
-        funs: List[FunDef] = this.funs)
+        branches: List[ClassDef] = this.branches)
         (span: Span)
     : UnionDef =
-      UnionDef(ident, tparams, branches, funs)(span).copyAttachments(this)
+      UnionDef(ident, tparams, branches)(span).copyAttachments(this)
 
   enum DuckAdapter extends Tree:
     case Function(ref: RefTree)(val span: Span)
