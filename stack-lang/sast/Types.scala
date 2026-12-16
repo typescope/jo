@@ -432,6 +432,9 @@ object Types:
         case AnnotType(base, _) =>
           base.getExtensionMember(name)
 
+        case DuckType(base) =>
+          base.getExtensionMember(name)
+
         case tvar: TypeVar if tvar.isInstantiated =>
           tvar.instantiated.getExtensionMember(name)
 
