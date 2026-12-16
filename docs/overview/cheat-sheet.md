@@ -181,7 +181,9 @@ union Color = Red | Green | Blue      // simple enum
 union Option[T] = Some(value: T) | None
 
 union List[T] = Cons(head: T, tail: List[T]) | Nil
-  def isEmpty: Bool = this is Nil     // with methods
+
+section List                          // methods in the companion section
+  def [T](xs: List[T]) isEmpty: Bool = xs is Nil
 end
 ```
 
@@ -306,17 +308,21 @@ def log(msg: Printable): Unit = println msg
 log 42                            // 42.toString applied automatically
 ```
 
-## Extension Types
+## Companion Sections
 
 ```jo
-// define an extension
-extension ListOps[T] for List[T]
-  def isSingleton: Bool = this is [_]
-  def firstOr(default: T): T = if this is [x, .._] then x else default
+union Shape = Circle(r: Int) | Square(side: Int)
+
+// receiver functions in the section named after the type
+section Shape
+  def (shape: Shape) area: Int =
+    match shape
+    case Circle(r) => 3 * r * r
+    case Square(side) => side * side
 end
 
-// extension type
-type RichList[T] = List[T] :+ [ListOps.isSingleton, ListOps.firstOr]
+val s: Shape = Circle(2)
+s.area                            // dot syntax on the union
 ```
 
 ## Typeclasses and Auto Parameters

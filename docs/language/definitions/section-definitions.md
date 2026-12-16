@@ -93,8 +93,62 @@ import app.UserManagement.*
 val user = createUser("Alice", "admin")
 ```
 
+## Companion Sections
+
+A section with the same name as a type, defined in the same scope, is the
+*companion section* of that type. A function in the companion section that has
+exactly one receiver parameter can be called with dot syntax on values of the
+type. Such a function is an *extension member* of the type.
+
+```jo
+union Shape = Circle(r: Int) | Square(side: Int)
+
+section Shape
+  def (shape: Shape) area: Int =
+    match shape
+    case Circle(r) => 3 * r * r
+    case Square(side) => side * side
+end
+
+val s: Shape = Circle(2)
+s.area              // 12, the same as Shape.area(s)
+```
+
+The receiver may have type parameters. Each type parameter declared before
+the receiver must occur in the receiver type, so that it can be inferred from
+the receiver:
+
+```jo
+union Option[T] = Some(value: T) | None
+
+section Option
+  def [T](opt: Option[T]) getOrElse(default: T): T =
+    match opt
+    case Some(value) => value
+    case None => default
+end
+```
+
+For `e.m`, where `e` has type `T`:
+
+1. If `T` has a member `m`, `e.m` selects that member.
+2. Otherwise, if the companion section of `T` has a function `m` with one
+   receiver parameter that accepts `e`, `e.m` calls that function with `e` as
+   the receiver.
+
+The companion section is found from the type as written, without expanding
+type aliases. A value of type `Opt`, where `type Opt = Option[Int]`, does not
+see the members of `section Option`. Give `Opt` its own companion section if it
+needs them. Likewise, a type inferred structurally, such as `Some[Int] | None`,
+has no companion section.
+
+Extension members also take part in member candidates for autos (`[T].m`) and
+in member adapters (`.toString`), so `println` works on a union whose
+companion section defines `toString`.
+
 ## See Also
 
 - [Name Universes](../names.md) - Namespace system
 - [Function Definitions](function-definitions.md) - Defining functions in sections
 - [Type Definitions](type-definitions.md) - Defining types in sections
+- [Union Definitions](union-definition.md) - Methods on unions via companion sections
