@@ -666,7 +666,8 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
       else if postParamList.size > 1 then
         error("An operator should have no more than 1 post parameter, found = " + postParamList.size, id.pos)
 
-      else if preParamList.size > 0 && postParamList.size == 0 then
+      // A prefix operator method such as `~-` on a receiver, as in `def (c: Complex) ~-`
+      else if preParamList.size > 0 && postParamList.size == 0 && !Naming.isPrefixOperatorMethod(id.name) then
         error("Postfix operator not supported", id.pos)
 
     val resType =
