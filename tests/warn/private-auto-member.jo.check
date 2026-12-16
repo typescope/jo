@@ -1,0 +1,9 @@
+---------- Error at tests/warn/private-auto-member.jo:26:11 ---------------
+|   println(Greeter(dog).greet)
+|           ^^^^^^^^^^^^^^^^^^
+|           Failed to find auto of the type Getter[Pet]
+? Getter[Pet]
+  → [Pet].getName ✗ member getName is not visible in main
+
+
+1 error(s), 0 warning(s)
