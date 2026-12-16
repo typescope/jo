@@ -12,13 +12,13 @@ class Logger(name: String)
     println (name + ": " + msg)
     msg.length
 
-section Shouts
-  def (s: String) shout(n: Int): String receives stdout =
+section Loud
+  def (s: Loud) shout(n: Int): String receives stdout =
     println ("shout " + n.toString)
     s + "!"
 end
 
-type Loud = String :+ [Shouts.shout]
+type Loud = String
 
 // Value member: (x: T) => x.value
 def show[T](x: T)(auto get: (T => Int receives stdout) with [[T].value]): Int receives stdout =

@@ -15,11 +15,11 @@ end
 
 class Box(n: Int)
 
-// Extension methods should support default parameters.
-extension BoxOps for Box
-  def add(step: Int = DEFAULT_STEP, times: Int = DEFAULT_TIMES): Int = this.n + step * times
+// Extension members in a class's companion section support default parameters.
+section Box
+  def (box: Box) add(step: Int = DEFAULT_STEP, times: Int = DEFAULT_TIMES): Int = box.n + step * times
 
-  def label(prefix: String = DEFAULT_PREFIX): String = prefix + ":" + this.n.toString
+  def (box: Box) label(prefix: String = DEFAULT_PREFIX): String = prefix + ":" + box.n.toString
 end
 
 // Local functions support default parameters (use literals; reference defaults must be top-level).
@@ -33,7 +33,7 @@ def main(): Unit =
   println(c1.x)
   println(c2.x)
 
-  val b: BoxOps = Box(10)
+  val b: Box = Box(10)
   println(b.add())
   println(b.add(5))
   println(b.add(5, 6))

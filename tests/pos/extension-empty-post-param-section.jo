@@ -2,10 +2,11 @@ class Box
   var x: Int = 0
 end
 
-extension BoxOps for Box
-  def inc(): Unit = this.x = this.x + 1
+section Box
+  def (box: Box) inc(): Unit = box.x = box.x + 1
+end
 
 def main() =
-  val box: Box :+ [BoxOps.inc] = new Box
+  val box = new Box
   box.inc()
   println box.x
