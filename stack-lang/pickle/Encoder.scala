@@ -742,12 +742,6 @@ object Encoder:
               encodeByte(1) // Tag for member adapter
               encodeString(name)
 
-      case ext @ ExtensionType(base) =>
-        encodeByte(Format.ExtensionType)
-        encodeType(base)
-        repeated(ext.extensions): sym =>
-          encodeSymbolRef(sym)
-
       case AnnotType(base, annot) =>
         encodeByte(Format.AnnotType)
         encodeType(base)

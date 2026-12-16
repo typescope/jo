@@ -278,7 +278,7 @@ object Format:
   final val LambdaType    : Byte = 8
   final val AppliedType   : Byte = 9
   final val DuckType      : Byte = 10
-  final val ExtensionType : Byte = 11
+  // 11 is retired: it was used by extension types
   final val AnnotType     : Byte = 12
 
   final val Type: Byte = 0
