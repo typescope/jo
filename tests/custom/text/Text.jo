@@ -1,5 +1,10 @@
 namespace jo
 
+//[ A rope-like data structure for efficient representation of large strings
+  !
+//]
+type Text = String | Text.Slice | Text.Concat
+
 section Text
   class Slice(base: Text, from: Int, len: Int)
   class Concat(size: Int, lhs: Text, rhs: Text)
@@ -216,21 +221,16 @@ section Text
       end
     end
   end
-end
 
-//[ A rope-like data structure for efficient representation of large strings
-  !
-//]
-extension Text for String | Text.Slice | Text.Concat
-  def size: Int =
-    match this
+  def (self: Text) size: Int =
+    match self
       case s: String => s.size
       case slice: Text.Slice => slice.len
       case cat: Text.Concat => cat.size
 
-  def get(i: Int): Char =
-    if i < 0 || i >= this.size then abort "index out of bound"
-    match this
+  def (self: Text) get(i: Int): Char =
+    if i < 0 || i >= self.size then abort "index out of bound"
+    match self
       case s: String =>
         s[i]
 
@@ -242,22 +242,22 @@ extension Text for String | Text.Slice | Text.Concat
         if i < lhsN then cat.lhs[i]
         else cat.rhs[i - lhsN]
 
-  def isEmpty: Bool = this.size == 0
+  def (self: Text) isEmpty: Bool = self.size == 0
 
-  def iterator: Iterator[Char] = new Text.TextIterator(this)
+  def (self: Text) iterator: Iterator[Char] = new Text.TextIterator(self)
 
-  def slice(from: Int, len: Int): Text =
-    val n = this.size
+  def (self: Text) slice(from: Int, len: Int): Text =
+    val n = self.size
     if from < 0 then abort "from should not be negative"
     if len < 0 then abort "len should not be negative"
     if from + len > n then abort "slice out of range"
 
     if len == 0 then Text.empty
-    else if from == 0 && len == n then this
+    else if from == 0 && len == n then self
     else
-      match this
+      match self
         case _: String =>
-          Text.Slice(this, from, len)
+          Text.Slice(self, from, len)
 
         case slice0: Text.Slice =>
           Text.Slice(slice0.base, slice0.from + from, len)
@@ -272,24 +272,24 @@ extension Text for String | Text.Slice | Text.Concat
             rhs.slice(from - lhsN, len)
 
           else
-            Text.Slice(this, from, len)
+            Text.Slice(self, from, len)
 
-  def +(other: Text): Text = Text.concat(this, other)
+  def (self: Text) +(other: Text): Text = Text.concat(self, other)
 
-  def indexOf(target: String, from: Int = 0): Int = Text.indexOfFrom(this, target, from)
+  def (self: Text) indexOf(target: String, from: Int = 0): Int = Text.indexOfFrom(self, target, from)
 
-  def startsWith(prefix: Text): Bool =
+  def (self: Text) startsWith(prefix: Text): Bool =
     val pLen = prefix.size
-    pLen <= this.size && this.slice(0, pLen).toString == prefix.toString
+    pLen <= self.size && self.slice(0, pLen).toString == prefix.toString
 
-  def endsWith(suffix: Text): Bool =
-    val n = this.size
+  def (self: Text) endsWith(suffix: Text): Bool =
+    val n = self.size
     val sfLen = suffix.size
     if sfLen > n then false
-    else this.slice(n - sfLen, sfLen).toString == suffix.toString
+    else self.slice(n - sfLen, sfLen).toString == suffix.toString
 
-  def trimStart: Text =
-    val iter = this.iterator
+  def (self: Text) trimStart: Text =
+    val iter = self.iterator
     var start = 0
     var leading = true
     while iter.hasNext && leading do
@@ -299,11 +299,11 @@ extension Text for String | Text.Slice | Text.Concat
         leading = false
       end
     end
-    if start == 0 then this
-    else this.slice(start, this.size - start)
+    if start == 0 then self
+    else self.slice(start, self.size - start)
 
-  def trimEnd: Text =
-    val iter = this.iterator
+  def (self: Text) trimEnd: Text =
+    val iter = self.iterator
     var i = 0
     var stop = 0
     while iter.hasNext do
@@ -313,11 +313,11 @@ extension Text for String | Text.Slice | Text.Concat
       end
       i = i + 1
     end
-    if stop == i then this
-    else this.slice(0, stop)
+    if stop == i then self
+    else self.slice(0, stop)
 
-  def trim: Text =
-    val iter = this.iterator
+  def (self: Text) trim: Text =
+    val iter = self.iterator
     var i = 0
     var start = -1
     var stop = 0
@@ -332,42 +332,42 @@ extension Text for String | Text.Slice | Text.Concat
       i = i + 1
     end
     if start < 0 then Text.empty
-    else if start == 0 && stop == i then this
-    else this.slice(start, stop - start)
+    else if start == 0 && stop == i then self
+    else self.slice(start, stop - start)
 
-  def replace(target: String, replacement: Text): Text =
+  def (self: Text) replace(target: String, replacement: Text): Text =
     val tLen = target.size
-    if tLen == 0 then this
+    if tLen == 0 then self
     else
       var result = Text.empty
-      val n = this.size
+      val n = self.size
       var start = 0
-      var i = Text.indexOfFrom(this, target, 0)
+      var i = Text.indexOfFrom(self, target, 0)
       while i >= 0 do
-        result = result + this.slice(start, i - start) + replacement
+        result = result + self.slice(start, i - start) + replacement
         start = i + tLen
-        i = Text.indexOfFrom(this, target, start)
+        i = Text.indexOfFrom(self, target, start)
       end
-      result + this.slice(start, n - start)
+      result + self.slice(start, n - start)
 
-  def split(separator: String): List[Text] =
+  def (self: Text) split(separator: String): List[Text] =
     val sepLen = separator.size
     if sepLen == 0 then
-      [this]
+      [self]
     else
-      val n = this.size
+      val n = self.size
       var parts = List.empty[Text]
       var start = 0
-      var i = Text.indexOfFrom(this, separator, 0)
+      var i = Text.indexOfFrom(self, separator, 0)
       while i >= 0 do
-        parts = parts + this.slice(start, i - start)
+        parts = parts + self.slice(start, i - start)
         start = i + sepLen
-        i = Text.indexOfFrom(this, separator, start)
+        i = Text.indexOfFrom(self, separator, start)
       end
-      parts + this.slice(start, n - start)
+      parts + self.slice(start, n - start)
 
-  def lines: List[Text] =
-    val iter = this.iterator
+  def (self: Text) lines: List[Text] =
+    val iter = self.iterator
     var parts = List.empty[Text]
     var i = 0
     var lineStart = 0
@@ -377,9 +377,9 @@ extension Text for String | Text.Slice | Text.Concat
       val ch = iter.next
       if ch == '\n' then
         if pendingCR then
-          parts = parts + this.slice(lineStart, pendingCRIndex - lineStart)
+          parts = parts + self.slice(lineStart, pendingCRIndex - lineStart)
         else
-          parts = parts + this.slice(lineStart, i - lineStart)
+          parts = parts + self.slice(lineStart, i - lineStart)
         end
         lineStart = i + 1
         pendingCR = false
@@ -393,15 +393,15 @@ extension Text for String | Text.Slice | Text.Concat
       end
       i = i + 1
     end
-    parts + this.slice(lineStart, i - lineStart)
+    parts + self.slice(lineStart, i - lineStart)
 
-  def rebalance: Text =
-    val n = this.size
-    if n <= 1 then this
-    else Text.rebalanceRange(this, 0, n)
+  def (self: Text) rebalance: Text =
+    val n = self.size
+    if n <= 1 then self
+    else Text.rebalanceRange(self, 0, n)
 
-  def print: Unit receives IO.stdout =
-    Text.printRange(this, 0, this.size)
+  def (self: Text) print: Unit receives IO.stdout =
+    Text.printRange(self, 0, self.size)
 
-  def toString: String = Text.toStringRange(this, 0, this.size)
+  def (self: Text) toString: String = Text.toStringRange(self, 0, self.size)
 end
