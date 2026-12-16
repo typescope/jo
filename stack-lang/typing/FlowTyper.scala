@@ -153,7 +153,7 @@ object FlowTyper:
 
     else
       val prefixOperatorMethod = Naming.prefixOperatorMethod(op.name)
-      tp.getTermMember(prefixOperatorMethod) match
+      tp.getSelectableMember(prefixOperatorMethod) match
         case Some(tp) =>
           tp match
             case ref: Types.RefType => Checker.checkAccess(ref.symbol, sc.owner, call.span)
@@ -224,7 +224,7 @@ object FlowTyper:
 
     else
       val isDotlessMethodCall = tp.isValueType && {
-        tp.getTermMember(op.name) match
+        tp.getSelectableMember(op.name) match
           case Some(memType) => memType.isProcType
           case None => false
       }

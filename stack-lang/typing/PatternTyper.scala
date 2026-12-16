@@ -613,7 +613,7 @@ class PatternTyper(namer: Namer)(using Config):
     )
 
     def memberConforms(name: String) =
-      scrutType.getTermMember(name) match
+      scrutType.getSelectableMember(name) match
         case Some(tp) if tp.isProcType =>
           // support extension methods
           val tp1 = TypeOps.instantiateExtensionReceiver(tp.asProcType, scrutType)
@@ -672,7 +672,7 @@ class PatternTyper(namer: Namer)(using Config):
                      None
 
                  case None =>
-                   val resultType = scrutType.termMember("slice").asProcType.resultType
+                   val resultType = scrutType.selectableMember("slice").asProcType.resultType
                    val sym = PatternSymbol.create(id.name, resultType, Flags.Synthetic, Visibility.Default, sc.owner, id.pos)
                    sc.define(sym)
                    sc.promote(sym, id.pos)
