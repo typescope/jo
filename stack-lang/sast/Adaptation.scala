@@ -212,7 +212,7 @@ object Adaptation:
       (using Definitions)
   : MemberAdaptResult =
 
-    word.tpe.getTermMember(memberName) match
+    word.tpe.getSelectableMember(memberName) match
       case Some(ref: RefType) =>
         val sym = ref.symbol
 

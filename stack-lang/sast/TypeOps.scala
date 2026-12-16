@@ -116,9 +116,6 @@ object TypeOps:
         case DuckType(base) =>
           recur(base)
 
-        case ExtensionType(base) =>
-          recur(base)
-
         case AnnotType(base, _) =>
           recur(base)
 
@@ -186,9 +183,6 @@ object TypeOps:
 
         case DuckType(baseType) => recur(baseType)
 
-        case ExtensionType(base) =>
-          recur(base)
-
         case AnnotType(base, _) => recur(base)
 
         case tvar: TypeVar =>
@@ -226,9 +220,37 @@ object TypeOps:
 
       case tvar: TypeVar => !tvar.isInstantiated
 
-      case _: DuckType | _: ExtensionType | _: AnnotType => false
+      case _: DuckType | _: AnnotType => false
 
       case _ => true
+
+  /** Whether a receiver function applies to a receiver of type `receiverType`.
+    *
+    * The receiver type must conform to the receiver parameter type, and the
+    * type parameters declared before the receiver must be inferred from it.
+    */
+  def receiverApplies(procType: ProcType, receiverType: Type)(using defn: Definitions): Boolean =
+    if procType.preParamCount != 1 then false
+    else if procType.preTypeParamCount == 0 then
+      Subtyping.conforms(receiverType, procType.preParamTypes.head)
+    else
+      val solver = new UnificationSolver(defn.uniqs.unification.next())
+      given TypeVars = solver
+      val tvars = procType.preTparams.map(tparam => TypeVar(tparam.name, null))
+      val preParamType = procType.instantiatePreTypeParams(tvars).preParamTypes.head
+      Subtyping.conforms(receiverType, preParamType) && tvars.forall(solver.isInstantiated)
+
+  /** Whether `sym` occurs in `tpe` */
+  def mentions(tpe: Type, sym: Symbols.Symbol): Boolean =
+    var found = false
+    val traverser = new TypeTraverser:
+      def apply(tp: Type): Unit =
+        tp match
+          case StaticRef(ref) if ref == sym => found = true
+          case _ => recur(tp)
+
+    traverser(tpe)
+    found
 
   /** If the procType is an extension method type, instantiate the receiver; otherwise return itself */
   def instantiateExtensionReceiver(procType: ProcType, receiverType: Type)(using defn: Definitions): ProcType =
