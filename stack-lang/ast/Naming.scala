@@ -35,3 +35,7 @@ object Naming:
   def startsWithPrefixMarker(name: String): Boolean = name(0) == PrefixOperatorMarker
 
   def prefixOperatorMethod(op: String): String = "~" + op
+
+  /** Whether the name is the method name of a prefix operator, such as `~-` for `-x` */
+  def isPrefixOperatorMethod(name: String): Boolean =
+    name.length > 1 && startsWithPrefixMarker(name)
