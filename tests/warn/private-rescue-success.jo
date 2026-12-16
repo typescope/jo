@@ -1,0 +1,23 @@
+// The `.success` unwrap of rescue must be visible at the rescue site.
+// Inside Lib the member is visible; in main it is not.
+
+section Lib
+  union Outcome = Hit(score: Int) | Miss
+
+  section Outcome
+    private[Lib] def (o: Outcome) success: Int =
+      match o
+        case Hit(score) => score
+        case Miss => 0
+  end
+
+  def play(): Outcome = Hit(1)
+
+  def inside(): Unit receives IO.stdout =
+    val score = play() rescue Miss => 0
+    println score
+end
+
+def main receives IO.stdout =
+  val score = Lib.play() rescue Lib.Miss => 0
+  println score

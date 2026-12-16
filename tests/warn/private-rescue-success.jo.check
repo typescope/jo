@@ -1,0 +1,6 @@
+---------- Error at tests/warn/private-rescue-success.jo:22:15 ---------------
+|   val score = Lib.play() rescue Lib.Miss => 0
+|               ^^^^^^^^^^
+|               Cannot access the private member success, limit = Lib, site = main
+
+1 error(s), 0 warning(s)

@@ -1163,6 +1163,7 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
     // If found, call the section method directly with v: tx as argument (tx <: scrutType).
     scrutType.getExtensionMember("success") match
       case Some(sym) =>
+        Checker.checkAccess(sym, sc.owner, rescue.expr.span)
         val procType = sym.tpe.asProcType
         if procType.postParamCount > 0 || procType.autos.nonEmpty then
           Reporter.error(
