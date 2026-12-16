@@ -640,6 +640,12 @@ class PatternTyper(namer: Namer)(using Config):
     val signatureConforms = sizeConforms && getConforms && sliceConforms
 
     if signatureConforms then
+      // The pattern matcher calls these members, so they must be accessible here
+      for name <- List("size", "get", "slice") do
+        scrutType.getSelectableMember(name) match
+          case Some(ref: RefType) => Checker.checkAccess(ref.symbol, sc.owner, seq.span)
+          case _ =>
+
       if !tvar.isInstantiated then
         Reporter.error("Tvar is not instantiated", seq.pos)
         WildcardPattern()(seq.span)
