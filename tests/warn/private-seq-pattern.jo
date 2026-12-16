@@ -1,0 +1,41 @@
+// A sequence pattern calls size, get and slice, so they must be visible
+// where the pattern is. This holds for companion functions and for class
+// methods. Inside Lib the members are visible; in main they are not.
+
+section Lib
+  class VectorImpl(items: List[Int])
+
+  type Vector = VectorImpl
+
+  section Vector
+    def (v: Vector) size(): Int = v.items.size()
+    private[Lib] def (v: Vector) get(i: Int): Int = v.items.get(i)
+    def (v: Vector) slice(from: Int, len: Int): Vector = VectorImpl(v.items.slice(from, len))
+  end
+
+  class Bag(items: List[Int])
+    def size(): Int = this.items.size()
+    private[Lib] def get(i: Int): Int = this.items.get(i)
+    def slice(from: Int, len: Int): Bag = new Bag(this.items.slice(from, len))
+  end
+
+  def inside(): Unit receives IO.stdout =
+    val v: Vector = VectorImpl([1])
+    match v
+      case [x, ..] => println x
+      case _ => pass
+
+    match new Bag([2])
+      case [x, ..] => println x
+      case _ => pass
+end
+
+def main receives IO.stdout =
+  val v: Lib.Vector = Lib.VectorImpl([1])
+  match v
+    case [x, ..] => println x
+    case _ => pass
+
+  match new Lib.Bag([2])
+    case [x, ..] => println x
+    case _ => pass
