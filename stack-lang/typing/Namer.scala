@@ -208,10 +208,6 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
       case section: Ast.Section =>
         transformSection(section) :: Nil
 
-      case _: Ast.ExtensionDef =>
-        Reporter.error("[Internal Error] Extension definition should have been desugared", defn.pos)
-        Nil
-
       case _: Ast.UnionDef  =>
         Reporter.error("[Internal Error] Union definition should have been desugared", defn.pos)
         Nil
@@ -957,7 +953,7 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
       iterTyped.tpe.approx.typeSymbolOpt match
         case Some(sym) if sym == defn.Iterator_type => iter
         case _ =>
-          iterTyped.tpe.getTermMember("iterator") match
+          iterTyped.tpe.getSelectableMember("iterator") match
              case Some(_) => Ast.Select(iter, "iterator")(iter.span)
 
              case None =>
@@ -1165,8 +1161,8 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
 
     // 6. Optional .success unwrap: look up on the union type (scrutType), not tx.
     // If found, call the section method directly with v: tx as argument (tx <: scrutType).
-    scrutType.getTermMember("success") match
-      case Some(StaticRef(sym)) =>
+    scrutType.getExtensionMember("success") match
+      case Some(sym) =>
         val procType = sym.tpe.asProcType
         if procType.postParamCount > 0 || procType.autos.nonEmpty then
           Reporter.error(
@@ -1644,6 +1640,11 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
 
     // Eagerly validate parameter default shape (syntax-only check)
     Defaults.checkDefaultSuffix(funDef.params)
+
+    if funDef.preParamCount > 0 && funDef.preTypeParamCount > 0 then
+      Checks.add:
+        withDefn:
+          Checker.checkReceiverTypeParams(funSym, funDef.ident.pos)
 
     def computeInfo(resultType: Type) = withDefn:
       // Keep inferred receives lazy through the effect engine; store explicit
@@ -2432,39 +2433,6 @@ class Namer(using val config: Config) extends Applications with SelectionTyper:
 
         val lambdaType = LambdaType(paramTypes2, resTypeChecked, effs)
         TypeTree(lambdaType)(tpt.span)
-
-      case Ast.ExtensionType(baseTpt, methodEntries) =>
-        // Type-check the base type
-        val baseTree = transformValueType(baseTpt)
-        val baseType = baseTree.tpe
-
-        // Resolve each method reference to a symbol.
-        val extensionsLazy = lazyValue:
-          methodEntries.flatMap:
-            case (ref: Ast.RefTree, isOverride: Boolean) =>
-              resolveQualid(ref, SymbolKind.Term) match
-                case Some(sym) =>
-                  if Extensions.checkMethod(sym, baseType, isOverride, fromAnnotation = false, ref.pos) then
-                    Some(sym)
-                  else None
-                case None =>
-                  Reporter.error(s"Cannot find method ${ref.show}", ref.pos)
-                  None
-
-            case ref: Ast.RefTree =>
-              resolveQualid(ref, SymbolKind.Term) match
-                case Some(sym) =>
-                  val isOverride = sym.hasAnnotation(defn.shadow)
-                  if Extensions.checkMethod(sym, baseType, isOverride, fromAnnotation = true, sym.sourcePos) then
-                    Some(sym)
-                  else None
-                case None =>
-                  Reporter.error(s"Cannot find method ${ref.show}", ref.pos)
-                  None
-
-        Checks.add { extensionsLazy.value }
-        val extensionType = ExtensionType(baseType)(extensionsLazy)
-        TypeTree(extensionType)(tpt.span)
 
       case Ast.AnnotType(innerTpt, astAnnot) =>
         val baseTree = transformValueType(innerTpt)

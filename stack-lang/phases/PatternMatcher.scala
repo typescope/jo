@@ -641,7 +641,7 @@ class PatternMatcher(isLambdaValue: Symbol)(using defn: Definitions, config: Con
 
     // x = scrutine(index)
     def itemAtIndexAssign(span: Span): Assign =
-      val appType = scrut.tpe.termMember("get").asProcType
+      val appType = scrut.tpe.selectableMember("get").asProcType
       val itemType = appType.resultType
       val itemValue = TreeOps.smartApply(TreeOps.smartSelect(scrut, "get", span), indexIdent :: Nil, autos = Nil)(span)
 

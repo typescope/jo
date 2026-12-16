@@ -97,7 +97,7 @@ object Adapters:
             case (DuckAdapter.Member(memberName), _) =>
               // Earlier adapter is a member adapter
               // Check if this function adapter is shadowed: does the function's argument type have the member?
-              adapterParamType.getTermMember(memberName) match
+              adapterParamType.getSelectableMember(memberName) match
                 case Some(memberType) =>
                   // The type has the member - check if it returns the right type
                   // For parameterless methods (ProcType with no regular params), extract the result type

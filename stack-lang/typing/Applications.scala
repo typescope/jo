@@ -297,7 +297,7 @@ trait Applications extends DynamicTyper:
       Reporter.error("Cannot infer the operand type for !=", span.toPos)
       return errorWord(span)
 
-    if operandType.getTermMember("==").isEmpty then
+    if operandType.getSelectableMember("==").isEmpty then
       Reporter.error(s"Type ${operandType.show} has no equality method == required by !=", span.toPos)
       return errorWord(span)
 
