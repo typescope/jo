@@ -1,0 +1,16 @@
+// `extension` and `begin` are not reserved: they can name values, fields,
+// functions and parameters.
+
+class FileName(base: String, extension: String)
+
+def begin(name: FileName): String = name.base
+
+def describe(extension: String): String = "." + extension
+
+def main(): Unit =
+  val name = FileName("notes", "md")
+  println: begin(name) + describe(name.extension)
+
+  val begin = 3
+  val extension = begin + 1
+  println extension

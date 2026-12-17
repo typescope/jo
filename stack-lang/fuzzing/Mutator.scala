@@ -21,8 +21,8 @@ trait Mutator:
 object Mutator:
 
   private[fuzzing] val Keywords: Array[String] = Array(
-    "allow", "auto", "as", "begin", "case", "break", "class", "continue",
-    "def", "defer", "do", "else", "end", "extension", "false",
+    "allow", "auto", "as", "case", "break", "class", "continue",
+    "def", "defer", "do", "else", "end", "false",
     "for", "if", "import", "in", "interface", "is", "like", "match",
     "namespace", "new", "object", "param", "pattern", "private", "receives",
     "return", "section", "then", "true", "type", "union", "val", "var",

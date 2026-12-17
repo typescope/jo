@@ -7,9 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - Extension types (`T :+ [S.m, ...]`), `extension` definitions, and the
-  `@shadow` annotation. `extension` stays a reserved word.
+  `@shadow` annotation.
 - Method bodies in `union` definitions. Define the methods in the union's
   companion section instead, as shown below.
+- The reserved words `extension` and `begin`, which no syntax uses any more.
+  Both can now be used as identifiers, for example `path.extension`.
 
 ### Changed
 
