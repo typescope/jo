@@ -1,6 +1,0 @@
-def steps(stats: ..Unit): Unit = pass
-
-def main =
-  steps:
-    println "hello"
-    println "world"
