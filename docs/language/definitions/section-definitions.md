@@ -96,9 +96,10 @@ val user = createUser("Alice", "admin")
 ## Companion Sections
 
 A section with the same name as a type, defined in the same scope, is the
-*companion section* of that type. A function in the companion section that has
-exactly one receiver parameter can be called with dot syntax on values of the
-type. Such a function is an *extension member* of the type.
+*companion section* of that type. A union type or an abstract type has no
+members of its own. A function in its companion section that has exactly one
+receiver parameter can be called with dot syntax on values of the type. Such a
+function is an *extension member* of the type.
 
 ```jo
 union Shape = Circle(r: Int) | Square(side: Int)
@@ -132,15 +133,24 @@ end
 For `e.m`, where `e` has type `T`:
 
 1. If `T` has a member `m`, `e.m` selects that member.
-2. Otherwise, if the companion section of `T` has a function `m` with one
-   receiver parameter that accepts `e`, `e.m` calls that function with `e` as
-   the receiver.
+2. Otherwise, expand the type aliases of `T` until reaching the type that names
+   a union type or an abstract type. If its companion section has a function
+   `m` with one receiver parameter that accepts `e`, `e.m` calls that function
+   with `e` as the receiver.
 
-The companion section is found from the type as written, without expanding
-type aliases. A value of type `Opt`, where `type Opt = Option[Int]`, does not
-see the members of `section Option`. Give `Opt` its own companion section if it
-needs them. Likewise, a type inferred structurally, such as `Some[Int] | None`,
-has no companion section.
+Type aliases are expanded, so a value of type `Opt`, where
+`type Opt = Option[Int]`, has the extension members of `section Option`. Only
+the last type of an alias chain can be a union type or an abstract type, so
+there is never more than one companion section to choose from.
+
+A class declares its members in its body, so it has no extension members: the
+companion section of a class, or of an alias of a class, is an ordinary
+section. A type inferred structurally, such as `Some[Int] | None`, is not named
+by a type definition, so it has no extension members either.
+
+An abstract type gets its operations the same way. The standard library
+declares `type Bytes` and defines `b.size`, `b.get(i)` and the other operations
+in `section Bytes`.
 
 Prefix operators work the same way: `-s` calls a receiver function `~-` in
 the companion section, as in `def (shape: Shape) ~- : Shape`.
