@@ -1,45 +1,48 @@
 // Test: Extension operator methods (infix) for DSL - Complex numbers
 
-class Complex(re: Int, im: Int)
-
 // Extension members with arithmetic operators
-type RichComplex = Complex
+union RichComplex = Complex(re: Int, im: Int)
 
 section RichComplex
   // Accessor methods
-  def (c: RichComplex) real: Int = c.re
-  def (c: RichComplex) imag: Int = c.im
+  def (c: RichComplex) real: Int =
+    match c
+      case Complex(re, _) => re
+
+  def (c: RichComplex) imag: Int =
+    match c
+      case Complex(_, im) => im
 
   // Prefix negation operator
-  def (c: RichComplex) ~-(): RichComplex = new Complex(- c.re, - c.im)
+  def (c: RichComplex) ~-(): RichComplex = new Complex(- c.real, - c.imag)
 
   // Infix operators
-  def (c: RichComplex) +(other: Complex): RichComplex =
-    new Complex(c.re + other.re, c.im + other.im)
+  def (c: RichComplex) +(other: RichComplex): RichComplex =
+    new Complex(c.real + other.real, c.imag + other.imag)
 
-  def (c: RichComplex) -(other: Complex): RichComplex =
-    new Complex(c.re - other.re, c.im - other.im)
+  def (c: RichComplex) -(other: RichComplex): RichComplex =
+    new Complex(c.real - other.real, c.imag - other.imag)
 
-  def (c: RichComplex) *(other: Complex): RichComplex =
+  def (c: RichComplex) *(other: RichComplex): RichComplex =
     // (a + bi)(c + di) = (ac - bd) + (ad + bc)i
-    val re = c.re * other.re - c.im * other.im
-    val im = c.re * other.im + c.im * other.re
+    val re = c.real * other.real - c.imag * other.imag
+    val im = c.real * other.imag + c.imag * other.real
     new Complex(re, im)
 
   // Magnitude squared
   def (c: RichComplex) magnitudeSquared: Int =
-    c.re * c.re + c.im * c.im
+    c.real * c.real + c.imag * c.imag
 
   // Conjugate
   def (c: RichComplex) ~~ : RichComplex =
-    new Complex(c.re, - c.im)
+    new Complex(c.real, - c.imag)
 
   // String representation
   def (c: RichComplex) show: String =
-    if c.im >= 0 then
-      c.re.toString + " + " + c.im.toString + "i"
+    if c.imag >= 0 then
+      c.real.toString + " + " + c.imag.toString + "i"
     else
-      c.re.toString + " - " + (- c.im).toString + "i"
+      c.real.toString + " - " + (- c.imag).toString + "i"
 end
 
 def main receives IO.stdout =

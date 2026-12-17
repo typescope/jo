@@ -15,10 +15,11 @@ class Logger(name: String)
 section Loud
   def (s: Loud) shout(n: Int): String receives stdout =
     println ("shout " + n.toString)
-    s + "!"
+    match s
+      case Words(text) => text + "!"
 end
 
-type Loud = String
+union Loud = Words(text: String)
 
 // Value member: (x: T) => x.value
 def show[T](x: T)(auto get: (T => Int receives stdout) with [[T].value]): Int receives stdout =
@@ -39,6 +40,6 @@ def str[T](x: T)(auto s: (T => String receives stdout) with [[T].toString]): Str
 def main(): Unit receives stdout =
   println (show(new Box(42))).toString
   println (logIt(new Logger("app"), "hello")).toString
-  val hi: Loud = "hi"
+  val hi: Loud = Words("hi")
   println (shoutIt(hi, 3))
   println (str(42))

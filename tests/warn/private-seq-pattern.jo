@@ -3,11 +3,13 @@
 // methods. Inside Lib the members are visible; in main they are not.
 
 section Lib
-  class VectorImpl(items: List[Int])
-
-  type Vector = VectorImpl
+  union Vector = VectorImpl(items: List[Int])
 
   section Vector
+    def (v: Vector) items: List[Int] =
+      match v
+        case VectorImpl(items) => items
+
     def (v: Vector) size(): Int = v.items.size()
     private[Lib] def (v: Vector) get(i: Int): Int = v.items.get(i)
     def (v: Vector) slice(from: Int, len: Int): Vector = VectorImpl(v.items.slice(from, len))

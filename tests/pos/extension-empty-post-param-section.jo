@@ -1,12 +1,13 @@
-class Box
-  var x: Int = 0
-end
+// A companion member with an empty post-parameter list is called with ().
+
+union Box = Count(x: Int)
 
 section Box
-  def (box: Box) inc(): Unit = box.x = box.x + 1
+  def (box: Box) inc(): Int =
+    match box
+      case Count(x) => x + 1
 end
 
 def main() =
-  val box = new Box
-  box.inc()
-  println box.x
+  val box: Box = Count(0)
+  println box.inc()
