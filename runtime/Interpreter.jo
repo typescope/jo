@@ -49,12 +49,12 @@ private section ListClaim
       false
 end
 
-// Bytes operations (Bytes.Repr is a JVM byte[])
+// Bytes operations (Bytes is a JVM byte[])
 private section RawBytes
-  def size(repr: Bytes.Repr): Int = platformCall1("bytesSize", repr)
-  def get(repr: Bytes.Repr, index: Int): Byte = platformCall2("bytesGet", repr, index)
-  def slice(repr: Bytes.Repr, offset: Int, length: Int): Bytes = platformCall3("bytesSlice", repr, offset, length)
-  def toBase64(repr: Bytes.Repr): String = platformCall1("bytesToBase64", repr)
+  def size(repr: Bytes): Int = platformCall1("bytesSize", repr)
+  def get(repr: Bytes, index: Int): Byte = platformCall2("bytesGet", repr, index)
+  def slice(repr: Bytes, offset: Int, length: Int): Bytes = platformCall3("bytesSlice", repr, offset, length)
+  def toBase64(repr: Bytes): String = platformCall1("bytesToBase64", repr)
 
   def fill(size: Int, values: Int => Byte): Bytes =
     val b: Bytes = platformCall1("bytesAlloc", size)
