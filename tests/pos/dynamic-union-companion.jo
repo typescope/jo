@@ -1,0 +1,30 @@
+// A union opts in to the dynamic protocol through its companion section.
+
+union Bag = Labeled(label: String)
+
+section Bag
+  def (b: Bag) label: String =
+    match b
+      case Labeled(label) => label
+
+  def (b: Bag) selectDynamic(name: String): String = b.label + ".select " + name
+
+  def (b: Bag) callDynamic(name: String, args: ..Int): String =
+    b.label + ".call " + name + " " + args.size.toString
+
+  def (b: Bag) updateDynamic(name: String, value: Int): Unit =
+    println: b.label + ".update " + name + " " + value.toString
+
+  def (b: Bag) getDynamic(key: String): String = b.label + ".get " + key
+
+  def (b: Bag) setDynamic(key: String, value: Int): Unit =
+    println: b.label + ".set " + key + " " + value.toString
+end
+
+def main(): Unit =
+  val b: Bag = Labeled("bag")
+  println: b.hello
+  println: b.hello(1, 2)
+  b.size = 3
+  println: b["key"]
+  b["key"] = 4
