@@ -61,11 +61,93 @@ However, compared to the dot-selection syntax, it still increases cognitive load
 in parsing and understanding the code, due to the module name `Option`, if we
 ignore the inconvenience writing the code.
 
+
+For Jo, the dot-selection syntax is used to define protocols for duck types,
+autos, sequence patterns and for-loops. For example, the function `println`
+takes an argument of the type `StringLike`, which is defined in the standard
+library as follows:
+
+    type StringLike = String :- [.toString]
+
+This is convenient, because the contract is only depends on the member name. The
+concrete signature can vary: for example `List.toString` takes auto parameters
+for members of the list:
+
+    def toString(auto showT: Show[T] with [[T].toString]): String = ...
+
+In the above, the auto candiate `[T].toString` tells the compiler to try to use
+the member `toString` of the type `T` as an instance of the type class
+`Show[T]` if none is provided.
+
+Given that dot-selection syntax is convenient and important, it is important
+that Jo supports the syntax for common types, e.g. class types and union types.
+
+## Dot-selection syntax for union types
+
+While classes and interfaces naturally have members, how to support
+dot-selection syntax for union types poses a challenge?
+
+    union Option[T] = Some(v: T) | None
+
+### The interface approach
+
+One possible design is to follow Scala enums to desugar the union type `Option`
+as an interface; `Some` and `None` as a class and an object respectively
+implementing the interface. We did not follow the approach for several reasons.
+
+First, we want to keep a simple mental model: an algebraic data type (ADT) is
+just a union type. So a union definition is just a simple sugar:
+
+    type Option[T] = Some[T] | None
+    class Some[T](v: T)
+    object None
+
+Second, the union type encoding of ADTs naturally support cross-cut and
+hierachical union types. If `Option` is an interface, it will be impossible to
+create a type `Option[String] | Int` in Jo, because Jo requires the branches of
+a union type to be class types or lambda types, never interface types.
+
+Third, the interface encoding would raise the technical challenge of
+subtyping. What is the view type of `None` for `Option`? Scala gives the super
+interface type `Option[Nothing]` to `None` and mark `Option` as covariant such
+that `None` is a subtype of any `Option[T]`. Jo's design tries hard to avoid
+variance for generics: it is complex to understand for learners, complex to
+implement, complex to use for simple use case (e.g., `copy` method), and it does
+not scale to higher-kinded types (think `Option` alone used as a type parameter).
+
+A possible way is to give the view of `Option` from `None` a polymorphic type or
+introduce some magic wildcard type. The former has engineering concerns while
+the latter could introduce unsoundness to the type system.
+
+Fourth, the interface encoding would open the door to the challenges of GADTs
+(Generalized Algebraic Data Type). The complexity and pains related to GADTs in
+major functional programming langauges daunted us. We do not want Jo to support
+GADTs, nor do we want to fix bugs about them on sleepless nights.
+
+### The extension type approach
+
+The initial design of Jo reflected on the problem and proposed _extension type_,
+where a type is bundled with a list of extension methods.
+
+    type Option[T] = (Some[T] | None) :+ [Option.isEmpty, Option.getOrElse]
+
+That sounds like a good design: it captures the essence of the problem, covers
+the not only the need to add dot-seleciton to ADTs, and addresses the need to
+add extra members to any types anywhere.
+
+But it is exactly its power that poses a problem: Is it really a good idea to
+have the ability to add extra members to any types anywhere?
+
+If the answer is negative, then it is questionable whether it's worth having a
+special type to support dot-selection syntax for ADTs when other simpler
+mechanisms are possible.
+
 ## The syntactic sugar for dot-selection
 
-- dataflow reading order
-- name resolution by type, no import
-- protocol: duck type member adapters, auto member candidates, sequence, for
+We think the ability to add extra members to any types anywhere is a bad design
+in AI age. We admit that dot-selection syntax has many merits, but we do think
+the feature of extension methods cause more problems in code understandability
+and maintenance than the benefits it brings.
 
 ### Cons if unrestricted
 
