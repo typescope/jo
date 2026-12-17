@@ -385,20 +385,21 @@ object Types:
 
     /** The extension member `name` of this type.
       *
-      * An extension member is a function with exactly one receiver parameter
-      * that applies to this type (see `TypeOps.receiverApplies`), defined in
-      * the companion section of the outermost type symbol of this
-      * type: the section with the same name and the same owner as the type
-      * symbol. Type aliases are not expanded: the companion of a value of
-      * type `A`, where `type A = Option[Int]`, is the section `A`, not the
-      * section `Option`.
+      * Only union types and deferred types have extension members, since
+      * they have no members of their own. Such a type is named by a type
+      * symbol whose info is a union type or that is deferred, and its
+      * extension members are the functions with exactly one receiver
+      * parameter that applies to the type (see `TypeOps.receiverApplies`),
+      * defined in the companion section of the symbol: the section with the
+      * same name and the same owner.
       *
-      * References to terms or pattern variables and constant types are widened
-      * to the type they refer to first, since they are not types written by
-      * the programmer.
+      * Other type aliases are expanded, as in `getTermMember`: a value of type
+      * `A`, where `type A = Option[Int]`, has the extension members of
+      * `Option`. Only the last type symbol of an alias chain can name a union
+      * type or a deferred type, so at most one companion section is consulted.
       */
     def getExtensionMember(name: String)(using Definitions): Option[Symbol] =
-      def companionMember(typeSym: Symbol): Option[Symbol] =
+      def companionMember(typeSym: Symbol, receiverType: Type): Option[Symbol] =
         val owner = typeSym.owner
         if owner == null || !owner.isContainer then None
         else
@@ -406,40 +407,57 @@ object Types:
             section <- owner.nameTable.resolveContainer(typeSym.name)
             if section.isContainer && !section.isNamespace
             member <- section.nameTable.resolveTerm(name)
-            if member.isExtensionMethod && TypeOps.receiverApplies(member.tpe.asProcType, this)
+            if member.isExtensionMethod && TypeOps.receiverApplies(member.tpe.asProcType, receiverType)
           yield member
 
-      this match
-        case StaticRef(sym) if sym.isType =>
-          companionMember(sym)
+      def hasCompanionMembers(typeSym: Symbol): Boolean =
+        typeSym.is(Flags.Defer) || (typeSym.info match
+          case alias: TypeAlias => alias.body.is[UnionType]
+          case toi: TypeOperatorInfo => toi.body.is[UnionType]
+          case _ => false
+        )
 
-        case AppliedType(tctor, _) =>
-          companionMember(tctor)
+      def recur(tp: Type): Option[Symbol] =
+        tp match
+          case StaticRef(sym) if sym.isType =>
+            if hasCompanionMembers(sym) then companionMember(sym, tp)
+            else sym.info match
+              case alias: TypeAlias => recur(alias.body)
+              case _ => None
 
-        case StaticRef(sym) =>
-          sym.info match
-            case tp: Type => tp.getExtensionMember(name)
-            case info: ParamInfo => info.tpe.getExtensionMember(name)
-            case info: AutoInfo => info.tpe.getExtensionMember(name)
-            case _ => None
+          case AppliedType(tctor, targs) =>
+            if hasCompanionMembers(tctor) then companionMember(tctor, tp)
+            else tctor.info match
+              case toi: TypeOperatorInfo => recur(toi.instantiate(targs))
+              case _ => None
 
-        case ref: MemberRef =>
-          ref.info.getExtensionMember(name)
+          case StaticRef(sym) =>
+            sym.info match
+              case tp: Type => recur(tp)
+              case info: ParamInfo => recur(info.tpe)
+              case info: AutoInfo => recur(info.tpe)
+              case _ => None
 
-        case constType: ConstantType =>
-          constType.underlying.getExtensionMember(name)
+          case ref: MemberRef =>
+            recur(ref.info)
 
-        case AnnotType(base, _) =>
-          base.getExtensionMember(name)
+          case constType: ConstantType =>
+            recur(constType.underlying)
 
-        case DuckType(base) =>
-          base.getExtensionMember(name)
+          case AnnotType(base, _) =>
+            recur(base)
 
-        case tvar: TypeVar if tvar.isInstantiated =>
-          tvar.instantiated.getExtensionMember(name)
+          case DuckType(base) =>
+            recur(base)
 
-        case _ =>
-          None
+          case tvar: TypeVar if tvar.isInstantiated =>
+            recur(tvar.instantiated)
+
+          case _ =>
+            None
+      end recur
+
+      recur(this)
 
     /** The member selected by `e.name` for a value `e` of this type: a real
       * member if there is one, otherwise an extension member.
