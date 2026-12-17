@@ -218,7 +218,6 @@ class Scanner(stream: CharStream)(using Reporter, Source):
       case "is"        => Token.IS
       case "then"      => Token.THEN
       case "else"      => Token.ELSE
-      case "extension" => Token.EXTENSION
       case "match"     => Token.MATCH
       case "case"      => Token.CASE
       case "while"     => Token.WHILE
@@ -241,7 +240,6 @@ class Scanner(stream: CharStream)(using Reporter, Source):
       case "pattern"   => Token.PATTERN
       case "section"   => Token.SECTION
       case "union"     => Token.UNION
-      case "begin"     => Token.BEGIN
       case "auto"      => Token.AUTO
       case "defer"     => Token.DEFER
       case "class"     => Token.CLASS

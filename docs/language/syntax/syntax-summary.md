@@ -70,15 +70,15 @@ See [Regular Expressions](../expressions/regular-expressions.md).
 The following words are reserved and cannot be used as identifiers:
 
 ```
-allow       annotation  as          auto        begin
-break       case        class       continue    def
-defer       do          else        end         extension
-false       for         if          import      in
-interface   is          match       namespace   new
-object      param       pattern     private     receives
-rescue      return      section     then        this
-true        type        union       val         var
-view        while       with
+allow       annotation  as          auto        break
+case        class       continue    def         defer
+do          else        end         false       for
+if          import      in          interface   is
+match       namespace   new         object      param
+pattern     private     receives    rescue      return
+section     then        this        true        type
+union       val         var         view        while
+with
 ```
 
 Additionally,
