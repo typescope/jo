@@ -17,7 +17,7 @@ types defined in companion sections.
 
 As a result, the following design invariant holds:
 
-> There is a single place to define dot-selected members for a type.
+> There is a single place to define dot-selected members for a named type.
 
 Moreover, it is impossible to add dot-selected members for an existing
 type defined in a different library. This is an intentional design choice.
@@ -52,7 +52,7 @@ opt.map(f).getOrElse(0)
 with
 
 ```jo
-Option.getOrElse(Option.map(opt, f))
+Option.getOrElse(Option.map(opt, f), 0)
 ```
 
 The former follows data flow order, uses fewer parentheses and reads linearly
@@ -60,7 +60,7 @@ from left to right. The `|>` operator in functional programming languages restor
 the data flow order:
 
 ```ocaml
-opt |> Option.map f |> Option.value ~default:0.
+opt |> Option.map f |> Option.value ~default:0
 ```
 
 However, compared to the dot-selection syntax, it still increases cognitive load
@@ -264,13 +264,25 @@ While dot-selection syntax brings several benefits, we think the ability to add
 extra members to any types anywhere is a bad language cosmetic that causes more
 problems in code understanding than the benefits it brings.
 
-First, it obscures language semantics. In both Rust and Swift, the
-meaning of a member selection depends on the imports in effect and not only on
-the type of the receiver. To ensure semantic consistency in the presence of
-separate compilation, Rust introduces
-[orphan rules][orphan], which are [controversial](https://github.com/Ixrec/rust-orphan-rules).
+First, it obscures language semantics. An extension type `T :+ [...]` is
+interchangeable with `T`, but an extension method takes precedence over a member
+of `T` with the same name:
 
-Second, it makes code discovery difficult, while easy code discovery is
+```jo
+type ExtBox[T] = Box[T] :+ [BoxOps.show!]
+```
+
+The same object now has two meanings for `.show`, depending on whether its
+static type is `Box[T]` or `ExtBox[T]`. The definition of the class `Box` no
+longer tells what `.show` does.
+
+Extensions in Swift and traits in Rust have a related problem: the meaning of a
+member selection depends on the imports in effect and not only on the type of the
+receiver. In addition, Rust needs the [orphan rules][orphan] to prevent
+conflicting implementations in separately compiled crates. The rules are
+[controversial](https://github.com/Ixrec/rust-orphan-rules).
+
+Second, it makes code discovery difficult, while simple and reliable rules for code discovery is
 essential in code understanding. When it is possible to add new members to a
 type in places other than where the type is defined, it creates a hurdle to
 figure out where the member is defined. The invariant that members of a type are
@@ -280,7 +292,8 @@ code.
 Third, the feature introduces unnecessary language and compiler complexities. As
 all members of a type form a virtual name space, the members scattered in
 multiple places give rise to problems about precedence, conflicts, visibility,
-etc.
+etc. For extension types, Jo needed a precedence rule, the marker `!` and the
+annotation `@shadow` just to deal with name conflicts.
 
 Given that the common use cases of dot-selection are already covered by
 restricting member definitions to type definitions as in the Go approach, we
@@ -306,8 +319,9 @@ end
 Jo further restricts that `T` must directly denote a union type or be an
 abstract type itself. The restriction ensures that it is only possible to add
 members to types without members. It upholds the invariant that members of a
-type may only be defined in a unique place.
+named type may only be defined in a unique place.
 
+### Removed features
 
 - Extension types are removed
 - The `extension` syntactic sugar and the keyword are removed
@@ -317,6 +331,54 @@ The last two removals also fix an uneasy detail in the syntactic sugar: usage of
 the magic name `this`, which is similar to `this` inside a class, but has
 subtle differences: e.g., it does not support eliding `this` when calling a
 member method.
+
+### Cross-cutting unions
+
+The members belong to the named type, not to the classes in the union. As a
+class may appear in multiple unions, each union can have its own members. For
+example, the same error may occur in different operations:
+
+```jo
+class NotFound(path: String)
+class Timeout(seconds: Int)
+class SyntaxError(line: Int)
+
+type FetchError = NotFound | Timeout
+
+section FetchError
+  def (error: FetchError) canRetry: Bool =
+    match error
+    case _: NotFound => false
+    case _: Timeout => true
+end
+
+type ParseError = NotFound | SyntaxError
+
+section ParseError
+  def (error: ParseError) line: Int =
+    match error
+    case _: NotFound => 0
+    case e: SyntaxError => e.line
+end
+```
+
+Whether to retry is a question about fetching, and the line number is a question
+about parsing. Neither is a member of the class `NotFound`. They become
+available when a value is used as a `FetchError` or a `ParseError`:
+
+```jo
+def report(missing: NotFound): Unit =
+  // missing.canRetry       // error: `NotFound` has no member `canRetry`
+
+  val fetchError: FetchError = missing
+  println fetchError.canRetry
+
+  val parseError: ParseError = missing
+  println parseError.line
+```
+
+If a class inherited the members of the unions it belongs to, its members would
+depend on which unions exist, and two unions could provide conflicting members.
 
 ## Compatibility
 
