@@ -2,10 +2,10 @@
 author: Fengyun Liu
 status: Accepted
 created: 2026-12-17
-title: Removing extensions and extension types
+title: Removing extension types
 ---
 
-# JIP 0014 — Removing Extensions and Extension Types
+# JIP 0014 — Removing Extension Types
 
 <JipMeta />
 
@@ -19,7 +19,7 @@ As a result, the following design invariant holds:
 
 > There is a single place to define dot-selected members for a type.
 
-As a consequence, it is impossible to add dot-selected members for an existing
+Moreover, it is impossible to add dot-selected members for an existing
 type defined in a different library. This is an intentional design choice.
 
 ## Language design in AI age
@@ -29,8 +29,8 @@ programmers are no longer writing code themselves, saving typing strokes alone
 cannot be justified anymore. In contrast, code understanding for both AI and human
 beings is becoming important.
 
-In this respect, syntactic sugars need to be put under close scrutiny. If a
-syntactic sugar harms code understanding, it will be difficult to be justified
+In this respect, syntactic sugars and cosmetics need to be put under close scrutiny. If a
+syntactic sugar or cosmetic harms code understanding, it will be difficult to be justified
 as a good language feature.
 
 Meta-programming, both compile-time macros and runtime reflections, should be
@@ -89,7 +89,7 @@ the member `toString` of the type `T` as an instance of the type class
 `Show[T]` if none is provided.
 
 Given that dot-selection syntax is convenient and widely used, it is important
-that Jo supports the syntax for common types, e.g. class types and union types.
+that Jo supports the syntax for common types.
 
 ## Dot-selection syntax for ADTs
 
@@ -106,7 +106,7 @@ to types.
 ### The interface approach
 
 One possible design is to follow Scala enums to desugar the union type `Option`
-as an interface; `Some` and `None` as a class and an object respectively
+as an interface and `Some`/`None` as class/object
 implementing the interface. We do not follow the approach for several reasons.
 
 First, we want to keep a simple mental model: _an ADT is just a union type_. So
@@ -127,9 +127,11 @@ create an exception here, but it pays a price of complexity.
 Third, the interface encoding would raise the technical challenge of
 subtyping. What is the view type of `None` for `Option`? Scala gives the super
 interface type `Option[Nothing]` to `None` and marks `Option` covariant such
-that `None` is a subtype of any `Option[T]`. Jo's design tries hard to avoid
-variance for generics: it is complex to understand for learners, complex to
-implement, complex to use for simple use case (e.g., `copy` method), and it does
+that `None` is a subtype of any `Option[T]`.
+
+Jo's design tries hard to avoid
+variance for generics: it is difficult to understand for learners, complex to
+implement, cumbersome to use for simple use cases (e.g., `copy` method), and it does
 not scale to higher-kinded types (think `Option` alone used as a type parameter).
 
 A possible way is to give the view of `Option` from `None` a polymorphic type or
@@ -137,7 +139,7 @@ introduce some magic wildcard type. The former introduces compiler complexities
 while the latter could introduce unsoundness to the type system if implemented
 without enough care.
 
-Fourth, the interface encoding would open the door to the challenges of GADTs
+Fourth, the interface encoding would open the door to the challenges of [GADTs](https://en.wikipedia.org/wiki/Generalized_algebraic_data_type)
 (Generalized Algebraic Data Type). The complexity and pains related to GADTs in
 major functional programming langauges daunted us. We do not want Jo to support
 GADTs, nor do we want to fix bugs about them on sleepless nights.
@@ -145,7 +147,7 @@ GADTs, nor do we want to fix bugs about them on sleepless nights.
 ### The Go approach
 
 Even though Go does not natively support ADTs, I call it the Go approach because
-it is the idiomatic approach in Go.
+it is the idiomatic approach to define members for types in Go.
 
 ```go
 type Shape struct{ W, H float64 }
@@ -158,8 +160,8 @@ fmt.Println(s.Area()) // 12
 ```
 
 Go allows defining the member functions in the same package as the type. There
-is no way to add members to foreign types. There is a unique place where the
-members of a type can be defined.
+is no way to add members to foreign types. It upholds the invariant that there
+is a unique place where the members of a type are defined.
 
 ### The typeclass approach
 
@@ -200,8 +202,10 @@ The compiler has a global view of what impls exist for what types, therefore it
 can pick up (or derive) the right one when it is needed to resolve a member
 selection.
 
-The orphan rules in Rust requires that the implementation of a trait for a type
-is in the same crate that owns the type or owns the trait. It is an error if
+[orphan]: https://rust-lang.github.io/rfcs/2451-re-rebalancing-coherence.html
+
+The [orphan rules][orphan] in Rust requires that the implementation of a trait for a type
+is located in the same crate that owns the type or owns the trait. It is an error if
 there are overlapping implementations. The restrictions make the mechanism more
 principled than in Swift, where it is possible to define extensions for any
 types anywhere.
@@ -257,20 +261,20 @@ syntax for ADTs when a simpler mechanism similar to Go's approach is possible.
 ## Arbitrary extensions are bad
 
 While dot-selection syntax brings several benefits, we think the ability to add
-extra members to any types anywhere is a bad language feature that causes more
+extra members to any types anywhere is a bad language cosmetic that causes more
 problems in code understanding than the benefits it brings.
 
 First, it obscures language semantics. Both in Rust and Swift, the meaning
 of a member selection depends on what libraries are present in a compilation
 run, which obscures language semantics. To ensure semantic consistency in the
-presence of separate compilation, Rust introduces _orphan rules_, which are
-extremely [controversial](https://github.com/Ixrec/rust-orphan-rules).
+presence of separate compilation, Rust introduces [orphan rules][orphan], which are
+[controversial](https://github.com/Ixrec/rust-orphan-rules).
 
 Second, it makes code discovery difficult, which is essential in code
 understanding. When it is possible to add new members to a type in places other
 than where the type is defined, it creates a hurdle to figure out where the
-member is defined. The invariant that members of a type is defined
-where the type is defined helps in reasoning about the code structure.
+member is defined. The invariant that members of a type are only defined
+where the type is defined helps in reasoning about and learning the code.
 
 Third, the feature introduces unnecessary language and compiler complexities. As
 all members of a type form a virtual name space, the members scattered in
@@ -303,6 +307,15 @@ abstract type itself. The restriction ensures that it is only possible to add
 members to types without members. It upholds the invariant that members of a
 type may only be defined in a unique place.
 
+
+- Extension types are removed
+- The `extension` syntactic sugar and the keyword are removed
+- The syntactic sugar to define members for union definitions is removed
+
+The last two removals also fix an uneasy detail in the syntactic sugar: usage of
+the magic name `this`, which is similar to `this` inside a class, but have
+subtle differences: e.g., it does not support eliding `this` when calling a
+member method.
 
 ## Compatibility
 
