@@ -91,17 +91,17 @@ the member `toString` of the type `T` as an instance of the type class
 Given that dot-selection syntax is convenient and widely used, it is important
 that Jo supports the syntax for common types, e.g. class types and union types.
 
-## Dot-selection syntax for union types
+## Dot-selection syntax for ADTs
 
 While classes and interfaces naturally have members, how to support
-dot-selection syntax for union types poses a challenge.
+dot-selection syntax for algebraic data types (ADT) poses a challenge.
 
 ```jo
 union Option[T] = Some(v: T) | None
 ```
 
-In the following, we analyze different approaches and present the considerations
-why Jo does not follow them.
+In the following, we analyze different approaches that enable adding members
+to types.
 
 ### The interface approach
 
@@ -109,8 +109,8 @@ One possible design is to follow Scala enums to desugar the union type `Option`
 as an interface; `Some` and `None` as a class and an object respectively
 implementing the interface. We do not follow the approach for several reasons.
 
-First, we want to keep a simple mental model: _an algebraic data type (ADT) is
-just a union type_. So a union definition is just a simple sugar:
+First, we want to keep a simple mental model: _an ADT is just a union type_. So
+a union definition is just a simple sugar:
 
 ```jo
 type Option[T] = Some[T] | None
@@ -145,7 +145,7 @@ GADTs, nor do we want to fix bugs about them on sleepless nights.
 ### The Go approach
 
 Even though Go does not natively support ADTs, I call it the Go approach because
-the it is the idiomatic approach in Go.
+it is the idiomatic approach in Go.
 
 ```go
 type Shape struct{ W, H float64 }
@@ -161,35 +161,10 @@ Go allows defining the member functions in the same package as the type. There
 is no way to add members to foreign types. There is a unique place where the
 members of a type can be defined.
 
-Rust supports a similar feature called _inherent impls_:
-
-```rust
-enum Shape {
-    Circle(f64),
-    Rect(f64, f64),
-}
-
-impl Shape {
-    const UNIT: Shape = Shape::Circle(1.0);      // associated constant
-
-    fn square(s: f64) -> Shape {                 // associated function: Shape::square(2.0)
-        Shape::Rect(s, s)
-    }
-
-    fn area(&self) -> f64 {                      // method: shape.area()
-        match self {
-            Shape::Circle(r) => std::f64::consts::PI * r * r,
-            Shape::Rect(w, h) => w * h,
-        }
-    }
-}
-```
-
-Rust in addition supports a typeclass approach to add members to types.
-
 ### The typeclass approach
 
-Rust popularizes the so-called typeclass approach to add members to types.
+While the concept of typeclass originally comes from Haskell, Rust popularizes
+_the typeclass approach_ to add members to types.
 
 ```rust
 pub enum Shape {
@@ -221,19 +196,52 @@ println!("{}", s.area());                 // 12
 The type `Shape` gets the member `area` because there is an implementation of
 the trait `Area` for it.
 
-The orphan rule requires that the implementations is in the same crate that owns
-the type or owns the trait. It is an error if there are overlapping
-implementations. The restrictions make the mechanism more principled than in
-Swift, where it is possible to define extensions for any types anywhere.
+The compiler has a global view of what impls exist for what types, therefore it
+can pick up (or derive) the right one when it is needed to resolve a member
+selection.
 
-This is a powerful mechanism that enables adding members to foreigh types.
+The orphan rules in Rust requires that the implementation of a trait for a type
+is in the same crate that owns the type or owns the trait. It is an error if
+there are overlapping implementations. The restrictions make the mechanism more
+principled than in Swift, where it is possible to define extensions for any
+types anywhere.
+
+This is a powerful mechanism that goes far beyond adding members to ADTs. In
+fact, it is cumbersome to do the trait-impl ceremony if the use case is to just
+add an ad-hoc member to an ADT. That is why Rust also supports _inherent impls_,
+which is similar to the Go approach:
+
+```rust
+enum Shape {
+    Circle(f64),
+    Rect(f64, f64),
+}
+
+impl Shape {
+    const UNIT: Shape = Shape::Circle(1.0);      // associated constant
+
+    fn square(s: f64) -> Shape {                 // associated function: Shape::square(2.0)
+        Shape::Rect(s, s)
+    }
+
+    fn area(&self) -> f64 {                      // method: shape.area()
+        match self {
+            Shape::Circle(r) => std::f64::consts::PI * r * r,
+            Shape::Rect(w, h) => w * h,
+        }
+    }
+}
+```
+
 
 ### The extension type approach
 
 The initial design of Jo reflected on the problem and proposed _extension type_,
 where a type is bundled with a list of extension methods.
 
-    type Option[T] = (Some[T] | None) :+ [Option.isEmpty, Option.getOrElse]
+```jo
+type Option[T] = (Some[T] | None) :+ [Option.isEmpty, Option.getOrElse]
+```
 
 That sounds like a good design: it captures the essence of the problem, covers
 the not only the need to add dot-seleciton to ADTs, but also the need to
@@ -244,34 +252,62 @@ good idea to have the ability to add extra members to any types anywhere?
 
 As we will argue below, we believe the answer is negative. Consequently, it is
 questionable whether it's worth having a special type to support dot-selection
-syntax for ADTs when simpler mechanisms are possible.
+syntax for ADTs when a simpler mechanism similar to Go's approach is possible.
 
-## Why the Go approach
+## Arbitrary extensions are bad
+
+While dot-selection syntax brings several benefits, we think the ability to add
+extra members to any types anywhere is a bad language feature that causes more
+problems in code understanding than the benefits it brings.
+
+First, it obscures language semantics. Both in Rust and Swift, the meaning
+of a member selection depends on what libraries are present in a compilation
+run, which obscures language semantics. To ensure semantic consistency in the
+presence of separate compilation, Rust introduces _orphan rules_, which are
+extremely [controversial](https://github.com/Ixrec/rust-orphan-rules).
+
+Second, it makes code discovery difficult, which is essential in code
+understanding. When it is possible to add new members to a type in places other
+than where the type is defined, it creates a hurdle to figure out where the
+member is defined. The invariant that members of a type is defined
+where the type is defined helps in reasoning about the code structure.
+
+Third, the feature introduces unnecessary language and compiler complexities. As
+all members of a type form a virtual name space, the members scattered in
+multiple places give rise to problems about precedence, conflicts, visibility,
+etc.
+
+Given that the common use cases of dot-selection is already covered by
+restricting member definitions to type definitions as in the Go approach, we
+think there is no need to support more general mechanism to add members to
+types in modern language design.
+
+## The Proposal
 
 This JIP essentially follows the Go approach, where the members for a named type
 `T` must be defined in its companion section `T`.
 
-Jo further restricts that `T` must be either a direct union type or an abstract
-type itself. The restriction ensures that it is only possible to add members to
-types without members. It avoids potential same-name conflicts and allows only
-a unique place to define members for a type.
+```jo
+union Option[T] = None | Some(value: T)
 
+section Option
+  def [T](opt: Option[T]) map[U](f: T => U): Option[U] =
+    match opt
+    case None => None
+    case Some(value) => Some(f(value))
+end
+```
 
-## The syntactic sugar for dot-selection
+Jo further restricts that `T` must directly denote a union type or be an
+abstract type itself. The restriction ensures that it is only possible to add
+members to types without members. It upholds the invariant that members of a
+type may only be defined in a unique place.
 
-We think the ability to add extra members to any types anywhere is a bad design
-in AI age. We admit that dot-selection syntax has many merits, but we do think
-the feature of extension methods cause more problems in code understanding
-and maintenance than the benefits it brings.
-
-### Cons if unrestricted
-
-- member conflict
-- members defined elsewhere and magic scoping rules
--
 
 ## Compatibility
 
+This is a source and SAST incompatible change. Libraries would require
+republishing.
 
 ## Implementation
 
