@@ -1,0 +1,5 @@
+bag.select hello
+bag.call hello 2
+bag.update size 3
+bag.get key
+bag.set key 4

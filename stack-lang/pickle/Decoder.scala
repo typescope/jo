@@ -990,12 +990,6 @@ object Decoder:
           end match
         DuckType(baseType)(LazyValue.eager(adapters))
 
-      case Format.ExtensionType =>
-        val base = decodeType()
-        val extensions = repeated:
-          decodeSymbolRef()
-        ExtensionType(base)(LazyValue.eager(extensions))
-
       case Format.AnnotType =>
         val base = decodeType()
         val annotSym = decodeSymbolRef()

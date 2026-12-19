@@ -424,9 +424,6 @@ object Printing:
         if adapterTexts.isEmpty then Text(baseType)
         else baseType ~ " :- [" ~ adapterTexts.join(", ") ~ "]"
 
-      case ext @ ExtensionType(base) =>
-        "extend " ~ base ~ " with [" ~ ext.extensions.join(", ") ~ "]"
-
       case AnnotType(base, annot) =>
         def showConstant(c: Constant): String = c match
           case Constant.String(v) => "\"" + v + "\""

@@ -398,9 +398,6 @@ object RawPrinter:
           case DuckAdapter.Member(name) => "." ~ name
         "DuckType [" ~ printType(baseType, tparamScope) ~ ",[" ~ adapterTexts.join(",") ~ "]]"
 
-      case ext @ ExtensionType(base) =>
-        "ExtensionType [" ~ printType(base, tparamScope) ~ ",[" ~ ext.extensions.join(",") ~ "]]"
-
       case AnnotType(base, annot) =>
         "AnnotType [" ~ printType(base, tparamScope) ~ "," ~ annot.symbol.fullName ~ "]"
 

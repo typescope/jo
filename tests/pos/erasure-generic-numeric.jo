@@ -4,22 +4,24 @@
 // Also tests Option-like generic unions with Int/Bool type arguments
 
 union Opt[T] = Present(value: T) | Absent
-  def getOrElse(default: T): T =
-    match this
+
+section Opt
+  def [T](self: Opt[T]) getOrElse(default: T): T =
+    match self
       case Present v => v
       case _: Absent => default
     end
   end
 
-  def map[U](f: T => U): Opt[U] =
-    match this
+  def [T](self: Opt[T]) map[U](f: T => U): Opt[U] =
+    match self
       case Present v => Present[U](f v)
       case _: Absent => Absent
     end
   end
 
-  def flatMap[U](f: T => Opt[U]): Opt[U] =
-    match this
+  def [T](self: Opt[T]) flatMap[U](f: T => Opt[U]): Opt[U] =
+    match self
       case Present v => f v
       case _: Absent => Absent
     end

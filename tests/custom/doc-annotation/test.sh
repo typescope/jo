@@ -84,8 +84,8 @@ STDLIB_DOC_DIR="$DOC_DIR-stdlib"
 
 STDLIB_DATA="$STDLIB_DOC_DIR/data.js"
 
-if ! grep -q -- '"fullName": "jo.shadow", "kind": "annotation", "summary": "Mark an extension method' "$STDLIB_DATA"; then
-    echo "Missing summary for the stdlib annotation jo.shadow"
+if ! grep -q -- '"fullName": "jo.discardableResult", "kind": "annotation", "summary": "Mark a definition whose result may be discarded' "$STDLIB_DATA"; then
+    echo "Missing summary for the stdlib annotation jo.discardableResult"
     exit 1
 fi
 

@@ -485,7 +485,6 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
       else if item.token == Token.CLASS then classDef(mods)
       else if item.token == Token.OBJECT then objectDef(mods)
       else if item.token == Token.INTERFACE then interfaceDef(mods)
-      else if item.token == Token.EXTENSION then extensionDef(mods)
       else if item.token == Token.AUTO then
         error("Auto definitions are not allowed at top-level", item.span.toPos)
         autoDef()  // Consume and return for better error recovery
@@ -667,7 +666,8 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
       else if postParamList.size > 1 then
         error("An operator should have no more than 1 post parameter, found = " + postParamList.size, id.pos)
 
-      else if preParamList.size > 0 && postParamList.size == 0 then
+      // A prefix operator method such as `~-` on a receiver, as in `def (c: Complex) ~-`
+      else if preParamList.size > 0 && postParamList.size == 0 && !Naming.isPrefixOperatorMethod(id.name) then
         error("Postfix operator not supported", id.pos)
 
     val resType =
@@ -980,38 +980,6 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
 
     InterfaceDef(id, tparams, members)(interface.span | lastSpan).withMods(mods)
 
-  def extensionDef(mods: List[Modifier]): ExtensionDef =
-    val extToken = eat(Token.EXTENSION)
-    val id = name()
-    val tparams = typeParams()
-
-    // Parse base type: "for" type
-    eat(Token.FOR)
-    val baseTpt = typ()
-
-    // Parse methods (same as interface, but bodies are required)
-    val members: List[FunDef] = repeated:
-      val item = peekItem()
-      if item.indent.isDedent(extToken.indent) then
-        None
-      else if item.token == Token.AT || item.token == Token.DEF || item.token == Token.PRIVATE || item.token == Token.DEFER then
-        val doc = processComments(peekItem().precedingComments)
-        val annots = annotations()
-        val mods = modifiers()
-        Some(defDef(needBody = false, bodyAllowed = true).withAnnotations(annots).withMods(mods).withDocComment(doc))
-      else
-        error("Expect method definition in extension, found = " + item.token, item.span.toPos)
-        next()
-        None
-
-    eatEndOpt(extToken.indent)
-
-    val lastSpan =
-      if members.nonEmpty then members.last.span
-      else baseTpt.span
-
-    ExtensionDef(id, tparams, baseTpt, members)(extToken.span | lastSpan).withMods(mods)
-
   def objectDef(mods: List[Modifier]): ObjectDef =
     val obj = eat(Token.OBJECT)
     val id = name()
@@ -1154,26 +1122,7 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
 
     val branches = oneOrMore(branch, Token.Operator("|"))
 
-    // Parse optional methods (same pattern as extensionDef)
-    val funs: List[FunDef] = repeated:
-      val item = peekItem()
-      if item.indent.isDedent(union.indent) then
-        None
-      else if item.token == Token.AT || item.token == Token.DEF || item.token == Token.PRIVATE || item.token == Token.DEFER then
-        val doc = processComments(peekItem().precedingComments)
-        val annots = annotations()
-        val mods = modifiers()
-        Some(defDef(needBody = true, bodyAllowed = true).withAnnotations(annots).withMods(mods).withDocComment(doc))
-      else
-        None
-
-    eatEndOpt(union.indent)
-
-    val lastSpan =
-      if funs.nonEmpty then funs.last.span
-      else branches.last.span
-
-    UnionDef(id, tparams, branches, funs)(union.span | lastSpan).withMods(mods)
+    UnionDef(id, tparams, branches)(union.span | branches.last.span).withMods(mods)
 
   def typeParams(): List[TypeParam] =
     if peek() != Token.LBRACKET then Nil
@@ -1307,33 +1256,6 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
 
     eat(Token.RBRACKET)
     adapters.toList
-
-
-  /** Parse method reference list for extension types: [Ext.m1, Ext.m2!, ...]
-    *
-    * Each entry is a (qualid, isOverride) pair. The `!` suffix marks intentional
-    * shadowing of a base type member.
-    *
-    * Returns the list and the span of the closing bracket.
-    */
-  def methodRefList(): (List[(RefTree, Boolean)], Span) =
-    eat(Token.LBRACKET)
-    val methods = mutable.ArrayBuffer[(RefTree, Boolean)]()
-
-    def parseOne(): Unit =
-      val ref = qualid()
-      val isOverride = peek() == Token.Operator("!")
-      if isOverride then next()
-      methods += ((ref, isOverride))
-
-    if peek() != Token.RBRACKET then
-      parseOne()
-      while peek() == Token.COMMA do
-        eat(Token.COMMA)
-        parseOne()
-
-    val endSpan = eat(Token.RBRACKET).span
-    (methods.toList, endSpan)
 
 
   /** Parse candidate list for auto parameters: [candidate1, candidate2, ...]
@@ -1980,11 +1902,6 @@ class Parser(code: String)(using reporter: Reporter, source: Source):
               adapters.last.span
 
           DuckType(tp, adapters)(tp.span | endSpan)
-
-        case Token.Operator(":+") =>
-          next()
-          val (methods, endSpan) = methodRefList()
-          ExtensionType(tp, methods)(tp.span | endSpan)
 
         case _ =>
           val tps = mutable.ArrayBuffer[TypeTree](tp)

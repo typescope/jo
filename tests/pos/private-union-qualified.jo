@@ -3,8 +3,10 @@ section Outer
 
   section Inner
     private[Outer] union Token[T] = Value(value: T, tag: Tag) | Empty
-      def name: String =
-        match this
+
+    private[Outer] section Token
+      def [T](token: Token[T]) name: String =
+        match token
           case Value(_, tag) => tag.name
           case Empty => "empty"
     end

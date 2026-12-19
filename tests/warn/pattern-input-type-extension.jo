@@ -1,18 +1,20 @@
-// Sequence coverage must instantiate the generic extension's element type.
+// Sequence coverage must instantiate the element type of a generic extension member.
 // These matches are exhaustive and should produce no diagnostics.
 class Box[T](value: T)
 
 pattern Boxed[T](value: T): Box[T] = case Box(value)
 
-class VectorImpl[T](items: List[T])
+union Vector[T] = VectorImpl(items: List[T])
 
-extension VectorOps[T] for VectorImpl[T]
-  def size(): Int = this.items.size()
-  def get(i: Int): T = this.items.get(i)
-  def slice(from: Int, len: Int): Vector[T] = VectorImpl(this.items.slice(from, len))
+section Vector
+  def [T](v: Vector[T]) items: List[T] =
+    match v
+      case VectorImpl(items) => items
+
+  def [T](v: Vector[T]) size(): Int = v.items.size()
+  def [T](v: Vector[T]) get(i: Int): T = v.items.get(i)
+  def [T](v: Vector[T]) slice(from: Int, len: Int): Vector[T] = VectorImpl(v.items.slice(from, len))
 end
-
-type Vector[T] = VectorImpl[T] :+ [VectorOps.size, VectorOps.get, VectorOps.slice]
 
 def first(values: Vector[Box[Bool]]): Unit =
   match values

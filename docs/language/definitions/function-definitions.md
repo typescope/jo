@@ -110,6 +110,23 @@ def (c1: Complex) * (c2: Complex): Complex = ...
 An operator function may have at most one pre-parameter and at most one post-parameter. Postfix operators
 that only have pre-parameters are not supported.
 
+The exception is a prefix operator, whose name is `~` followed by the operator: `-c` calls the member
+`~-` of `c`. In a class, it is a method without parameters:
+
+```jo
+class Complex(real: Int, image: Int)
+  def ~- : Complex = new Complex(- this.real, - this.image)
+```
+
+A union type or an abstract type has no body, so its prefix operator is a function whose only parameter is
+the receiver, defined in its [companion section](section-definitions.md#companion-sections):
+
+```jo
+section Shape
+  def (shape: Shape) ~- : Shape = ...
+end
+```
+
 Precedence and associativity of operators often confuse programmers. Jo intentionally disallows specifying precedence and associativity:
 
 - All operators are left-associative.

@@ -76,10 +76,13 @@ object TreeOps:
   def smartSelect(word: Word, name: String, span: Span)(using Definitions): Word =
     assert(word.tpe.isValueType, "smartSelect requires value type, got: " + word.tpe)
     word.tpe.getTermMember(name) match
-      case Some(StaticRef(sym)) if sym.isExtensionMethod =>
-        createExtensionApply(sym, word, span)
-      case _ =>
+      case Some(_) =>
         Select(word, name)(span)
+
+      case None =>
+        word.tpe.getExtensionMember(name) match
+          case Some(sym) => createExtensionApply(sym, word, span)
+          case None => Select(word, name)(span)
 
   /** Extract a resolved annotation Apply node into a Symbol-level Annotation.
     *

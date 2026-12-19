@@ -497,12 +497,6 @@ object JsonEmitter:
       }
       s""", "cases": [${cases.mkString(", ")}]"""
 
-    def emitExtensionMethods(extType: ExtensionType): String =
-      val methods = extType.extensions.map(sym =>
-        s"""{ "name": ${jsonString(sym.name)}, "fullName": ${jsonString(sym.fullName)} }"""
-      ).mkString(", ")
-      s""", "extensionMethods": [$methods]"""
-
     // Determine kind and extra fields based on the underlying type
     val (kind, extras) =
       if sym.is(Flags.Defer) then
@@ -513,23 +507,11 @@ object JsonEmitter:
           case unionType: UnionType =>
             ("type", emitUnionCases(unionType))
 
-          case ext: ExtensionType =>
-            val base = ext.base match
-              case u: UnionType => emitUnionCases(u)
-              case _ => s""", "aliasOf": ${emitType(ext.base)}"""
-            ("type", base + emitExtensionMethods(ext))
-
           case info: TypeOperatorInfo =>
             val body = info.body
             body match
               case bodyUnion: UnionType =>
                 ("type", emitUnionCases(bodyUnion))
-
-              case ext: ExtensionType =>
-                val base = ext.base match
-                  case u: UnionType => emitUnionCases(u)
-                  case _ => s""", "aliasOf": ${emitType(ext.base)}"""
-                ("type", base + emitExtensionMethods(ext))
 
               case _ =>
                 ("type", s""", "aliasOf": ${emitType(body.asType)}""")
@@ -835,12 +817,6 @@ object JsonEmitter:
       case tvar: TypeVar =>
         if tvar.isInstantiated then emitType(tvar.instantiated)
         else s"""{ "kind": "ref", "name": "?" }"""
-
-      case extType: ExtensionType =>
-        val methodsJson = extType.extensions.map(sym =>
-          s"""{ "name": ${jsonString(sym.name)}, "fullName": ${jsonString(sym.fullName)} }"""
-        ).mkString(", ")
-        s"""{ "kind": "extension", "base": ${emitType(extType.base)}, "methods": [$methodsJson] }"""
 
       case duckType: DuckType =>
         val adaptersJson = duckType.adapters.map {

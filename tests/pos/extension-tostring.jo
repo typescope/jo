@@ -10,21 +10,26 @@ type Show[T] = T => String
 // Explicit Show candidates for types without toString
 def showString: Show[String] = (s: String) => s
 
-// Extension with auto parameter
-extension Option[T] for Some[T] | None
-  def toString(auto show: Show[T] with [[T].toString, showString]): String =
-    match this
+// Extension member with auto parameter
+type Option[T] = Some[T] | None
+
+section Option
+  def [T](opt: Option[T]) toString(auto show: Show[T] with [[T].toString, showString]): String =
+    match opt
       case s: Some[T] => "Some(" + show(s.value) + ")"
       case _: None => "None"
     end
   end
 end
 
-extension StringOrInt for Int | String
-  def toString: String =
-    match this
+type StringOrInt = Int | String
+
+section StringOrInt
+  def (v: StringOrInt) toString: String =
+    match v
       case s: String => s
       case x: Int => x.toString
+end
 
 def main receives IO.stdout =
   val intOpt: Option[Int] = Some(42)

@@ -1,0 +1,9 @@
+// An inline duck type sees the companion members of its base type.
+
+def boxInt(x: Int): Some[Int] = Some x
+
+def isEmptyOpt(opt: Option[Int] :- [boxInt]): Bool = opt.isEmpty
+
+def main(): Unit =
+  println: isEmptyOpt(3)
+  println: isEmptyOpt(None)

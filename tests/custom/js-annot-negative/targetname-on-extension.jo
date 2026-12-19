@@ -1,4 +1,0 @@
-@js.targetName("then")
-extension Foo[T] for T
-  def bar(): T = this
-end

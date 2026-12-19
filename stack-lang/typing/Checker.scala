@@ -166,6 +166,23 @@ object Checker:
 
       case _ => Visibility.Default
 
+  /** Check that each type parameter declared before the receiver of a
+    * receiver function occurs in the receiver's type.
+    *
+    * These type parameters are inferred from the receiver alone, when the
+    * function is called as `e.m(...)` or `e m ...`.
+    */
+  def checkReceiverTypeParams(funSym: Symbol, pos: SourcePosition)(using Definitions, Reporter): Unit =
+    val procType = funSym.tpe.asProcType
+    val receiverTypes = procType.preParamTypes
+    val missing = procType.preTparams.filterNot: tparam =>
+      receiverTypes.exists(tp => TypeOps.mentions(tp, tparam))
+
+    for tparam <- missing do
+      Reporter.error(
+        s"The type parameter ${tparam.name} of ${funSym.name} does not occur in the receiver type, so it cannot be inferred",
+        pos)
+
   def checkModifiers(defn: Ast.Def)(using rp: Reporter, so: Source): Flags =
     val mods = defn.modifiers
     if mods.isEmpty then return Flags.empty
@@ -245,12 +262,6 @@ object Checker:
           case _: Ast.Modifier.Private =>
           case mod =>
             Reporter.error("The modifier " + mod.show + " is not allowed for annotation definition", mod.pos)
-
-      case _: Ast.ExtensionDef =>
-        mods.foreach:
-          case _: Ast.Modifier.Private =>
-          case mod =>
-            Reporter.error("The modifier " + mod.show + " is not allowed for extension definition", mod.pos)
 
     end match
 

@@ -1,18 +1,15 @@
-// Test: extension types with auto member candidates
-// Polymorphic extension methods can use member candidates like [T].name
-// to access members generically on the base type.
+// Test: extension members with auto member candidates
+// Polymorphic methods can use member candidates like [T].name
+// to access extension members generically.
 
 type Getter[T] = T => String
 
-class Dog(name: String)
-class Cat(name: String)
+union Pet = Dog(name: String)
 
-extension Greetable[T] for T
-
-type Pet = Dog :+ [NameProvider.getName]
-
-section NameProvider
-  def (d: Dog) getName: String = d.name
+section Pet
+  def (d: Pet) getName: String =
+    match d
+      case Dog(name) => name
 end
 
 class Greeter[T](v: T)

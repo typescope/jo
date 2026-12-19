@@ -117,7 +117,7 @@ object Exhaustivity:
   private def atomsIrrefutable(pat: SeqPattern, inputType: Type)(using Definitions): Boolean =
     // Sequence elements are typed against the instantiated get method's result.
     lazy val itemType =
-      TypeOps.instantiateExtensionReceiver(inputType.termMember("get").asProcType, inputType).resultType
+      TypeOps.instantiateExtensionReceiver(inputType.selectableMember("get").asProcType, inputType).resultType
 
     pat.patterns.forall:
       case AtomPattern(pat) => isIrrefutable(pat, itemType)

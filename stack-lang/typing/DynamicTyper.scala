@@ -30,23 +30,23 @@ trait DynamicTyper:
 
   /** Whether a type supports the select-dynamic protocol. */
   def supportsDynamicSelect(tpe: Type)(using Definitions): Boolean =
-    tpe.hasTermMember("selectDynamic")
+    tpe.hasSelectableMember("selectDynamic")
 
   /** Whether a type supports the call-dynamic protocol. */
   def supportsDynamicCall(tpe: Type)(using Definitions): Boolean =
-    tpe.hasTermMember("callDynamic")
+    tpe.hasSelectableMember("callDynamic")
 
   /** Whether a type supports the update-dynamic protocol. */
   def supportsDynamicUpdate(tpe: Type)(using Definitions): Boolean =
-    tpe.hasTermMember("updateDynamic")
+    tpe.hasSelectableMember("updateDynamic")
 
   /** Whether a type supports the bracket-read dynamic protocol. */
   def supportsDynamicGet(tpe: Type)(using Definitions): Boolean =
-    tpe.hasTermMember("getDynamic")
+    tpe.hasSelectableMember("getDynamic")
 
   /** Whether a type supports the bracket-write dynamic protocol. */
   def supportsDynamicSet(tpe: Type)(using Definitions): Boolean =
-    tpe.hasTermMember("setDynamic")
+    tpe.hasSelectableMember("setDynamic")
 
   /** Rewrite `qual.name` → `qual.selectDynamic("name")`. */
   def tryDynamicSelect(qual: Word, name: String, span: Span)

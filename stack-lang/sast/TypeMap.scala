@@ -61,11 +61,6 @@ abstract class TypeMap(using Definitions):
         if baseType2 `eq` baseType then tp
         else DuckType(baseType2)(tp.adaptersLazy)
 
-      case tp @ ExtensionType(base) =>
-        val base2 = this(base)
-        if base2 `eq` base then tp
-        else ExtensionType(base2)(tp.extensionsLazy)
-
       case AnnotType(base, annot) =>
         val base2 = this(base)
         if base2 eq base then tp else AnnotType(base2, annot)

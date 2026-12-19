@@ -1,19 +1,21 @@
 union List[T] = Nil | Cons(head: T, tail: List[T])
-  def map[S](f: T => S): List[S] =
+
+section List
+  def [T](self: List[T]) map[S](f: T => S): List[S] =
     pattern Map(res: List[S]): List[T] =
       case Nil then res = Nil
       case Cons head Map(t) then res = Cons (f head) t
     end
 
-    match this case Map(res) => res
+    match self case Map(res) => res
 
-  def fold[S](zero: S, f: (S, T) => S): S =
+  def [T](self: List[T]) fold[S](zero: S, f: (S, T) => S): S =
     pattern Fold(acc: S): List[T] =
       case Nil then acc = zero
       case Cons head Fold(acc1) then acc = f acc1 head
     end
 
-    match this case Fold(res) => res
+    match self case Fold(res) => res
 end
 
 section A

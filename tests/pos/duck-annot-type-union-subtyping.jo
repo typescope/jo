@@ -1,0 +1,27 @@
+// Duck and annotation types are transparent in subtyping, also when the
+// expected type is a union or an alias of one.
+
+namespace jo.test
+
+annotation hint
+
+def boxInt(x: Int): Some[Int] = Some x
+
+def isNone[T](o: Option[T]): Bool = o is None
+
+def unionTarget(o: Some[Int] | None): Bool = o is None
+
+def duckGeneric(opt: Option[Int] :- [boxInt]): Bool = isNone(opt)
+
+def duckUnion(opt: Option[Int] :- [boxInt]): Bool = unionTarget(opt)
+
+def annotGeneric(opt: Option[Int] @hint): Bool = isNone(opt)
+
+def annotUnion(opt: Option[Int] @hint): Bool = unionTarget(opt)
+
+def main(): Unit =
+  println: duckGeneric(3)
+  println: duckGeneric(None)
+  println: duckUnion(None)
+  println: annotGeneric(Some 1)
+  println: annotUnion(None)

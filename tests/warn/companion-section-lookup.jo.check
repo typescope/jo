@@ -1,0 +1,11 @@
+---------- Error at tests/warn/companion-section-lookup.jo:47:11 ---------------
+|   val _ = a.twice
+|           ^
+|           The prefix does not contain the member twice
+
+---------- Error at tests/warn/companion-section-lookup.jo:53:11 ---------------
+|   val _ = box.doubled
+|           ^^^
+|           The prefix does not contain the member doubled
+
+2 error(s), 0 warning(s)

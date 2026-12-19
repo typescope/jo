@@ -44,9 +44,6 @@ abstract class TypeAccumulator[T](zero: T):
       case DuckType(baseType) =>
         this(baseType)
 
-      case ExtensionType(base) =>
-        this(base)
-
       case AnnotType(base, _) =>
         this(base)
 

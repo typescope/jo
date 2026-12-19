@@ -31,6 +31,7 @@ object AutoResolution:
     case TypeMismatch(found: Type, expected: Type)
     case TargetNotLambda(target: Type)
     case MemberNotFound(receiverType: Type, memberName: String)
+    case MemberInvisible(member: Symbol, site: Symbol)
     case PolymorphicFunction(sym: Symbol)
     case UninstantiatedTypeVars(sym: Symbol)
     case NestedResolutionFailed
@@ -206,10 +207,14 @@ object AutoResolution:
         targetType.asLambdaType
 
     // Look up the member on the type
-    receiverType.getTermMember(name) match
+    receiverType.getSelectableMember(name) match
       case None =>
         trial.next = SearchNode.Failure(FailureReason.MemberNotFound(receiverType, name))
         None  // Member doesn't exist
+
+      case Some(ref: RefType) if !ref.symbol.visibleIn(owner) =>
+        trial.next = SearchNode.Failure(FailureReason.MemberInvisible(ref.symbol, owner))
+        None
 
       case Some(memberType) =>
         // For member candidates, create an eta-expanded lambda
@@ -450,6 +455,9 @@ object AutoResolution:
 
       case FailureReason.MemberNotFound(receiverType, memberName) =>
         s"member $memberName not found on type ${receiverType.show}"
+
+      case FailureReason.MemberInvisible(member, site) =>
+        s"member ${member.name} is not visible in $site"
 
       case FailureReason.PolymorphicFunction(sym) =>
         s"polymorphic function ${sym.name} cannot be used as auto candidate"

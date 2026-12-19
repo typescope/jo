@@ -92,19 +92,19 @@ end
 
 //------------------------------------------------------------------------------
 //
-// Bytes operations (Bytes.Repr is a Uint8Array)
+// Bytes operations (Bytes is a Uint8Array)
 //
 //------------------------------------------------------------------------------
 
 private section RawBytes
-  def size(repr: Bytes.Repr): Int = js.dynamic(repr).length.asInt
+  def size(repr: Bytes): Int = js.dynamic(repr).length.asInt
 
-  def get(repr: Bytes.Repr, index: Int): Byte = js.dynamic(repr)[index].cast[Byte]
+  def get(repr: Bytes, index: Int): Byte = js.dynamic(repr)[index].cast[Byte]
 
-  def slice(repr: Bytes.Repr, offset: Int, length: Int): Bytes =
+  def slice(repr: Bytes, offset: Int, length: Int): Bytes =
     js.dynamic(repr).slice(offset, offset + length).cast[Bytes]
 
-  def toBase64(repr: Bytes.Repr): String =
+  def toBase64(repr: Bytes): String =
     js.global.Buffer.from(repr).callDynamic("toString", "base64").asString
 
   def fill(size: Int, values: Int => Byte): Bytes =

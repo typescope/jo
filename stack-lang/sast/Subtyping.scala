@@ -61,6 +61,14 @@ object Subtyping:
     else if tp2.is[TypeVar] then
       checkConformsTypeVar(tp2.as[TypeVar], tp1, isLessThan = false)
 
+    else if tp1.is[DuckType] then
+      // Duck and annotation types are transparent: unwrap them before
+      // comparing structure, e.g., before trying the branches of a union.
+      recur(tp1.as[DuckType].baseType, tp2)
+
+    else if tp1.is[AnnotType] then
+      recur(tp1.as[AnnotType].base, tp2)
+
     else if tp1.is[ProxyType] || tp2.is[ProxyType] then
       checkConformsProxyType(tp1, tp2)
 

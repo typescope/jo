@@ -8,7 +8,7 @@ endif
 
 " Keywords
 syntax keyword joKeyword
-  \ def defer val var type union class object interface extension
+  \ def defer val var type union class object interface
   \ section namespace import as pattern param
   \ if then else match case end
   \ while for do in

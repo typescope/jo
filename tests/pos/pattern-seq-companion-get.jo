@@ -1,0 +1,24 @@
+// Items read with a generic companion get have the receiver-instantiated type.
+union Vector[T] = VectorImpl(items: List[T])
+
+section Vector
+  def [T](v: Vector[T]) items: List[T] =
+    match v
+      case VectorImpl(items) => items
+
+  def [T](v: Vector[T]) size(): Int = v.items.size()
+  def [T](v: Vector[T]) get(i: Int): T = v.items.get(i)
+  def [T](v: Vector[T]) slice(from: Int, len: Int): Vector[T] = VectorImpl(v.items.slice(from, len))
+end
+
+class Box(value: Int)
+
+def describe(values: Vector[Box | String]): String =
+  match values
+    case [Box(n), s: String] => "box \{n} then \{s}"
+    case [.. while (_: String), Box(n)] => "ends with box \{n}"
+    case _ => "other"
+
+def main(): Unit =
+  println: describe(VectorImpl([Box(1), "a"]))
+  println: describe(VectorImpl(["a", "b", Box(2)]))
