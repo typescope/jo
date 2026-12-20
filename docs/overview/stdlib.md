@@ -18,7 +18,7 @@ Create: `"hello"`, `"hello \{name}"` (interpolation), `"""` for multi-line (cont
 - `.size`: Int — number of code points
 - `.get(i)`: Char — code point at index
 - `.+(other)`: String — concatenation
-- `.==(other)`, `.!=(other)`: Bool
+- `==`, `!=`: Bool
 - `.substring(from, len)`: String — from index, len code points
 - `.slice(from, len)`: String — alias of substring
 - `.indexOf(other)`: Int — first occurrence, or -1
@@ -54,7 +54,7 @@ with `List.builder[T]()` — see `ListBuilder`.
 - `.size`: Int
 - `.isEmpty`: Bool
 - `.get(i)`: T — element at index
-- `.==(other)`, `.!=(other)`: Bool — compare elements in order using `Eq[T]`,
+- `==`, `!=`: Bool — compare elements in order using `Eq[T]`,
   synthesized from the element `.==` method by default
 - `.+(v)`: List[T] — append
 - `.++(other)`: List[T] — concatenate
@@ -97,7 +97,7 @@ Initialize every element before reading it when using `Array.create`.
 
 ## Option[T]
 `Some(value)` or `None` (singleton object).
-- `.==(other)`, `.!=(other)`: Bool — two empty options are equal. Two populated
+- `==`, `!=`: Bool — two empty options are equal. Two populated
   options compare their values using `Eq[T]`, synthesized from `.==` by default
 - `.isEmpty`: Bool
 - `.getOrElse(default)`: T
@@ -105,7 +105,7 @@ Initialize every element before reading it when using `Array.create`.
 ## Result[T, E]
 `Ok(value)` or `Err(error)`.
 
-- `.==(other)`, `.!=(other)`: Bool — matching variants compare their payloads
+- `==`, `!=`: Bool — matching variants compare their payloads
   using `Eq[T]` or `Eq[E]`. Different variants are unequal
 - `.isOk`, `.isErr`: Bool
 - `.success`: T — aborts on an error
@@ -155,7 +155,7 @@ Create: `Map("key" ~ value, ...)`, `Map.empty[K, V]`.
 Create: `Set(1, 2, 3)`, `Set.empty[T]`.
 - `.size`: Int
 - `.isEmpty`: Bool
-- `.==(other)`, `.!=(other)`: Bool — compare size and membership. Orderings
+- `==`, `!=`: Bool — compare size and membership. Orderings
   must agree on which elements compare equal, though iteration order may differ.
   Results are undefined for incompatible element equivalence rules
 - `.contains(x)`: Bool

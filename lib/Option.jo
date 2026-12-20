@@ -33,9 +33,6 @@ section Option
       case None => false
       case Some(otherValue) => eq.equal(value, otherValue)
 
-  //[ True if the options differ in presence or in their contained values. //]
-  def [T](opt: Option[T]) !=(other: Option[T])(auto eq: Eq[T] with [[T].==]): Bool = !(opt == other)
-
   //[ Return the wrapped value. Aborts if the option is `None`.
     !
     ! Use it only where absence is impossible; prefer `getOrElse` or a `match`

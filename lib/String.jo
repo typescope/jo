@@ -63,9 +63,6 @@ class String
   @intrinsic
   def iterator: Iterator[Char] = ...
 
-  //[ Inequality.    //]
-  def !=(other: String): Bool = !(this == other)
-
   //[ The number of characters (alias for `size`). //]
   def length: Int = this.size
 

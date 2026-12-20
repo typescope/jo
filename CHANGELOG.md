@@ -15,6 +15,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   companion section instead, as shown below.
 - The reserved words `extension` and `begin`, which no syntax uses any more.
   Both can now be used as identifiers, for example `path.extension`.
+- The `!=` methods of `String`, `List`, `Option`, `Result` and `Set`.
+  `a != b` still works on these types: it expands to `!(a == b)`, as it does
+  for any type with a suitable `==` method. Only an explicit method call such
+  as `a.!=(b)` must be rewritten. In a scope that defines its own `!=`
+  function, `a != b` on these types now refers to that function. The
+  data-query templates did so for columns and now use `<>` instead. Make the
+  same change in projects created from them.
 
 ### Changed
 
