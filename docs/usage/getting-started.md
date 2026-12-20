@@ -22,10 +22,10 @@ hello/
     main.jo
 ```
 
-`jo.toml` (for Jo 0.14.16):
+`jo.toml` (for Jo 0.15.0):
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.app]
 kind = "app"
@@ -55,7 +55,7 @@ Hello, world!
 Add [ansi](https://github.com/liufengyun/ansi), a pure Jo library for terminal colors and styles, to the app module:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.app]
 kind = "app"
@@ -93,7 +93,7 @@ If `jo.lock` is missing, `jo run` fetches packages automatically and creates it.
 Use [jtest](https://github.com/typescope/jtest) to test the app. Tests are ordinary app modules, so add a `test` module that depends on the `app` module and the published `jtest-python` package:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 default = "app"
 
 [module.app]

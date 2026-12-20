@@ -8,7 +8,7 @@ schemas, templates, fixtures, and other files.
 Add `resources` to the module that owns the files:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 default = "app"
 
 [module.web]

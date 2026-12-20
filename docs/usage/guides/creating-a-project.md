@@ -11,7 +11,7 @@ jo run
 `jo.toml`:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.app]
 kind = "app"
@@ -30,7 +30,7 @@ jo build
 `jo.toml`:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.lib]
 kind = "lib"

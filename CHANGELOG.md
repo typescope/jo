@@ -2,7 +2,7 @@
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased]
+## [0.15.0] - 2026-12-21
 
 ### Removed
 
@@ -53,9 +53,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   The same lookup applies to auto member candidates (`[T].m`), member
   adapters such as `.toString`, `rescue` with `.success`, and sequence
   patterns.
-- Libraries must be recompiled. The SAST format is now 3.0, which drops the
-  extension type tag. It is incompatible in both directions with 2.0, and the
-  compiler rejects a 2.0 library with a version error.
 - A type parameter declared before the receiver of a function, as in
   `def [T](x: Box[T]) m`, must occur in the receiver type.
 - A receiver function may be a prefix operator method, as in
@@ -82,7 +79,44 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Auto parameters whose lambda type has `receives` now accept member
   candidates such as `[T].toString`. The generated lambda receives the context
   from each call site.
+- Private members are no longer callable from outside their scope through
+  syntax that calls them implicitly. A sequence pattern could call a private
+  `size`, `get` or `slice`, `rescue` could call a private `success`, and an
+  auto member candidate such as `[T].name` could select a private `name`. Each
+  now requires the member to be visible at the point of use.
 
+### Security
+
+- No security-relevant changes.
+
+### Compatibility
+
+- Libraries must be recompiled. The SAST format is now 3.0, which drops the
+  extension type tag. It is incompatible in both directions with 2.0, and the
+  compiler rejects a 2.0 library with a version error. Packages published for
+  Jo 0.14 or earlier need a new release built with Jo 0.15. Dependency
+  resolution still selects them, because `jo = "0.14"` also accepts Jo 0.15.
+- Code that uses extension types, `extension` definitions, `@shadow` or
+  methods in `union` definitions no longer compiles. See [JIP-0014] for the
+  replacements.
+- Code that passes a lambda without `receives` where one with `receives` is
+  expected no longer compiles. See [JIP-0013].
+- Code that relied on implicit calls to private members no longer compiles.
+- Explicit calls such as `a.!=(b)` on `String`, `List`, `Option`, `Result` or
+  `Set` no longer compile. Write `a != b` instead.
+- For a type with an `==` method, `a != b` no longer uses a `!=` function in
+  scope. Define a `!=` method on the type to keep a different inequality. See
+  [JIP-0015].
+- Code that uses a pattern variable bound inside an operand of an infix
+  operator other than `&&` and `||` no longer compiles. Such code failed at run
+  time before.
+- Projects with `platform = "ruby"` no longer build. Use Jo 0.14 to keep
+  building them.
+- The build specification is otherwise unchanged, and so is the `.joy` package
+  format.
+
+[JIP-0013]: https://jo-lang.org/jips/0013-lambda-subtyping
+[JIP-0014]: https://jo-lang.org/jips/0014-remove-extension-types
 [JIP-0015]: https://jo-lang.org/jips/0015-member-not-equals
 
 ## [0.14.16] - 2026-12-08
