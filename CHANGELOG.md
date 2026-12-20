@@ -18,13 +18,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The `!=` methods of `String`, `List`, `Option`, `Result` and `Set`.
   `a != b` still works on these types: it expands to `!(a == b)`, as it does
   for any type with a suitable `==` method. Only an explicit method call such
-  as `a.!=(b)` must be rewritten. In a scope that defines its own `!=`
-  function, `a != b` on these types now refers to that function. The
-  data-query templates did so for columns and now use `<>` instead. Make the
-  same change in projects created from them.
+  as `a.!=(b)` must be rewritten.
+- The global intrinsic `!=` in namespace `jo`. Its job moves into the type
+  checker, see Changed.
 
 ### Changed
 
+- When the operand type has no `!=` method, `a != b` is typed as `!(a == b)`
+  using the type's `==` method before any `!=` in scope is considered. A
+  library that defines `!=` for its own types, such as the query DSL of the
+  data-query templates, no longer hides `!=` on other types. The `==` method
+  may now be polymorphic, and the right operand is typed against its parameter
+  type. ([JIP-0015])
 - Union types and abstract types, which have no members of their own, get
   *extension members* from their *companion section*: the section with the
   same name as the type, in the same scope. For `e.m`, when the type of `e` has
@@ -72,6 +77,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Auto parameters whose lambda type has `receives` now accept member
   candidates such as `[T].toString`. The generated lambda receives the context
   from each call site.
+
+[JIP-0015]: https://jo-lang.org/jips/0015-member-not-equals
 
 ## [0.14.16] - 2026-12-08
 
