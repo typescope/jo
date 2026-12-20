@@ -4,8 +4,8 @@ Status: design, not implemented. Revised after a review against the code.
 
 This document designs how Jo programs compiled with the LLVM backend call C
 functions, such as those of glibc, and link with C libraries. It follows the
-FFI model of the Python and Ruby platforms: the escape hatch lives in a thin
-adapter module, and the code above it is ordinary Jo.
+FFI model of the Python platform: the escape hatch lives in a thin adapter
+module, and the code above it is ordinary Jo.
 
 ## Goals
 
@@ -55,8 +55,8 @@ runtime.
 - clang is called with `-lm` hard-coded after the `.ll` file. There is no way
   to pass `-l`, `-L` or object files. The existing `--link-lib` names a Jo
   link library, not a C library.
-- The `jo` tool knows the platforms `pure`, `python` and `ruby` only. It
-  cannot build LLVM apps.
+- The `jo` tool knows the platforms `pure` and `python` only. It cannot build
+  LLVM apps.
 - The stack overflow handler shows that a top-level Jo function can be a C
   function pointer. Jo functions use the C calling convention, and a function
   without context parameters has no hidden parameter. Its address comes from
@@ -86,16 +86,22 @@ reading the adapter module.
 ## Pointers
 
 `c.Ptr` is a 64-bit number, not a GC pointer. It follows the recipe of
-`jo.Bytes`: an extension type over an abstract representation, whose
-operations are its members.
+`jo.Bytes`: an abstract type whose operations are the extension members in
+its companion section.
 
 ```jo
-type Ptr = Ptr.Repr :+ [Ptr.==, Ptr.isNull, Ptr.+, Ptr.toLong, Ptr.readInt, ...]
+type Ptr
+
+section Ptr
+  def (p: Ptr) isNull: Bool
+  def (p: Ptr) toLong: Long
+  // and the other operations, see Data Across the Boundary
+end
 ```
 
-Jo has no opaque aliases, and a plain `type Ptr` would lower to a GC pointer.
-So the backend recognizes the symbol `jo.c.Ptr.Repr` as a primitive, the way
-it recognizes `Addr`:
+Jo has no opaque aliases, and an abstract type lowers to a GC pointer by
+default, as `Bytes` does. So the backend recognizes the symbol `jo.c.Ptr` as a
+primitive, the way it recognizes `Addr`:
 
 - it is in the compiler's set of untagged types, and `llvmType` maps it to
   `i64`
@@ -124,16 +130,15 @@ Jo's `Float` is 64 bits, C's `double`. C's `float` gets its own type,
 `c.CFloat`, built the same way as `c.Ptr`:
 
 ```jo
-type CFloat = CFloat.Repr :+ [CFloat.toFloat]
+type CFloat                                    // the 32 bits of a C float
 
 section CFloat
-  type Repr                                    // the 32 bits of a C float
   def fromFloat(x: Float): CFloat              // rounds to the nearest float
-  def (x: Repr) toFloat: Float                 // exact
+  def (x: CFloat) toFloat: Float               // exact
 end
 ```
 
-The backend recognizes `jo.c.CFloat.Repr` as a primitive:
+The backend recognizes `jo.c.CFloat` as a primitive:
 
 - it is untagged, and `llvmType` maps it to `i32`, holding the bits of the
   `float`. Locals, fields and arrays treat it like an `Int`, so the GC needs
@@ -260,24 +265,25 @@ Code that needs the unsigned value converts it explicitly.
 
 The namespace `jo.c` provides what an adapter needs.
 
-Pointers, with the members of `Ptr` listed in its extension type (see
+Pointers. The operations are extension members of `Ptr` (see
 [Pointers](#pointers)), so `p.isNull` and `p.readInt(0)` are member calls and
 `p != q` works:
 
 ```jo
+type Ptr                                       // a 64-bit number
+
 section Ptr
-  type Repr                                    // a 64-bit number
-  def (p: Repr) == (q: Ptr): Bool
-  def (p: Repr) isNull: Bool
-  def (p: Repr) + (offset: Long): Ptr
-  def (p: Repr) toLong: Long
+  def (p: Ptr) == (q: Ptr): Bool
+  def (p: Ptr) isNull: Bool
+  def (p: Ptr) + (offset: Long): Ptr
+  def (p: Ptr) toLong: Long
   // reads and writes at a byte offset
-  def (p: Repr) readByte(offset: Long): Byte
-  def (p: Repr) readInt(offset: Long): Int
-  def (p: Repr) readLong(offset: Long): Long
-  def (p: Repr) readFloat(offset: Long): Float
-  def (p: Repr) readCFloat(offset: Long): CFloat
-  def (p: Repr) readPtr(offset: Long): Ptr
+  def (p: Ptr) readByte(offset: Long): Byte
+  def (p: Ptr) readInt(offset: Long): Int
+  def (p: Ptr) readLong(offset: Long): Long
+  def (p: Ptr) readFloat(offset: Long): Float
+  def (p: Ptr) readCFloat(offset: Long): CFloat
+  def (p: Ptr) readPtr(offset: Long): Ptr
   // and the matching write* operations
 end
 
@@ -424,8 +430,9 @@ Building native apps with `jo build` needs more than a new platform value.
   `--llvm` as the compile flag, `c` as the runtime-API name, no output
   extension and no interpreter: the output runs directly.
 - `enable-ffi = true` on a native module adds `--use-runtime-api c`.
-- `BuildSpec.scala` lists `python` and `ruby` by name in its checks of app
-  platforms and of `enable-ffi`. Both checks accept `native`.
+- The checks of app platforms and of `enable-ffi` in `BuildSpec.scala` reject
+  only `pure`, so they accept `native`. Their error messages name `python` as
+  the only choice and must name `native` too.
 - `checkFFIDeps` forbids a module without FFI to depend check-visibly on a
   module with FFI. So ordinary Jo code reaches an adapter the same way it does
   on Python: through an API module of `defer def`s, implemented by the
