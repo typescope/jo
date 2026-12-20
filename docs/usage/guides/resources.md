@@ -193,19 +193,6 @@ def main: Unit receives IO.stdout =
     case Err(err) => println(err)
 ```
 
-Ruby:
-
-```jo
-import MyWeb
-import jo.rb.resource.*
-
-def main: Unit receives IO.stdout =
-  with MyWeb.resources = new rb.resource.ResourceBundle("my-web") in
-    match MyWeb.loadTemplate()
-    case Ok(text) => println(text)
-    case Err(err) => println(err)
-```
-
 
 Enable the matching FFI API on the module that creates the bundle:
 

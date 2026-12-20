@@ -28,11 +28,6 @@ echo "  - Compiling with JavaScript backend"
 "$PROJECT_ROOT/bin/jo" compile --js "$SRC" -o /tmp/test_hello.js
 check_lines "js" /tmp/test_hello.js 180
 
-echo "  - Compiling with Ruby backend"
-"$PROJECT_ROOT/bin/jo" compile --ruby "$SRC" -o /tmp/test_hello.rb
-# Includes the location-aware abort wrapper and SourceLocation class.
-check_lines "ruby" /tmp/test_hello.rb 225
-
 echo "  - Compiling with Python backend"
 "$PROJECT_ROOT/bin/jo" compile --python "$SRC" -o /tmp/test_hello.py
 check_lines "python" /tmp/test_hello.py 150

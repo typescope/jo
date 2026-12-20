@@ -196,8 +196,8 @@ requirement paths. Two source modules that need incompatible versions of the sam
 be part of one build. Putting them in separate directories does not help. A `path` edge still
 pulls both into one resolution. They have to depend on the published package instead.
 
-Runtime compatibility is checked per selected module closure. One project may hold pure, Python,
-and Ruby modules at once, as long as each module's own closure agrees.
+Runtime compatibility is checked per selected module closure. One project may hold pure and
+Python modules at once, as long as each module's own closure agrees.
 
 ## Failure Cases
 

@@ -6,8 +6,8 @@
   `.toLong` truncates toward zero, saturates at the signed 64-bit limits, and
   returns zero for NaN. `.round`, `.floor`, and `.ceil` return integral `Float`
   values. `.round` breaks halfway ties away from zero. These methods preserve
-  NaN, infinities, and signed zeros. Float is supported by the Python and Ruby
-  backends and by the experimental JavaScript backend.
+  NaN, infinities, and signed zeros. Float is supported by the Python
+  backend and by the experimental JavaScript backend.
 - **Bool**: `true`, `false`. `&&`, `||`, `!`, `.toString`.
 - **Char**: `.toInt`, `.toString`.
 - **IO**: `println(msg)`, `print(msg)` — available via `receives stdout`.

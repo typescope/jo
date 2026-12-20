@@ -26,7 +26,6 @@ Backend selectors are handled before the shared compiler options are parsed.
 | Option | Description |
 |--------|-------------|
 | no backend selector | Type-check only. No executable or script is generated. |
-| `--ruby` | Compile a Ruby application. |
 | `--python` | Compile a Python application. |
 | `--js` | Compile a JavaScript application. Experimental. |
 | `--doc` | Generate HTML documentation from source files. Experimental. |
@@ -44,7 +43,7 @@ documentation generation, and API queries.
 | `--no-stdlib` | flag | Do not load the standard library automatically. |
 | `--lib <dir>` | repeatable value | Add a precompiled check-library directory. Each path must exist. |
 | `--sast <dir>` | single value | Write `.sast` files to the given directory. |
-| `--use-runtime-api <runtime>` | single value | Make a runtime API available as a check library. Accepted values are `python`, `ruby`, and `js`. |
+| `--use-runtime-api <runtime>` | single value | Make a runtime API available as a check library. Accepted values are `python` and `js`. |
 
 When `--use-runtime-api` matches the selected app backend, the app compiler uses that
 runtime API as a check library and suppresses the backend's default runtime link library.
@@ -64,7 +63,7 @@ These options enable stricter compile-time checks.
 ## App Compilation Options
 
 These options are accepted when compiling an application with an app backend such as
-`--python`, `--ruby`, or `--js`.
+`--python` or `--js`.
 
 | Option | Form | Description |
 |--------|------|-------------|

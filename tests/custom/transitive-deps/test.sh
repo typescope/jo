@@ -12,7 +12,7 @@ BUILD_PROCESSOR="$DIR/build-processor"
 
 
 # Clean up previous build artifacts
-rm -rf "$BUILD_CORE" "$BUILD_VALIDATION" "$BUILD_PROCESSOR" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$BUILD_CORE" "$BUILD_VALIDATION" "$BUILD_PROCESSOR" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 
 # Build core library (no dependencies)
 echo "  - Building core library"
@@ -61,15 +61,6 @@ diff "$DIR/actual.out" "$DIR/expect.check" || {
     exit 1
 }
 
-# Test with Ruby
-echo "  - Building with Ruby"
-bin/jo compile --ruby "$DIR/app.jo" --lib "$BUILD_CORE" --lib "$BUILD_VALIDATION" --lib "$BUILD_PROCESSOR" -o "$DIR/app.rb"
-ruby "$DIR/app.rb" > "$DIR/actual.out" 2>&1
-diff "$DIR/actual.out" "$DIR/expect.check" || {
-    echo "[error] Ruby test failed for $TEST_NAME"
-    exit 1
-}
-
 # Test with Python
 echo "  - Building with Python"
 bin/jo compile --python "$DIR/app.jo" --lib "$BUILD_CORE" --lib "$BUILD_VALIDATION" --lib "$BUILD_PROCESSOR" -o "$DIR/app.py"
@@ -80,6 +71,6 @@ diff "$DIR/actual.out" "$DIR/expect.check" || {
 }
 
 # Clean up
-rm -rf "$DIR"/build-* "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$DIR"/build-* "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 
 echo "  ✓ All tests passed for $TEST_NAME"

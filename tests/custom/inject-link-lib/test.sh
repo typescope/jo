@@ -12,7 +12,7 @@ JO="${JO_BIN:-$PROJECT_ROOT/bin/jo}"
 echo "Testing $TEST_NAME"
 
 BUILD="$DIR/build"
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 
 fail() { echo "[error] $1 failed for $TEST_NAME"; [ -f "$DIR/actual.out" ] && cat "$DIR/actual.out"; exit 1; }
 
@@ -38,10 +38,5 @@ echo "  - Building with JavaScript"
 node "$DIR/app.js" > "$DIR/actual.out" 2>&1
 diff "$DIR/actual.out" "$DIR/expect.check" || fail "JS"
 
-echo "  - Building with Ruby"
-"$JO" compile --ruby "$DIR/app.jo" $INJECT -o "$DIR/app.rb" || fail "Ruby compile"
-ruby "$DIR/app.rb" > "$DIR/actual.out" 2>&1
-diff "$DIR/actual.out" "$DIR/expect.check" || fail "Ruby"
-
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js "$DIR"/app.rb
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/app.py "$DIR"/app.js
 echo "  ✓ All tests passed for $TEST_NAME"

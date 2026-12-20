@@ -18,7 +18,7 @@ purposes: the build spec is instructions for *producing* an artifact.
 | `jo`           | string          | Required Jo compatibility line from top-level `jo`. |
 | `version`      | string          | Package version from `[module.<id>.package].version`. |
 | `namespace`    | string          | Namespace declared by the packaged sources. |
-| `runtime`      | string          | Required runtime: `"pure"`, `"python"`, or `"ruby"`. Derived from the module's `platform`. |
+| `runtime`      | string          | Required runtime: `"pure"` or `"python"`. Derived from the module's `platform`. |
 | `description`  | string          | Optional package description. |
 | `authors`      | array of string | Optional authors. |
 | `license`      | string          | Optional license. |
@@ -28,8 +28,8 @@ purposes: the build spec is instructions for *producing* an artifact.
 
 ## The `runtime` Field
 
-`runtime` is always present in generated `meta.toml`. It is one of `"pure"`,
-`"python"`, or `"ruby"`.
+`runtime` is always present in generated `meta.toml`. It is either `"pure"` or
+`"python"`.
 
 It is derived from the packaged module's `platform`, and is never declared in the
 package table. A lib module that omits `platform` is `"pure"`. An app module

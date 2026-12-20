@@ -74,8 +74,8 @@ and may contain only ASCII letters, digits, and hyphens.
 | `kind`            | string           | yes      | `"lib"` or `"app"`. |
 | `src`             | array of paths   | yes      | Source directories or `.jo` files for this module. Directories are searched recursively. |
 | `resources`       | array of mappings | no       | Resource source/destination mappings for this module. The short form `source` means `source:source`. Default: `[]`. |
-| `platform`        | string           | app only | Platform this module is bound to. Apps: `"python"` or `"ruby"`, required. Libs: `"pure"`, `"python"`, or `"ruby"`, default `"pure"`. |
-| `enable-ffi`      | boolean          | no       | May this module's own code call the platform's FFI API (`py.*`, `rb.*`). Default: `false`. |
+| `platform`        | string           | app only | Platform this module is bound to. Apps: `"python"`, required. Libs: `"pure"` or `"python"`, default `"pure"`. |
+| `enable-ffi`      | boolean          | no       | May this module's own code call the platform's FFI API (`py.*`). Default: `false`. |
 | `depth`           | integer          | no       | Maximum registry package dependency depth for this module. Default: `0` for `lib`, `1` for `app`. |
 | `compile-options` | array of strings | no       | Extra flags passed verbatim to normal compilation for this module. Not used by `jo doc`. |
 | `doc-options`     | array of strings | no       | Extra flags passed verbatim to `jo compile --doc` for this module. |
@@ -87,7 +87,7 @@ and may contain only ASCII letters, digits, and hyphens.
 
 `platform` answers one question for both kinds of module: which platform is this module bound to. For an app that means the backend it emits. For a lib, which has no backend, it means the platform its compiled output requires.
 
-Every app module states its own `platform`. There is no default and no inheritance from another module, so a test module in a Ruby project declares `platform = "ruby"` like any other app module.
+Every app module states its own `platform`. There is no default and no inheritance from another module, so a test module in a Python project declares `platform = "python"` like any other app module.
 
 Lib modules default to `platform = "pure"`, which means the code is runtime-independent and can be reused from apps on any platform. A lib is non-pure either because it calls an FFI API itself, or because it depends on a module that does.
 
@@ -95,7 +95,7 @@ A module's `platform` is recorded in generated package metadata. See [Library Me
 
 ### `enable-ffi`
 
-`enable-ffi` answers a separate question: may *this module's own source* call `py.*` or `rb.*`. It is `false` by default, so naming a platform does not by itself hand a module the FFI API:
+`enable-ffi` answers a separate question: may *this module's own source* call `py.*`. It is `false` by default, so naming a platform does not by itself hand a module the FFI API:
 
 ```toml
 [module.app]

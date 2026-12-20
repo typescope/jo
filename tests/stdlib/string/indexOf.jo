@@ -52,7 +52,7 @@ def testIndexOfFrom =
   // empty needle with from
   println "hello".indexOf("", 3)               // 3
 
-  // Ruby returns -1 for the following
+  // The former Ruby backend returned -1 for the following
   // println "hello".indexOf("", 6)               // 5 (clamped to size)
 
   // BMP Unicode with from

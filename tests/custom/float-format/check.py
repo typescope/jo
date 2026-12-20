@@ -60,7 +60,7 @@ def check_backend(backend, directory):
         compiled = run([jo, "compile", f"--{backend}", "--check-tree", source,
                         "-o", output])
         assert compiled.returncode == 0, compiled.stdout + compiled.stderr
-        command = [{"js": "node", "python": "python3", "ruby": "ruby"}[backend], output]
+        command = [{"js": "node", "python": "python3"}[backend], output]
 
     # Each interpreter invocation has a fixed time budget, so compare in
     # batches rather than making the corpus size depend on machine speed.
@@ -100,7 +100,7 @@ def check_backend(backend, directory):
 with tempfile.TemporaryDirectory() as directory:
     with ThreadPoolExecutor(max_workers=4) as pool:
         futures = [pool.submit(check_backend, backend, directory)
-                   for backend in ["eval", "js", "python", "ruby"]]
+                   for backend in ["eval", "js", "python"]]
         failures = []
         for future in as_completed(futures):
             try:

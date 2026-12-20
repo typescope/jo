@@ -54,7 +54,7 @@ object Checker:
   /** True for types that may be silently dropped without a warning.
     *
     * Covers Unit, Bottom, void, and types implementing the dynamic-interop
-    * protocol (e.g. rb.Dynamic): their values have no meaningful Jo
+    * protocol (e.g. py.Dynamic): their values have no meaningful Jo
     * semantics and are routinely discarded after FFI calls.
     */
   def canSilentDrop(tp: Type)(using Definitions): Boolean =

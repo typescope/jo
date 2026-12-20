@@ -1,11 +1,11 @@
 # Jo Standard Library
 
-Jo ships **four libraries**, and this bundle documents all of them. They are not
-peers: one is confined, and three are not. Except `jo.py`, `jo.rb` and
+Jo ships **three libraries**, and this bundle documents all of them. They are not
+peers: one is confined, and two are not. Except `jo.py` and
 `jo.js`, everything under `jo` is the standard library.
 
 <svg viewBox="0 0 760 360" role="img" width="100%"
-     aria-label="A wall separates two worlds. On the green confined side sits the jo standard library, which has no FFI, no ambient authority and cannot originate an effect; confinement is transitive, so confined code may depend only on confined code. On the orange trusted side, the jo.py, jo.rb and jo.js runtime libraries reach the host platform: filesystem, network, processes and any module. The only opening in the wall is a gate through which capabilities pass into confined code at link time. A direct route from confined code to the host is blocked."
+     aria-label="A wall separates two worlds. On the green confined side sits the jo standard library, which has no FFI, no ambient authority and cannot originate an effect; confinement is transitive, so confined code may depend only on confined code. On the orange trusted side, the jo.py and jo.js runtime libraries reach the host platform: filesystem, network, processes and any module. The only opening in the wall is a gate through which capabilities pass into confined code at link time. A direct route from confined code to the host is blocked."
      style="max-width:760px;color:currentColor">
   <defs>
     <marker id="cap-arrow" viewBox="0 0 10 10" refX="9" refY="5"
@@ -52,11 +52,8 @@ peers: one is confined, and three are not. Except `jo.py`, `jo.rb` and
   <text x="456" y="109" font-size="13" fill="currentColor"><tspan font-weight="700">jo.py</tspan> — Python interop</text>
   <rect x="440" y="128" width="292" height="36" rx="7"
         fill="#ea580c" fill-opacity="0.16" stroke="#ea580c" stroke-opacity="0.6"/>
-  <text x="456" y="151" font-size="13" fill="currentColor"><tspan font-weight="700">jo.rb</tspan> — Ruby interop</text>
-  <rect x="440" y="170" width="292" height="36" rx="7"
-        fill="#ea580c" fill-opacity="0.16" stroke="#ea580c" stroke-opacity="0.6"/>
-  <text x="456" y="193" font-size="13" fill="currentColor"><tspan font-weight="700">jo.js</tspan> — JavaScript interop</text>
-  <line x1="586" y1="206" x2="586" y2="230" stroke="currentColor" stroke-opacity="0.55"
+  <text x="456" y="151" font-size="13" fill="currentColor"><tspan font-weight="700">jo.js</tspan> — JavaScript interop</text>
+  <line x1="586" y1="164" x2="586" y2="230" stroke="currentColor" stroke-opacity="0.55"
         stroke-width="1.4" marker-end="url(#dep-arrow)"/>
   <rect x="440" y="234" width="292" height="60" rx="8"
         fill="#ea580c" fill-opacity="0.07" stroke="#ea580c" stroke-opacity="0.45" stroke-dasharray="4 3"/>
@@ -66,7 +63,7 @@ peers: one is confined, and three are not. Except `jo.py`, `jo.rb` and
         fill="currentColor" fill-opacity="0.7">a runtime library is reachable only under --use-runtime-api</text>
 </svg>
 
-## The four libraries
+## The three libraries
 
 The standard library spans five namespaces. Each runtime API is a single namespace.
 
@@ -74,7 +71,6 @@ The standard library spans five namespaces. Each runtime API is a single namespa
 | --- | --- | --- |
 | Standard library | [`jo`](#/jo) · [`jo.mutable`](#/jo.mutable) · [`jo.regex`](#/jo.regex) · [`jo.resource`](#/jo.resource) · [`jo.compile`](#/jo.compile) | Stabilizing |
 | Python interop | [`jo.py`](#/jo.py) | Stabilizing |
-| Ruby interop | [`jo.rb`](#/jo.rb) | Experimental |
 | JavaScript interop | [`jo.js`](#/jo.js) | Experimental |
 
 *Stabilizing* means the shape is settling: breaking changes are not intended, but
@@ -112,7 +108,7 @@ boundary is enforced.
 
 ## The runtime libraries are trusted
 
-[`jo.py`](#/jo.py), [`jo.rb`](#/jo.rb) and [`jo.js`](#/jo.js) are the trusted
+[`jo.py`](#/jo.py) and [`jo.js`](#/jo.js) are the trusted
 side of that boundary. *Trusted* is a classification, not a reassurance: it means
 this code is able to break the guarantees the confined world rests on, so it has
 to be code you are willing to vouch for.
@@ -120,7 +116,6 @@ to be code you are willing to vouch for.
 They exist to *build* capabilities, by calling the host platform directly.
 
 - `py.module` imports any Python module, `subprocess` included;
-- `rb.require` loads any Ruby library;
 - `js.global` reaches the whole JavaScript environment.
 
 The FFI libraries are guarded behind the compilation flag `--user-runtime-api`:

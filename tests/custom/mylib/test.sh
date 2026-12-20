@@ -9,7 +9,7 @@ echo "Testing $TEST_NAME"
 BUILD="$DIR/build"
 
 # Clean up previous build artifacts
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 
 # Build the library
 echo "  - Building library"
@@ -50,15 +50,6 @@ diff "$DIR/actual.out" "$DIR/expect.check" || {
     exit 1
 }
 
-# Test with Ruby
-echo "  - Building with Ruby"
-bin/jo compile --ruby "$DIR/app.jo" --lib "$BUILD" -o "$DIR/app.rb"
-ruby "$DIR/app.rb" > "$DIR/actual.out" 2>&1
-diff "$DIR/actual.out" "$DIR/expect.check" || {
-    echo "[error] Ruby test failed for $TEST_NAME"
-    exit 1
-}
-
 # Test with Python
 echo "  - Building with Python"
 bin/jo compile --python "$DIR/app.jo" --lib "$BUILD" -o "$DIR/app.py"
@@ -69,6 +60,6 @@ diff "$DIR/actual.out" "$DIR/expect.check" || {
 }
 
 # Clean up
-rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.rb "$DIR"/*.py
+rm -rf "$BUILD" "$DIR/actual.out" "$DIR"/*.run "$DIR"/*.js "$DIR"/*.py
 
 echo "  ✓ All tests passed for $TEST_NAME"

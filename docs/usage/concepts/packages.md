@@ -72,7 +72,6 @@ written — see [Library Metadata](../reference/library-metadata.md):
 |------------|-----------------------------|
 | `"pure"`   | Pure Jo                     |
 | `"python"` | Requires the Python runtime |
-| `"ruby"`   | Requires the Ruby runtime   |
 
 A package author declares it on the module, not on the package table. Harpe's Python implementation depends on its pure capability API:
 

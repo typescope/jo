@@ -1,6 +1,6 @@
 // Negating a negative Float literal must not emit adjacent minus signs in the
 // JS backend (it used to print `-(-1.5)` as the invalid `--1.5`). Native has no
-// floating point, so this lives in tests/numeric (eval/js/ruby/python).
+// floating point, so this lives in tests/numeric (eval/js/python).
 
 def negateSum(b: Float, c: Float): Float = -(b + c)
 def negateDifference(b: Float, c: Float): Float = -(b - c)

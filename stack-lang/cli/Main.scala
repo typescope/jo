@@ -100,8 +100,6 @@ object Main:
             reporting.Config.useRuntimeApi.value match
               case Some("python") =>
                 config.setInternal(typing.PostCheck.postChecks, List(new python.PythonPostCheck))
-              case Some("ruby") =>
-                config.setInternal(typing.PostCheck.postChecks, List(new ruby.RubyPostCheck))
               case Some("js") =>
                 config.setInternal(typing.PostCheck.postChecks, List(new js.JSPostCheck))
               case _ =>
@@ -111,7 +109,6 @@ object Main:
             backend match
               case Backend.Doc            => doc.Compiler.main(flags.args)
               case Backend.Query          => query.Compiler.main(flags.args)
-              case Backend.Ruby           => ruby.Compiler.main(flags.args)
               case Backend.Python         => python.Compiler.main(flags.args)
               case Backend.JS             => js.Compiler.main(flags.args)
               case Backend.LinuxX86Stack  => native.stack.StackMachine.main(flags.args)
@@ -207,7 +204,6 @@ object Main:
   enum Backend:
     case Doc
     case Query
-    case Ruby
     case Python
     case JS
     case LinuxX86Stack
@@ -243,10 +239,6 @@ object Main:
         case "--query" =>
           selectBackend(Backend.Query)
           remaining = remaining :+ args(i)
-          i += 1
-
-        case "--ruby" =>
-          selectBackend(Backend.Ruby)
           i += 1
 
         case "--python" =>
@@ -299,8 +291,7 @@ object Main:
       |Project options:
       |  --spec <file.toml>  Use a build spec other than jo.toml
       |
-      |Compile options (application — default backend is Ruby):
-      |  --ruby           Compile Ruby application (default)
+      |Compile options (application):
       |  --python         Compile Python application
       |  --js             Compile JavaScript application (experimental, no build tool support)
       |  -o <out>         Output file path
@@ -310,7 +301,7 @@ object Main:
       |                   Example: --link-lib build/runtime
       |  --link <src=tgt> Redirect symbol references (can be specified multiple times)
       |                   Example: --link jo.Predef.entry=Test.main
-      |  --use-runtime-api <python|ruby|js>
+      |  --use-runtime-api <python|js>
       |                   Make a runtime API available as a check library; when it matches the
       |                   selected app backend, suppress the backend's default runtime link lib
       |                   (js is experimental)
@@ -319,7 +310,7 @@ object Main:
       |  --sast <dir>         Compile to .sast files; if no backend flag, this is the only output
       |  --source-root <dir>  Store source paths relative to this root in generated artifacts
       |  --lib <dir>          Use a precompiled library (can be specified multiple times)
-      |  --use-runtime-api <python|ruby|js>
+      |  --use-runtime-api <python|js>
       |                        Make a runtime API available as a check library (js is experimental)
       |
       |Doc options for 'jo compile --doc':

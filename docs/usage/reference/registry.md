@@ -172,7 +172,6 @@ registry/
     jtest/
       jtest.toml
       jtest-python.toml
-      jtest-ruby.toml
 
 releases/
   an/
@@ -186,5 +185,4 @@ releases/
     jtest/
       jtest.jsonl
       jtest-python.jsonl
-      jtest-ruby.jsonl
 ```

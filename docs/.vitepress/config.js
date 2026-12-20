@@ -298,7 +298,6 @@ export default defineConfig({
           text: 'Interoperability',
           items: [
             { text: 'Python', link: '/guides/python-interoperability' },
-            { text: 'Ruby', link: '/guides/ruby-interoperability' },
             { text: 'JavaScript', link: '/guides/javascript-interoperability' },
           ]
         }

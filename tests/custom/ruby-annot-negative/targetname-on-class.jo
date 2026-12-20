@@ -1,3 +1,0 @@
-@rb.targetName("exist?")
-class Foo
-end

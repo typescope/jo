@@ -9,7 +9,7 @@ Raw compiler interface. No project spec required.
 jo compile [--sast <dir>] [--source-root <dir>] <file.jo>... [--lib <dir>]...
 
 # Compile to executable or script
-jo compile --python|--ruby|--js [--sast <dir>] [--source-root <dir>] <file.jo>... \
+jo compile --python|--js [--sast <dir>] [--source-root <dir>] <file.jo>... \
            [--lib <dir>]... [--link-lib <dir>]... [--link <src>=<tgt>]... \
            [--provide <param>=<value>]... [--internal <param>=<value>]... -o <output>
 
@@ -94,7 +94,6 @@ Query output includes public symbols only.
 
 | Flag                      | Description |
 |---------------------------|-------------|
-| `--ruby`                  | Target Ruby (default) |
 | `--python`                | Target Python |
 | `--js`                    | Target JavaScript (experimental) |
 | `--link-lib <dir>`        | Link library directory (resolves `defer def`s, can be repeated) |

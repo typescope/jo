@@ -91,10 +91,6 @@ bin/jo compile --verbose --sast $INT_RUNTIME --test-pickling --explicit-return-t
 JS_RUNTIME=libs/runtime-javascript
 bin/jo compile --verbose --sast $JS_RUNTIME --test-pickling --explicit-return-type --no-star-import --check-shadowing runtime/javascript/*.jo
 
-# build Ruby runtime
-RUBY_RUNTIME=libs/runtime-ruby
-bin/jo compile --verbose --sast $RUBY_RUNTIME --test-pickling --explicit-return-type --no-star-import --check-shadowing runtime/ruby/*.jo
-
 # build Python runtime
 PYTHON_RUNTIME=libs/runtime-python
 bin/jo compile --verbose --sast $PYTHON_RUNTIME --test-pickling --explicit-return-type --no-star-import --check-shadowing runtime/python/*.jo
