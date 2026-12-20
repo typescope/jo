@@ -34,9 +34,22 @@ def contextualEquality =
   assert(a != b, "whole-type Eq does not replace the equality method")
   assert(!(new Box(a) != new Box(b)), "equality method resolves its own autos")
 
-def customOperator =
+class Column(name: String)
+
+class PolymorphicEquality
+  def ==[T](other: T): Bool = false
+
+def operatorInScope =
   def (a: Key) != (b: Key): Bool = false
-  assert(!(new Key(1) != new Key(2)), "a different global operator is not intrinsified")
+  assert(new Key(1) != new Key(2), "a != in scope does not replace the == method")
+
+def columnOperator =
+  def (c: Column) != (v: Int): Bool = true
+  assert(new Column("id") != 1, "a type without == uses the != in scope")
+  assert("a" != "b", "String uses its == method next to a != in scope")
+
+def polymorphicEquality =
+  assert(new PolymorphicEquality() != new PolymorphicEquality(), "polymorphic equality method")
 
 def main =
   val one = new Key(1)
@@ -54,5 +67,7 @@ def main =
   assert(trace[0] == 123, "left, right, and equality evaluated once in order")
 
   contextualEquality()
-  customOperator()
+  operatorInScope()
+  columnOperator()
+  polymorphicEquality()
   println "intrinsic not-equals: OK"
