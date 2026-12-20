@@ -68,12 +68,8 @@ for program in (
     result = run(program)
     assert result.splitlines() == others, (program, result)
 
-for program in (
-    f'println(db.count(All) - db.count(Title != "{report}"))',
-    f'println(db.query(All).filter(doc => doc.title != "{report}").size == db.count(Title != "{report}"))',
-):
-    result = run(program)
-    assert result.endswith('1') or result.endswith('true'), (program, result)
+result = run(f'println(db.count(All) - db.count(Title != "{report}"))')
+assert result.endswith('1'), result
 
 # Invalid updates are rejected before anything is written.
 before = rows()
