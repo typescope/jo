@@ -101,7 +101,6 @@ final class Definitions(private var _index: SymbolIndex) extends Definitions.Laz
   val Named_type       = compile.typeMember("Named")
   val compile_namedArg = compile.termMember("namedArg")
   val intrinsic        = compile.annotationMember("intrinsic")
-  val shadow           = jo.annotationMember("shadow")
   val discardableResult = jo.annotationMember("discardableResult")
 
   // Regex

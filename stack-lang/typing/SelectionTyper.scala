@@ -28,7 +28,7 @@ trait SelectionTyper:
     val qualType = qual.tpe
 
     def directSelect(): Option[Word] =
-      qualType.getTermMember(name) match
+      qualType.getSelectableMember(name) match
         case Some(tp) =>
           tp match
             case ref: RefType =>

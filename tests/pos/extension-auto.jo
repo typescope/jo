@@ -1,6 +1,4 @@
-// Test: Extension methods can have auto parameters
-
-class Wrapper[T](value: T)
+// Test: Extension members can have auto parameters
 
 // Type class for formatting
 type Formatter[T] = T => String
@@ -9,18 +7,19 @@ type Formatter[T] = T => String
 def intFormatter: Formatter[Int] = (n: Int) => "Int:" + n
 def strFormatter: Formatter[String] = (s: String) => "Str:" + s
 
-// Extension with auto parameter - candidates declared in definition
-extension WrapperOps[T] for Wrapper[T]
-  def formatted(auto fmt: Formatter[T] with [intFormatter, strFormatter]): String =
-    fmt(this.value)
+union ExtWrapper[T] = Wrapper(value: T)
+
+// Extension member with auto parameter - candidates declared in definition
+section ExtWrapper
+  def [T](w: ExtWrapper[T]) formatted(auto fmt: Formatter[T] with [intFormatter, strFormatter]): String =
+    match w
+      case Wrapper(value) => fmt(value)
   end
 end
 
-type ExtWrapper[T] = Wrapper[T] :+ [WrapperOps.formatted]
-
 def main receives IO.stdout =
-  val intWrapper: ExtWrapper[Int] = new Wrapper(42)
-  val strWrapper: ExtWrapper[String] = new Wrapper("hello")
+  val intWrapper: ExtWrapper[Int] = Wrapper(42)
+  val strWrapper: ExtWrapper[String] = Wrapper("hello")
 
   // Auto parameter resolved from candidates
   val r1 = intWrapper.formatted

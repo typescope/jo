@@ -23,7 +23,7 @@
     ["'", "'"]
   ],
   "indentationRules": {
-    "increaseIndentPattern": "^\\s*(def|val|var|if|then|else|while|do|for|match|case|class|object|interface|extension|union|section|begin)\\b",
+    "increaseIndentPattern": "^\\s*(def|val|var|if|then|else|while|do|for|match|case|class|object|interface|union|section)\\b",
     "decreaseIndentPattern": "^\\s*(end|else|case)\\b"
   }
 }

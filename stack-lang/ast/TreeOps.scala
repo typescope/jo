@@ -32,9 +32,6 @@ object TreeOps:
         case DuckType(tpe, _) =>
           this(tpe)
 
-        case ExtensionType(base, _) =>
-          this(base)
-
         case AnnotType(tpe, _) =>
           this(tpe)
 

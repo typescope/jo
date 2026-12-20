@@ -50,39 +50,25 @@ class Right[B](value: B)  // no A
 
 ## Methods
 
-Methods defined inside the `union` body are attached to the union type via an
-[extension type](../types/extension-types.md). `this` refers to the union value.
+A union definition has no body. Define methods of a union as receiver functions
+in its [companion section](section-definitions.md#companion-sections): the
+section with the same name, in the same scope.
 
 ```jo
 union Option[T] = Some(value: T) | None
-  def getOrElse(default: T): T =
-    match this
+
+section Option
+  def [T](opt: Option[T]) getOrElse(default: T): T =
+    match opt
       case Some(v) => v
       case None => default
-end
-```
 
-Desugars to:
-
-```jo
-type Option[T] = (Some[T] | None) :+ [Option.getOrElse]
-
-section Option
-  def [T](this: Option[T]) getOrElse(default: T): T = ...
-end
-```
-
-The generated `section Option` merges with any user-defined `section Option` in the same
-scope, so factory methods or utilities can be added without conflict:
-
-```jo
-union Option[T] = Some(value: T) | None
-  def isEmpty: Bool = this is None
+  // Functions without a receiver are called by qualified name: Option.from(42)
+  def from[T](value: T): Option[T] = Some(value)
 end
 
-section Option
-  def from[T](value: T): Option[T] = Some(value)  // added alongside union methods
-end
+val opt: Option[Int] = Some(1)
+opt.getOrElse(0)
 ```
 
 ## Pattern Matching

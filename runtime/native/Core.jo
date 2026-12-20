@@ -665,7 +665,7 @@ private section ListClaim
       false
 end
 
-// Bytes operations. Bytes.Repr is an Addr to a `[cid: Int(4)][size: Int(4)][bytes...]`
+// Bytes operations. Bytes is an Addr to a `[cid: Int(4)][size: Int(4)][bytes...]`
 // block. The leading `cid` word is reserved for layout uniformity with other heap
 // objects (arrays lead with ArrayClassId); the bump allocator never reads it, so it
 // is written as 0 for now. The bytes therefore start at offset 8.
@@ -677,12 +677,12 @@ private def base64Char(v: Int): Int =
   else 47                             // '/'
 
 private section RawBytes
-  def size(repr: Bytes.Repr): Int = readInt (addAddr (cast[Addr] repr) 4)
+  def size(repr: Bytes): Int = readInt (addAddr (cast[Addr] repr) 4)
 
-  def get(repr: Bytes.Repr, index: Int): Byte =
+  def get(repr: Bytes, index: Int): Byte =
     readByte (addAddr (cast[Addr] repr) (index + 8))
 
-  def slice(repr: Bytes.Repr, offset: Int, length: Int): Bytes =
+  def slice(repr: Bytes, offset: Int, length: Int): Bytes =
     val src = cast[Addr] repr
     val dst = GC.alloc (length + 8)
     writeInt dst 0                        // reserved cid (unused)
@@ -695,7 +695,7 @@ private section RawBytes
 
     cast[Bytes] dst
 
-  def toBase64(repr: Bytes.Repr): String =
+  def toBase64(repr: Bytes): String =
     val src = cast[Addr] repr
     val n = readInt (addAddr src 4)
     val content = addAddr src 8

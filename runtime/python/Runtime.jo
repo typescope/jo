@@ -49,22 +49,22 @@ end
 
 //------------------------------------------------------------------------------
 //
-// Bytes operations (Bytes.Repr is Python `bytes`)
+// Bytes operations (Bytes is Python `bytes`)
 //
 //------------------------------------------------------------------------------
 
 private def base64Mod: py.Dynamic = py.module("base64")
 
 private section RawBytes
-  def size(repr: Bytes.Repr): Int = builtins.len(repr)
+  def size(repr: Bytes): Int = builtins.len(repr)
 
-  def get(repr: Bytes.Repr, index: Int): Byte = py.dynamic(repr)[index].cast[Byte]
+  def get(repr: Bytes, index: Int): Byte = py.dynamic(repr)[index].cast[Byte]
 
-  def slice(repr: Bytes.Repr, offset: Int, length: Int): Bytes =
+  def slice(repr: Bytes, offset: Int, length: Int): Bytes =
     val sliceObj = py.module("builtins").callDynamic("slice", offset, offset + length)
     py.dynamic(repr).callDynamic("__getitem__", sliceObj).cast[Bytes]
 
-  def toBase64(repr: Bytes.Repr): String =
+  def toBase64(repr: Bytes): String =
     base64Mod.callDynamic("b64encode", repr).callDynamic("decode", "ascii").asString
 
   def fill(size: Int, values: Int => Byte): Bytes =

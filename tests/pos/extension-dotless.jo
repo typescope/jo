@@ -1,24 +1,23 @@
-// Test: Extension type with parenthesis-less call
-// Currently fails: parenthesis-less calls do not work with extension types
+// Test: Extension member with parenthesis-less call
 
 class Some[T](value: T)
 object None
 
-extension OptionOps[T] for Some[T] | None
-  def isEmpty: Bool =
-    match this
+type Option[T] = Some[T] | None
+
+section Option
+  def [T](opt: Option[T]) isEmpty: Bool =
+    match opt
       case _: Some[T] => false
       case None => true
   end
 
-  def getOrElse(default: T): T =
-    match this
+  def [T](opt: Option[T]) getOrElse(default: T): T =
+    match opt
       case s: Some[T] => s.value
       case None => default
   end
 end
-
-type Option[T] = (Some[T] | None) :+ [OptionOps.isEmpty, OptionOps.getOrElse]
 
 def main receives IO.stdout =
   val opt: Option[Int] = Some(42)

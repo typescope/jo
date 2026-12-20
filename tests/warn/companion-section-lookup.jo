@@ -1,0 +1,53 @@
+// Only union types and abstract types have extension members, which come from
+// the companion section of the type symbol that names them. Other type aliases
+// are expanded to find that symbol.
+
+union Opt[T] = Som(value: T) | Non
+
+section Opt
+  def [T](opt: Opt[T]) isEmpty: Bool = opt is Non
+
+  // The receiver does not accept Opt[T], so this is not an extension member of Opt
+  def (n: Int) twice: Int = n + n
+end
+
+// Aliases of a union type are expanded: they have the members of Opt
+type MyOpt = Opt[Int]
+type MyOpt2 = MyOpt
+
+// An abstract type has the members of its companion section
+type Handle
+
+section Handle
+  def (h: Handle) id: Int = 7
+
+  def open(): Handle = ...
+end
+
+// A class has no extension members: the section of an alias of a class is
+// not consulted
+class BoxImpl(value: Int)
+
+type Box = BoxImpl
+
+section Box
+  def (b: Box) doubled: Int = b.value * 2
+end
+
+def main(): Unit =
+  val a: Opt[Int] = Som(1)
+  val _ = a.isEmpty
+
+  val b: MyOpt = Som(2)
+  val _ = b.isEmpty
+
+  val c: MyOpt2 = Non
+  val _ = c.isEmpty
+
+  val _ = a.twice
+
+  val h: Handle = Handle.open()
+  val _ = h.id
+
+  val box: Box = BoxImpl(3)
+  val _ = box.doubled

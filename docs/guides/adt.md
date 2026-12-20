@@ -43,18 +43,22 @@ Omitting a branch is reported at compile time with a warning that names the miss
 
 ## Methods
 
-Methods defined in the `union` body operate on the union value via `this`:
+Define methods of a union as receiver functions in its
+[companion section](../language/definitions/section-definitions.md#companion-sections),
+the section with the same name:
 
 ```jo
 union Option[T] = Some(value: T) | None
-  def map[U](f: T => U): Option[U] =
-    match this
+
+section Option
+  def [T](opt: Option[T]) map[U](f: T => U): Option[U] =
+    match opt
       case Some(v) => Some(f(v))
       case None    => None
     end
 
-  def getOrElse(default: T): T =
-    match this
+  def [T](opt: Option[T]) getOrElse(default: T): T =
+    match opt
       case Some(v) => v
       case None    => default
     end
@@ -73,14 +77,16 @@ A union branch may reference the union type itself, enabling recursive structure
 
 ```jo
 union Tree[T] = Leaf(value: T) | Branch(left: Tree[T], right: Tree[T])
-  def size: Int =
-    match this
+
+section Tree
+  def [T](tree: Tree[T]) size: Int =
+    match tree
       case Leaf(_)      => 1
       case Branch(l, r) => l.size + r.size
     end
 
-  def map[U](f: T => U): Tree[U] =
-    match this
+  def [T](tree: Tree[T]) map[U](f: T => U): Tree[U] =
+    match tree
       case Leaf(v)      => Leaf(f(v))
       case Branch(l, r) => Branch(l.map(f), r.map(f))
     end

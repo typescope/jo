@@ -13,7 +13,6 @@ import scala.collection.mutable
 
 object Desugaring:
   val ExtraFlags = new KeyProps.Key[Flags]("Desugaring.ExtraFlags")
-  val SyntheticSection = new KeyProps.Key[Unit]("Desugaring.SyntheticSection")
 
   /** Convert an expression word to a type tree, if possible.
     *
@@ -97,108 +96,17 @@ object Desugaring:
     Right(out.toList)
 
   def synthesize(defs: List[Def])(using Reporter, Source): List[Def] =
-    mergeSections(synthesizeLoop(defs))
-
+    synthesizeLoop(defs)
 
   private def synthesizeLoop(defs: List[Def])(using Reporter, Source): List[Def] =
     val defs2 =
       defs.flatMap:
         case edef: UnionDef  => synthesizeUnionDef(edef)
-        case edef: ExtensionDef => desugarExtensionDef(edef)
         case cdef: ClassDef => synthesizeClassParamDefs(cdef, defs)
         case odef: ObjectDef => desugarObjectDef(odef)
         case defn => defn :: Nil
 
     if defs2.size != defs.size then synthesizeLoop(defs2) else defs2
-
-  /** Merge same-name sections when at least one is synthetic (generated from an
-    * extension or union definition). Synthetic defs are always merged INTO the
-    * user-defined section (if one exists), never the other way around. Two
-    * user-defined sections with the same name are left as-is for the Namer.
-    */
-  private def mergeSections(defs: List[Def]): List[Def] =
-    val userSections = mutable.Set.empty[String]
-    val syntheticDefs = mutable.Map.empty[String, mutable.ArrayBuffer[Def]]
-
-    for case sec: Section <- defs do
-      if sec.hasKey(SyntheticSection) then
-        syntheticDefs.getOrElseUpdate(sec.name, mutable.ArrayBuffer()) ++= sec.defs
-      else
-        userSections += sec.name
-
-    defs.flatMap:
-      case sec: Section =>
-        // Skip synthetic sections when a user section exists — it will emit the merged defs
-        if sec.hasKey(SyntheticSection) then
-          if userSections.contains(sec.name) then
-            Nil
-          else
-            sec :: Nil
-
-        else if syntheticDefs.contains(sec.name) then
-          sec.copy(defs = sec.defs ++ syntheticDefs(sec.name).toList)(sec.span) :: Nil
-
-        else sec :: Nil
-
-      case other =>
-        other :: Nil
-
-  /** Desugar extension definitions into a generated type alias and a section.
-    *
-    * From
-    *
-    *     extension Name[T] for Base
-    *       def m1(...) = ...
-    *       def m2(...) = ...
-    *
-    * to:
-    *
-    *     type Name[T] = Base :+ [Name.m1, Name.m2]
-    *
-    *     section Name
-    *       def [T](it: Name[T]) m1 (...) = ...
-    *       def [T](it: Name[T]) m2 (...) = ...
-    *
-    * The Section pre-param uses the generated alias type (`Name[T]`) so that
-    * sibling extension methods are visible on the receiver via dot syntax.
-    * The TypeDef base uses the original annotation (`Base`) to avoid circularity.
-    */
-  def desugarExtensionDef(extDef: ExtensionDef): List[Def] =
-    // Build alias type: Name or Name[T, ...]
-    val aliasType: TypeTree =
-      if extDef.tparams.isEmpty then
-        Ident(extDef.ident.name)(extDef.ident.span)
-      else
-        val targs = extDef.tparams.map(tp => Ident(tp.name)(tp.ident.span))
-        AppliedType(Ident(extDef.ident.name)(extDef.ident.span), targs)(extDef.ident.span)
-
-    // Section pre-param is "this: AliasType" so sibling methods are visible on it
-    val thisParam = Param(Ident("this")(extDef.ident.span), aliasType)(extDef.ident.span)
-
-    val modifiedFuns =
-      extDef.funs.map: fun =>
-        val newParams = thisParam :: fun.params
-        val newTparams = extDef.tparams ++ fun.tparams
-        fun.copy(
-          tparams = newTparams,
-          params = newParams,
-          preParamCount = 1,
-          preTypeParamCount = extDef.tparams.size
-        )(fun.span)
-
-    val section = Section(extDef.ident, modifiedFuns)(extDef.span).copyAttachments(extDef)
-    section.addKey(SyntheticSection, ())
-
-    // TypeDef uses baseTpt as base (not the alias — avoids circularity)
-    val methodRefs: List[(RefTree, Boolean) | RefTree] =
-      extDef.funs.map: fun =>
-        Select(extDef.ident, fun.ident.name)(fun.ident.span)
-
-    val extType = ExtensionType(extDef.baseTpt, methodRefs)(extDef.ident.span)
-    val tdef = TypeDef(extDef.ident, extDef.tparams, extType, preParamCount = 0)(extDef.ident.span)
-      .copyAttachments(extDef)
-
-    tdef :: section :: Nil
 
   /** A union definition
     *
@@ -278,21 +186,10 @@ object Desugaring:
 
     val unionType = UnionType(branchTypes.toList)(enumDef.span)
 
-    if enumDef.funs.nonEmpty then
-      // Desugar methods via ExtensionDef with unionType as the base type.
-      // desugarExtensionDef will:
-      //   - use unionType as the TypeDef base (non-circular)
-      //   - use the alias Name[T] as the Section pre-param (cross-method calls work)
-      val extDef = ExtensionDef(enumDef.ident, enumDef.tparams, unionType, enumDef.funs)(enumDef.span)
+    val tdef = TypeDef(enumDef.ident, enumDef.tparams, unionType, preParamCount = 0)(enumDef.span)
         .copyAttachments(enumDef)
 
-      desugarExtensionDef(extDef) ++ classDefs.toList
-
-    else
-      val tdef = TypeDef(enumDef.ident, enumDef.tparams, unionType, preParamCount = 0)(enumDef.span)
-          .copyAttachments(enumDef)
-
-      tdef :: classDefs.toList
+    tdef :: classDefs.toList
 
   /** Synthesize a factory function and a pattern for a class with parameters.
     *

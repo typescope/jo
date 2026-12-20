@@ -1,0 +1,11 @@
+---------- Error at tests/warn/private-seq-pattern.jo:38:10 ---------------
+|     case [x, ..] => println x
+|          ^^^^^^^
+|          Cannot access the private member get, limit = Lib, site = main
+
+---------- Error at tests/warn/private-seq-pattern.jo:42:10 ---------------
+|     case [x, ..] => println x
+|          ^^^^^^^
+|          Cannot access the private member get, limit = Lib, site = main
+
+2 error(s), 0 warning(s)

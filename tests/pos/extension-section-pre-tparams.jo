@@ -1,15 +1,16 @@
-// Section form with pre type parameters (without `extension` syntax)
+// Receiver functions with pre type parameters in a union's companion section
 
-class Box[T](value: T)
-end
+union Box[T] = Full(value: T)
 
-section BoxOps
+section Box
   def [T](it: Box[T]) foo(x: Int): Int = x
 
-  def [T](it: Box[T]) bar[S](f: T => S): S = f(it.value)
+  def [T](it: Box[T]) bar[S](f: T => S): S =
+    match it
+      case Full(value) => f(value)
 end
 
 def main =
-  val b: Box[Int] :+ [BoxOps.foo, BoxOps.bar] = Box(41)
+  val b: Box[Int] = Full(41)
   println b.foo(10)
   println b.bar(x => (x + 1).toString)

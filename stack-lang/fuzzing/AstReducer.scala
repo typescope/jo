@@ -132,7 +132,6 @@ object AstReducer extends Reducer:
     case c: ClassDef     => shrinkClassDef(c)
     case o: ObjectDef    => shrinkObjectDef(o)
     case i: InterfaceDef => shrinkInterfaceDef(i)
-    case x: ExtensionDef => shrinkExtensionDef(x)
     case u: UnionDef     => shrinkUnionDef(u)
     case s: Section      => shrinkSection(s)
     case p: PatDef       => shrinkPatDef(p)
@@ -155,16 +154,9 @@ object AstReducer extends Reducer:
   private def shrinkInterfaceDef(i: InterfaceDef): LazyList[InterfaceDef] =
     drops(i.members).map(ms => i.copy(members = ms)(i.span))
 
-  private def shrinkExtensionDef(x: ExtensionDef): LazyList[ExtensionDef] =
-    drops(x.funs).map(fs => x.copy(funs = fs)(x.span)) #:::
-      indexed(x.funs).flatMap: (f, i) =>
-        shrinkFunDef(f).map(f2 => x.copy(funs = x.funs.updated(i, f2))(x.span))
-
   private def shrinkUnionDef(u: UnionDef): LazyList[UnionDef] =
-    val branchShrinks: LazyList[UnionDef] =
-      if u.branches.size > 1 then drops(u.branches).map(bs => u.copy(branches = bs)(u.span))
-      else LazyList.empty
-    branchShrinks #::: drops(u.funs).map(fs => u.copy(funs = fs)(u.span))
+    if u.branches.size > 1 then drops(u.branches).map(bs => u.copy(branches = bs)(u.span))
+    else LazyList.empty
 
   private def shrinkSection(s: Section): LazyList[Section] =
     drops(s.defs).map(ds => s.copy(defs = ds)(s.span)) #:::

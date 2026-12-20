@@ -34,9 +34,6 @@ abstract class TypeTraverser:
       case DuckType(baseType) =>
         this(baseType)
 
-      case ExtensionType(base) =>
-        this(base)
-
       case AnnotType(base, _) =>
         this(base)
 

@@ -1,43 +1,48 @@
 // Test: Extension operator methods (infix) for DSL - Complex numbers
 
-class Complex(re: Int, im: Int)
+// Extension members with arithmetic operators
+union RichComplex = Complex(re: Int, im: Int)
 
-// Extension with arithmetic operators
-extension RichComplex for Complex
+section RichComplex
   // Accessor methods
-  def real: Int = this.re
-  def imag: Int = this.im
+  def (c: RichComplex) real: Int =
+    match c
+      case Complex(re, _) => re
+
+  def (c: RichComplex) imag: Int =
+    match c
+      case Complex(_, im) => im
 
   // Prefix negation operator
-  def ~-(): RichComplex = new Complex(- this.re, - this.im)
+  def (c: RichComplex) ~-(): RichComplex = new Complex(- c.real, - c.imag)
 
   // Infix operators
-  def +(other: Complex): RichComplex =
-    new Complex(this.re + other.re, this.im + other.im)
+  def (c: RichComplex) +(other: RichComplex): RichComplex =
+    new Complex(c.real + other.real, c.imag + other.imag)
 
-  def -(other: Complex): RichComplex =
-    new Complex(this.re - other.re, this.im - other.im)
+  def (c: RichComplex) -(other: RichComplex): RichComplex =
+    new Complex(c.real - other.real, c.imag - other.imag)
 
-  def *(other: Complex): RichComplex =
+  def (c: RichComplex) *(other: RichComplex): RichComplex =
     // (a + bi)(c + di) = (ac - bd) + (ad + bc)i
-    val re = this.re * other.re - this.im * other.im
-    val im = this.re * other.im + this.im * other.re
+    val re = c.real * other.real - c.imag * other.imag
+    val im = c.real * other.imag + c.imag * other.real
     new Complex(re, im)
 
   // Magnitude squared
-  def magnitudeSquared: Int =
-    this.re * this.re + this.im * this.im
+  def (c: RichComplex) magnitudeSquared: Int =
+    c.real * c.real + c.imag * c.imag
 
   // Conjugate
-  def ~~ : RichComplex =
-    new Complex(this.re, - this.im)
+  def (c: RichComplex) ~~ : RichComplex =
+    new Complex(c.real, - c.imag)
 
   // String representation
-  def show: String =
-    if this.im >= 0 then
-      this.re.toString + " + " + this.im.toString + "i"
+  def (c: RichComplex) show: String =
+    if c.imag >= 0 then
+      c.real.toString + " + " + c.imag.toString + "i"
     else
-      this.re.toString + " - " + (- this.im).toString + "i"
+      c.real.toString + " - " + (- c.imag).toString + "i"
 end
 
 def main receives IO.stdout =

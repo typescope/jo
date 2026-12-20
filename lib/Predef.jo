@@ -138,19 +138,6 @@ def assert(cond: Bool, error: String)(auto location: SourceLocation): Unit = ...
 // Annotations
 //
 
-//[ Mark an extension method as intentionally shadowing a base-type member
-  !
-  ! When an extension method has the same name as a member of its base type,
-  ! the compiler warns unless the method is annotated with `@shadow`.
-  !
-  ! Example:
-  !
-  !   extension IntExt for Int
-  !     @shadow def toString: String = "custom"
-  !   end
-//]
-annotation shadow
-
 //[ Mark a definition whose result may be discarded without a warning
   !
   ! Dropping a value is usually a mistake, so the compiler warns about it. A

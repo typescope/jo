@@ -115,7 +115,7 @@ object Autos:
 
 
           case (AutoCandidate.Member(memberTpt, memberName), AutoCandidate.Value(symJ)) =>
-            memberTpt.getTermMember(memberName) match
+            memberTpt.getSelectableMember(memberName) match
               case Some(tpI) =>
                  val tpJ = symJ.tpe.effectiveResultType
                  if Subtyping.conforms(tpI.effectiveResultType, tpJ) then

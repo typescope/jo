@@ -167,11 +167,11 @@
       "patterns": [
         {
           "name": "keyword.control.jo",
-          "match": "\\b(if|then|else|while|do|for|in|match|case|end|begin|return|break|continue|rescue)\\b"
+          "match": "\\b(if|then|else|while|do|for|in|match|case|end|return|break|continue|rescue)\\b"
         },
         {
           "name": "keyword.other.declaration.jo",
-          "match": "\\b(annotation|def|val|var|fun|type|class|object|interface|extension|pattern|union|param|section)\\b"
+          "match": "\\b(annotation|def|val|var|fun|type|class|object|interface|pattern|union|param|section)\\b"
         },
         {
           "name": "keyword.other.jo",

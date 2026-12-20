@@ -9,6 +9,49 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The Ruby backend. `jo compile --ruby`, `--use-runtime-api ruby`, the
   `jo.rb` runtime API and `platform = "ruby"` in `jo.toml` are gone. Build
   Python applications instead.
+- Extension types (`T :+ [S.m, ...]`), `extension` definitions, and the
+  `@shadow` annotation.
+- Method bodies in `union` definitions. Define the methods in the union's
+  companion section instead, as shown below.
+- The reserved words `extension` and `begin`, which no syntax uses any more.
+  Both can now be used as identifiers, for example `path.extension`.
+
+### Changed
+
+- Union types and abstract types, which have no members of their own, get
+  *extension members* from their *companion section*: the section with the
+  same name as the type, in the same scope. For `e.m`, when the type of `e` has
+  no member `m`, type aliases are expanded until reaching the union or abstract
+  type, and a function `m` in its companion section with one receiver
+  parameter that accepts `e` is called with `e` as the receiver. A value of
+  type `Opt`, where `type Opt = Option[Int]`, has the extension members of
+  `Option`. Classes have no extension members. For example:
+
+  ```jo
+  union Option[T] = Some(value: T) | None
+
+  section Option
+    def [T](opt: Option[T]) getOrElse(default: T): T =
+      match opt
+      case Some(value) => value
+      case None => default
+  end
+  ```
+
+  The same lookup applies to auto member candidates (`[T].m`), member
+  adapters such as `.toString`, `rescue` with `.success`, and sequence
+  patterns.
+- Libraries must be recompiled. The SAST format is now 3.0, which drops the
+  extension type tag. It is incompatible in both directions with 2.0, and the
+  compiler rejects a 2.0 library with a version error.
+- A type parameter declared before the receiver of a function, as in
+  `def [T](x: Box[T]) m`, must occur in the receiver type.
+- A receiver function may be a prefix operator method, as in
+  `def (shape: Shape) ~- : Shape`. Defined in the companion section of a union
+  or abstract type, it makes `-s` work on values of the type. Other operators
+  with only a receiver parameter are still rejected as postfix operators.
+- `Bytes` is declared as an abstract type, `type Bytes`, with its operations in
+  `section Bytes`. `Bytes.Repr` no longer exists: use `Bytes` instead.
 
 ### Fixed
 

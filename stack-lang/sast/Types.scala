@@ -328,9 +328,6 @@ object Types:
         tp match
         case constType: ConstantType => recur(constType.underlying)
 
-        case ext: ExtensionType =>
-          ext.extensions.find(_.name == name).map(StaticRef(_)).orElse(recur(ext.base))
-
         case StaticRef(sym) =>
           sym.info match
             case alias: TypeAlias =>
@@ -385,6 +382,96 @@ object Types:
       end recur
 
       recur(this)
+
+    /** The extension member `name` of this type.
+      *
+      * Only union types and deferred types have extension members, since
+      * they have no members of their own. Such a type is named by a type
+      * symbol whose info is a union type or that is deferred, and its
+      * extension members are the functions with exactly one receiver
+      * parameter that applies to the type (see `TypeOps.receiverApplies`),
+      * defined in the companion section of the symbol: the section with the
+      * same name and the same owner.
+      *
+      * Other type aliases are expanded, as in `getTermMember`: a value of type
+      * `A`, where `type A = Option[Int]`, has the extension members of
+      * `Option`. Only the last type symbol of an alias chain can name a union
+      * type or a deferred type, so at most one companion section is consulted.
+      */
+    def getExtensionMember(name: String)(using Definitions): Option[Symbol] =
+      def companionMember(typeSym: Symbol, receiverType: Type): Option[Symbol] =
+        val owner = typeSym.owner
+        if owner == null || !owner.isContainer then None
+        else
+          for
+            section <- owner.nameTable.resolveContainer(typeSym.name)
+            if section.isContainer && !section.isNamespace
+            member <- section.nameTable.resolveTerm(name)
+            if member.isExtensionMethod && TypeOps.receiverApplies(member.tpe.asProcType, receiverType)
+          yield member
+
+      def hasCompanionMembers(typeSym: Symbol): Boolean =
+        typeSym.is(Flags.Defer) || (typeSym.info match
+          case alias: TypeAlias => alias.body.is[UnionType]
+          case toi: TypeOperatorInfo => toi.body.is[UnionType]
+          case _ => false
+        )
+
+      def recur(tp: Type): Option[Symbol] =
+        tp match
+          case StaticRef(sym) if sym.isType =>
+            if hasCompanionMembers(sym) then companionMember(sym, tp)
+            else sym.info match
+              case alias: TypeAlias => recur(alias.body)
+              case _ => None
+
+          case AppliedType(tctor, targs) =>
+            if hasCompanionMembers(tctor) then companionMember(tctor, tp)
+            else tctor.info match
+              case toi: TypeOperatorInfo => recur(toi.instantiate(targs))
+              case _ => None
+
+          case StaticRef(sym) =>
+            sym.info match
+              case tp: Type => recur(tp)
+              case info: ParamInfo => recur(info.tpe)
+              case info: AutoInfo => recur(info.tpe)
+              case _ => None
+
+          case ref: MemberRef =>
+            recur(ref.info)
+
+          case constType: ConstantType =>
+            recur(constType.underlying)
+
+          case AnnotType(base, _) =>
+            recur(base)
+
+          case DuckType(base) =>
+            recur(base)
+
+          case tvar: TypeVar if tvar.isInstantiated =>
+            recur(tvar.instantiated)
+
+          case _ =>
+            None
+      end recur
+
+      recur(this)
+
+    /** The member selected by `e.name` for a value `e` of this type: a real
+      * member if there is one, otherwise an extension member.
+      */
+    def getSelectableMember(name: String)(using Definitions): Option[Type] =
+      getTermMember(name).orElse(getExtensionMember(name).map(StaticRef(_)))
+
+    def hasSelectableMember(name: String)(using Definitions): Boolean =
+      getSelectableMember(name).nonEmpty
+
+    def selectableMember(name: String)(using Definitions): Type =
+      getSelectableMember(name) match
+        case Some(tp) => tp
+        case None => throw new Exception(s"No selectable member $name in " + this)
 
     def termMember(name: String)(using Definitions): Type =
       getTermMember(name) match
@@ -557,18 +644,6 @@ object Types:
   /** Duck type: compile-time duck typing with explicit adapters */
   case class DuckType(baseType: Type)(val adaptersLazy: LazyValue[List[DuckAdapter]]) extends Type:
     def adapters = adaptersLazy.value
-
-  /** Extension type: base type with extension methods
-    *
-    * `extend T with Ext` attaches methods from the extension to type T.
-    * The extension type is equivalent to T for subtyping, but provides
-    * additional methods for member resolution.
-    *
-    * @param base the underlying type
-    * @param extensions flat list of extension method symbols (computed lazily to avoid cycles)
-    */
-  case class ExtensionType(base: Type)(val extensionsLazy: LazyValue[List[Symbol]]) extends Type:
-    def extensions = extensionsLazy.value
 
   /** Annotation type: base type with a compile-time hint annotation.
     *

@@ -70,15 +70,15 @@ See [Regular Expressions](../expressions/regular-expressions.md).
 The following words are reserved and cannot be used as identifiers:
 
 ```
-allow       annotation  as          auto        begin
-break       case        class       continue    def
-defer       do          else        end         extension
-false       for         if          import      in
-interface   is          match       namespace   new
-object      param       pattern     private     receives
-rescue      return      section     then        this
-true        type        union       val         var
-view        while       with
+allow       annotation  as          auto        break
+case        class       continue    def         defer
+do          else        end         false       for
+if          import      in          interface   is
+match       namespace   new         object      param
+pattern     private     receives    rescue      return
+section     then        this        true        type
+union       val         var         view        while
+with
 ```
 
 Additionally,
@@ -112,9 +112,9 @@ interpolation = "\\{" expr "}"
 qualifier = {annot} {modifier}
 
 toplevel_def = qualifier (
-    type_def  | fun_def    | param_def     | pat_def       |
-    class_def | object_def | interface_def | extension_def |
-    section   | annot_def  | union_def
+    type_def  | fun_def    | param_def     | pat_def |
+    class_def | object_def | interface_def | section |
+    annot_def | union_def
 )
 
 section   = "section" name {toplevel_def} ["end"]
@@ -253,7 +253,6 @@ sequence_item = pattern
 
 type = simple_type {"|" simple_type}                        -- union_type
      | simple_type ":-" "[" adapter_list "]"                -- duck_type
-     | simple_type ":+" "[" method_ref_list "]"             -- extension_type
      | simple_type operator simple_type {operator simple_type} -- infix_type
      | param_types "=>" type [receive_params]               -- lambda_type
 
@@ -268,9 +267,6 @@ atom_type = qualid
 adapter_list = adapter {"," adapter}
 adapter = qualid | member_adapter
 member_adapter = "." ident
-
-method_ref_list = method_ref {"," method_ref}
-method_ref = qualid ["!"]                                   -- "!" marks intentional shadowing
 
 param_types = simple_type | "()" | "(" type {"," type} ")"
 receive_params = "receives" (qualid {"," qualid} | "none")
@@ -304,10 +300,8 @@ method_decl = "def" ident [tparams] [post_param_section] [":" type] [receive_par
 view_decl = "view" type ["=" block]
 val_decl = ("val" | "var") name ":" type ["=" block]
 
-union_def = "union" name [tparams] "=" branch {"|" branch} {qualifier def_def} ["end"]
+union_def = "union" name [tparams] "=" branch {"|" branch}
 branch = name [default_param_section]
-
-extension_def = "extension" name [tparams] "for" type {qualifier def_def} ["end"]
 
 param_def = "param" param
 

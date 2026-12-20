@@ -613,7 +613,7 @@ class PatternTyper(namer: Namer)(using Config):
     )
 
     def memberConforms(name: String) =
-      scrutType.getTermMember(name) match
+      scrutType.getSelectableMember(name) match
         case Some(tp) if tp.isProcType =>
           // support extension methods
           val tp1 = TypeOps.instantiateExtensionReceiver(tp.asProcType, scrutType)
@@ -640,6 +640,12 @@ class PatternTyper(namer: Namer)(using Config):
     val signatureConforms = sizeConforms && getConforms && sliceConforms
 
     if signatureConforms then
+      // The pattern matcher calls these members, so they must be accessible here
+      for name <- List("size", "get", "slice") do
+        scrutType.getSelectableMember(name) match
+          case Some(ref: RefType) => Checker.checkAccess(ref.symbol, sc.owner, seq.span)
+          case _ =>
+
       if !tvar.isInstantiated then
         Reporter.error("Tvar is not instantiated", seq.pos)
         WildcardPattern()(seq.span)
@@ -672,7 +678,8 @@ class PatternTyper(namer: Namer)(using Config):
                      None
 
                  case None =>
-                   val resultType = scrutType.termMember("slice").asProcType.resultType
+                   val sliceType = scrutType.selectableMember("slice").asProcType
+                   val resultType = TypeOps.instantiateExtensionReceiver(sliceType, scrutType).resultType
                    val sym = PatternSymbol.create(id.name, resultType, Flags.Synthetic, Visibility.Default, sc.owner, id.pos)
                    sc.define(sym)
                    sc.promote(sym, id.pos)
