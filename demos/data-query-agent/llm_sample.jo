@@ -27,8 +27,8 @@ def main: Unit receives stdout, db, skills =
   println("=== 2. Eq: Draft == true ===")
   printDocs(db.query(Draft == true))
 
-  println("=== 2b. Neq: Draft != true ===")
-  printDocs(db.query(Draft != true))
+  println("=== 2b. Neq: Draft <> true ===")
+  printDocs(db.query(Draft <> true))
 
   // ── 3. Like ───────────────────────────────────────────────────────────────
   println("=== 3. Like: Title like '%Report%' ===")

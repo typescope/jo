@@ -54,6 +54,22 @@ assert 'Q4 Budget Report' in user1 and 'Technical Design' not in user1, user1
 user2 = titles(2)
 assert 'Technical Design' in user2 and 'Q4 Budget Report' not in user2, user2
 
+# The query DSL compares columns with `<>` and defines no `!=`, so importing it
+# leaves `!=` on ordinary values alone.
+report = 'Q4 Budget Report'
+others = [title for title in user1.splitlines() if title != report]
+for program in (
+    f'for doc in db.query(Title <> "{report}") do println(doc.title)',
+    f'for doc in db.query((Title <> "{report}") && (OwnerId > 0)) do println(doc.title)',
+    f'for doc in db.query(!(Title == "{report}")) do println(doc.title)',
+    f'for doc in db.query(All) do if doc.title != "{report}" then println(doc.title)',
+):
+    result = run(program)
+    assert result.splitlines() == others, (program, result)
+
+result = run(f'println(db.count(Title != "{report}"))')
+assert result.startswith('Jo compilation failed:'), result
+
 # Invalid updates are rejected before anything is written.
 before = rows()
 for updates in (

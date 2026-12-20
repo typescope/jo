@@ -60,7 +60,7 @@ union OrderBy = NoOrder | Order(col: Column, order: SortOrder)
   !
   ! Comparison operators:
   !
-  ! - Eq/Neq: equality and inequality
+  ! - Eq/Neq: equality and inequality, written `==` and `<>`
   ! - Like: pattern matching with SQL LIKE
   ! - Gt/Lt/Gte/Lte: ordering comparisons
   ! - Between: range check (inclusive)
@@ -176,6 +176,10 @@ param db: DB
   ! val cond = (Title like "%report%") && (CreatedAt > "2024-01-01")
   ! val docs = db.query(cond)
   !
+  ! A column is compared with `<>`, as in SQL. `!=` compares ordinary values.
+  ! Put parentheses around `<>` and `like` when combining conditions:
+  ! val cond = (Title <> "Draft") && (OwnerId > 0)
+  !
   ! Update example:
   ! db.update(Title like "%Draft%", [Title := "Archived", Content := "Moved to archive"])
 //]
@@ -187,7 +191,7 @@ section QueryDSL
   type ValueLike = Value :- [str, int, bool]
   // Comparison operators with automatic value conversion
   def (col: Column) == (v: ValueLike): Cond = Eq(col, v)
-  def (col: Column) != (v: ValueLike): Cond = Neq(col, v)
+  def (col: Column) <> (v: ValueLike): Cond = Neq(col, v)
   def (col: Column) like (pat: String): Cond = Like(col, pat)
   def (col: Column) > (v: ValueLike): Cond = Gt(col, v)
   def (col: Column) < (v: ValueLike): Cond = Lt(col, v)
