@@ -28,6 +28,7 @@ class Bool
   def ==(other: Bool): Bool = ...
 
   //[ True if the two values differ. //]
+  @intrinsic
   def !=(other: Bool): Bool = ! (this == other)
 
   //[ Either `"true"` or `"false"`. //]
