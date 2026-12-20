@@ -17,8 +17,5 @@ def main(): Unit receives stdout, db =
   for doc in db.query(All) do println doc.title
 ```
 
-In query conditions, write `<>` for "not equal", as in `Title <> "Draft"`. Use
-`!=` only for ordinary values.
-
 Use only the `db` capability for documents and `println` for results. The full
 `docs.api` source follows after these instructions.
