@@ -223,6 +223,9 @@ object FlowTyper:
       lhsTyped.select(op.name).appliedTo(rhsTyped).adapt(namer.config)
 
     else
+      // Only `&&` and `||` pass on the variables bound in the left operand
+      sc.resetPromotedSet(snapShot)
+
       val isDotlessMethodCall = tp.isValueType && {
         tp.getSelectableMember(op.name) match
           case Some(memType) => memType.isProcType

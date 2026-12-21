@@ -67,6 +67,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Pattern variables bound in the left operand of an infix operator other than
+  `&&` and `||` are no longer available after the expression. In
+  `if (x is Some(y)) != true then y else 0`, `y` was accepted although it is
+  bound only when the condition is false, and the program failed at run time.
+  Such code is now a compile-time error.
 - A lambda type without `receives` no longer conforms to a lambda type with
   `receives`. Such a lambda was accepted, for example when it captured a
   context parameter instead of receiving it, and the call then failed at run
