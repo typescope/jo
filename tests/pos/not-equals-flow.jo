@@ -1,0 +1,65 @@
+// Pattern variables bound on the left of `&&`, or in both branches of `||`,
+// stay available in `!=` operands and after the condition. Bindings made
+// inside an operand of `!=` or `==` do not leak, so comparing tests is fine.
+
+class Key(value: Int)
+  def ==(other: Key): Bool = value == other.value
+
+def intOperand(x: Option[Int]): Int =
+  if x is Some(y) && y != 0 then y else -1
+
+def stringOperand(x: Option[String]): String =
+  if x is Some(s) && s != "skip" then s else "none"
+
+def keyOperand(x: Option[Int]): Int =
+  if x is Some(y) && new Key(y) != new Key(0) then y else -1
+
+def keyBothSides(x: Option[Int], z: Option[Int]): Bool =
+  x is Some(a) && z is Some(b) && new Key(a) != new Key(b)
+
+def chained(x: Option[Int]): Int =
+  if x is Some(y) && y != 1 && y != 2 then y else 0
+
+def disjunction(x: Option[Int], d: Option[Int]): Int =
+  if x is Some(v) && v != 0 || d is Some(v) then v else -1
+
+def afterNegation(x: Option[Int]): Int =
+  if !(x is None) && x is Some(y) && y != 3 then y else 0
+
+def compareTests(x: Option[Int], z: Option[Int]): Bool =
+  (x is Some(a)) != (z is Some(b))
+
+def sameBinding(x: Option[Int]): Bool =
+  (x is Some(y)) != (x is Some(y))
+
+def countDown(start: Int): Int =
+  var opt = Some(start)
+  var steps = 0
+
+  while opt is Some(v) && v != 0 do
+    steps = steps + 1
+    opt = Some(v - 1)
+
+  steps
+
+def main =
+  println(intOperand(Some(5)))
+  println(intOperand(Some(0)))
+  println(intOperand(None))
+  println(stringOperand(Some("jo")))
+  println(stringOperand(Some("skip")))
+  println(keyOperand(Some(7)))
+  println(keyOperand(Some(0)))
+  println(keyBothSides(Some(1), Some(2)))
+  println(keyBothSides(Some(1), Some(1)))
+  println(chained(Some(1)))
+  println(chained(Some(4)))
+  println(disjunction(Some(0), Some(9)))
+  println(disjunction(Some(3), None))
+  println(disjunction(None, None))
+  println(afterNegation(Some(5)))
+  println(afterNegation(Some(3)))
+  println(compareTests(Some(1), None))
+  println(compareTests(None, None))
+  println(sameBinding(Some(1)))
+  println(countDown(3))
