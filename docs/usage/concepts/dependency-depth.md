@@ -104,7 +104,7 @@ jo = "0.15"
 kind = "lib"
 src = ["api/src/"]
 depth = 1
-packages = [{ name = "harpe-caps", version = "0.14" }]
+packages = [{ name = "harpe-caps", version = "0.16" }]
 ```
 
 An app using a package with one level of transitive package dependencies — raises its own depth to accommodate the full tree:
@@ -118,7 +118,7 @@ platform = "python"
 enable-ffi = true
 src = ["src/"]
 depth = 2
-packages = [{ name = "harpe", version = "0.14" }]
+packages = [{ name = "harpe", version = "0.16" }]
 ```
 
 The Python package `harpe` depends on the pure `harpe-caps` package, so the path from the app through those two published packages has depth 2.

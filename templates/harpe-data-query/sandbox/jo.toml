@@ -1,4 +1,4 @@
-jo = "0.14"
+jo = "0.15"
 
 [module.api]
 kind = "lib"
