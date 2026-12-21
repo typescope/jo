@@ -1,0 +1,56 @@
+---------- Error at tests/warn/not-equals-flow.jo:15:34 ---------------
+|   if (x is Some(y)) != true then y else 0
+|                                  ^
+|                                  Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:18:35 ---------------
+|   if (x is Some(y)) == false then y else 0
+|                                   ^
+|                                   Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:21:42 ---------------
+|   if (x is Some(y)) != false then 0 else y
+|                                          ^
+|                                          Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:24:34 ---------------
+|   if (v is n: Int) != false then n else 0
+|                                  ^
+|                                  Undefined term name n
+
+---------- Error at tests/warn/not-equals-flow.jo:28:44 ---------------
+|   if (x is Some(y)) + 1 != new Key(5) then y else 0
+|                                            ^
+|                                            Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:31:44 ---------------
+|   if (x is Some(y)) + 1 == new Key(1) then y else 0
+|                                            ^
+|                                            Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:34:44 ---------------
+|   if new Key(5) != (x is Some(y)) + 1 then y else 0
+|                                            ^
+|                                            Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:37:58 ---------------
+|   if ((x is Some(y)) pick new Key(1)) != new Key(5) then y else 0
+|                                                          ^
+|                                                          Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:41:30 ---------------
+|   (x is Some(y)) != false && y > 0
+|                              ^
+|                              Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:47:17 ---------------
+|     sum = sum + y
+|                 ^
+|                 Undefined term name y
+
+---------- Error at tests/warn/not-equals-flow.jo:55:50 ---------------
+|   if ((x is Some(y)) col new Col("c")) != 1 then y else 0
+|                                                  ^
+|                                                  Undefined term name y
+
+11 error(s), 0 warning(s)

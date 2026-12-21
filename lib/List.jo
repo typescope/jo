@@ -94,9 +94,6 @@ class List[T]
 
     true
 
-  //[ True if the lists differ in length or in any corresponding element. //]
-  def !=(other: List[T])(auto eq: Eq[T] with [[T].==]): Bool = !(this == other)
-
   //[ Returns an iterator over the elements in order. //]
   def iterator: Iterator[T] = new ListImpl.ListIterator(arr, start, start + _size)
 

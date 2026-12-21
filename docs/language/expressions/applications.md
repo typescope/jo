@@ -245,10 +245,11 @@ map["key"]          // map is not polymorphic → map.get("key")
 ## Equality and Inequality
 
 An infix `a != b` calls the operand type's `!=` method when one is defined.
-Otherwise, the standard library's intrinsic `!=` expands to `!(a == b)`.
-The operand type must provide an accessible, non-polymorphic `==` method
-accepting the right operand and returning `Bool`. Any auto parameters
-required by that method are resolved normally.
+Otherwise, when the operand type has an `==` method, `a != b` is typed as
+`!(a == b)`. The equality is typed exactly as if `a == b` were written, and it
+must return `Bool`. Only when the operand type has neither method is `!=`
+looked up in scope like any other operator. A `!=` function in scope therefore
+never replaces the `==` method of a type that has one.
 
 An `Eq[T]` instance alone does not enable comparison of an unconstrained
 `T`. Generic code using an equality instance calls `eq.equal(a, b)`

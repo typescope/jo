@@ -5,7 +5,7 @@
 
 The following is the trace that leads to the problem:
 ├── def denied(a: Loud, b: Loud): Bool receives none = a != b	[ tests/warn/not-equals-effects.jo:6:52 ]
-│                                                      ^^^^^^
+│                                                      ^^^^
 └──     println "comparing"	[ tests/warn/not-equals-effects.jo:3:5 ]
         ^^^^^^^
 

@@ -9,6 +9,13 @@ title: Intrinsic not-equals
 
 <JipMeta />
 
+::: info Revised by JIP 0015
+[JIP 0015](./0015-member-not-equals.md) replaces the global intrinsic with a
+typing rule. When the operand type has no `!=` member but has an `==` method,
+`a != b` is typed as `!(a == b)` before any `!=` in scope is considered. The
+goal of this proposal and its rule for `Eq[T]` are unchanged.
+:::
+
 ## Summary
 
 Add one global intrinsic to the standard library:

@@ -50,9 +50,6 @@ class Set[T]
   def ==(other: Set[T]): Bool =
     _size == other.size && this.subsetOf(other)
 
-  //[ Negation of `==`, with the same ordering requirements. //]
-  def !=(other: Set[T]): Bool = !(this == other)
-
   //[ True if `x` is a member of the set. O(log n). //]
   def contains(x: T): Bool = SetTree.contains tree x ord
 

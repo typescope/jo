@@ -223,6 +223,9 @@ object FlowTyper:
       lhsTyped.select(op.name).appliedTo(rhsTyped).adapt(namer.config)
 
     else
+      // Only `&&` and `||` pass on the variables bound in the left operand
+      sc.resetPromotedSet(snapShot)
+
       val isDotlessMethodCall = tp.isValueType && {
         tp.getSelectableMember(op.name) match
           case Some(memType) => memType.isProcType
@@ -233,6 +236,40 @@ object FlowTyper:
         // No out flow from dotless call
         given Scope = sc.fresh()
         return namer.transformDotlessCall(call)
+
+      if op.name == "!=" then
+        // Without a != member, `a != b` is typed as `!(a == b)` when the
+        // operand type has an == method, before any != in scope is considered.
+        val hasEqualityMethod = tp.isValueType && {
+          tp.getSelectableMember("==") match
+            case Some(memType) => memType.isProcType
+            case None => false
+        }
+
+        if hasEqualityMethod then
+          // No out flow from dotless call
+          given Scope = sc.fresh()
+
+          val equalsOp = Ast.Ident("==")(op.span)
+          val equality =
+            given TargetType = TargetType.ValueType
+            namer.transformDotlessCall(Ast.InfixOperatorCall(lhs, equalsOp, rhs)(call.span))
+
+          if equality.tpe.isError then return errorWord(call.span)
+
+          if !equality.tpe.isBoolType then
+            Reporter.error(s"The equality method == required by != must return Bool, found = ${equality.tpe.show}", call.pos)
+            return errorWord(call.span)
+
+          return equality.select(Names.PrefixNot).adapt(namer.config)
+
+        val inScope =
+          given OutOfBand = new OutOfBand
+          sc.outer.resolveTermOpt(op.name)
+
+        if inScope.isEmpty then
+          Reporter.error(s"Type ${tp.widen.show} has no equality method == required by !=", call.pos)
+          return errorWord(call.span)
 
       // Typing operator using outer scope
       //

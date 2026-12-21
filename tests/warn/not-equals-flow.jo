@@ -1,0 +1,55 @@
+// Pattern variables bound in an operand of == or != are not available after
+// the comparison. Only `&&`, `||` and `!` pass bindings on.
+
+class Key(value: Int)
+  def ==(other: Key): Bool = value == other.value
+
+class Col(name: String)
+
+def (b: Bool) + (n: Int): Key = new Key(n)
+def (b: Bool) pick (k: Key): Key = if b then k else new Key(0)
+def (b: Bool) col (c: Col): Col = c
+
+// Bool has its own != and == members.
+def boolNotEquals(x: Option[Int]): Int =
+  if (x is Some(y)) != true then y else 0
+
+def boolEquals(x: Option[Int]): Int =
+  if (x is Some(y)) == false then y else 0
+
+def boolElse(x: Option[Int]): Int =
+  if (x is Some(y)) != false then 0 else y
+
+def typeTest(v: Int | String): Int =
+  if (v is n: Int) != false then n else 0
+
+// Key has == but no !=: != is typed through ==.
+def keyLeft(x: Option[Int]): Int =
+  if (x is Some(y)) + 1 != new Key(5) then y else 0
+
+def keyLeftEquals(x: Option[Int]): Int =
+  if (x is Some(y)) + 1 == new Key(1) then y else 0
+
+def keyRight(x: Option[Int]): Int =
+  if new Key(5) != (x is Some(y)) + 1 then y else 0
+
+def keyCustomOperator(x: Option[Int]): Int =
+  if ((x is Some(y)) pick new Key(1)) != new Key(5) then y else 0
+
+// A comparison on the left of && passes no bindings to its right.
+def andAfter(x: Option[Int]): Bool =
+  (x is Some(y)) != false && y > 0
+
+def whileCondition(x: Option[Int]): Int =
+  var sum = 0
+
+  while (x is Some(y)) != false && sum < 3 do
+    sum = sum + y
+
+  sum
+
+// Col has neither: != is looked up in scope.
+def (c: Col) != (k: Int): Bool = true
+
+def scope(x: Option[Int]): Int =
+  if ((x is Some(y)) col new Col("c")) != 1 then y else 0

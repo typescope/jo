@@ -37,11 +37,6 @@ section Result
       case Err(otherError) => eqE.equal(error, otherError)
       case _: Ok[T] => false
 
-  //[ True if the results differ in variant or payload. //]
-  def [T, E](res: Result[T, E]) !=(other: Result[T, E])
-      (auto eqT: Eq[T] with [[T].==], eqE: Eq[E] with [[E].==])
-  : Bool = !(res == other)
-
   //[ Return the success value. Aborts if the result is an `Err`.
     !
     ! Use it only where failure is impossible; prefer `getOrElse` or a `match`

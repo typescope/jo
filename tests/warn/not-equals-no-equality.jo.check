@@ -11,7 +11,7 @@
 ---------- Error at tests/warn/not-equals-no-equality.jo:14:22 ---------------
 |   val compare = x => x != x
 |                      ^^^^^^
-|                      Cannot infer the operand type for !=
+|                      Type ?x has no equality method == required by !=
 
 ---------- Error at tests/warn/not-equals-no-equality.jo:14:17 ---------------
 |   val compare = x => x != x
