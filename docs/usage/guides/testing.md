@@ -7,7 +7,7 @@ Tests are ordinary app modules. A test module depends on the module it tests, an
 Suppose your app defines `Calc.add`. Depend on the app module directly and add the jtest runner for its platform. This example uses the Jo and jtest versions in the [jtest README](https://github.com/typescope/jtest#install):
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 default = "app"
 
 [module.app]

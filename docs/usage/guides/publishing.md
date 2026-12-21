@@ -7,7 +7,7 @@ This guide uses the published [ansi](https://github.com/liufengyun/ansi) library
 Add `[module.<id>.package]` to the module you want to publish:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.ansi]
 kind = "lib"

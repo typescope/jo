@@ -84,7 +84,7 @@ Higher depths are permitted by raising the value explicitly. The defaults ensure
 A depth-0 library — the published `ansi` library has no registry dependencies:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.ansi]
 kind = "lib"
@@ -98,7 +98,7 @@ version = "0.1.1"
 A depth-1 library — depends directly on the pure `harpe-caps` API, which has no package dependencies:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.api]
 kind = "lib"
@@ -110,7 +110,7 @@ packages = [{ name = "harpe-caps", version = "0.14" }]
 An app using a package with one level of transitive package dependencies — raises its own depth to accommodate the full tree:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 
 [module.app]
 kind = "app"
@@ -126,7 +126,7 @@ The Python package `harpe` depends on the pure `harpe-caps` package, so the path
 Tests may use a different depth than the code they test:
 
 ```toml
-jo = "0.14"
+jo = "0.15"
 default = "app"
 
 [module.core]

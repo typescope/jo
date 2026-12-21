@@ -1,4 +1,4 @@
 package tool
 
 object JoVersion:
-  val current: Version = Version(0, 14, 16)
+  val current: Version = Version(0, 15, 0)
